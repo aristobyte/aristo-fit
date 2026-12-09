@@ -4,7 +4,8 @@
     "slug": "aristo-fit",
     "scheme": "aristofit",
     "platforms": [
-      "ios"
+      "ios",
+      "android"
     ],
     "version": "1.0.0",
     "orientation": "portrait",
@@ -19,6 +20,15 @@
     "ios": {
       "bundleIdentifier": "com.aristobyte.aristofit",
       "supportsTablet": false
+    },
+    "android": {
+      "package": "com.aristobyte.aristofit",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true
     },
     "plugins": [
       "expo-router",

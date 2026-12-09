@@ -3,19 +3,20 @@
 ![AristoByte banner with an orange wordmark and logo](docs/banner.png)
 
 [![Platform: iOS](https://img.shields.io/badge/platform-iOS-242424?style=for-the-badge&logo=apple)](#local-development)
+[![Platform: Android](https://img.shields.io/badge/platform-Android-242424?style=for-the-badge&logo=android)](#android)
 [![Expo SDK 54](https://img.shields.io/badge/Expo-SDK_54-242424?style=for-the-badge&logo=expo)](#tech-stack)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](#tech-stack)
 [![License: MIT](https://img.shields.io/badge/license-MIT-c2410c?style=for-the-badge)](LICENSE)
 
-Aristo Fit is an offline-first iPhone fitness tracker designed to log calories and body measurements on the device. It uses SQLite as its storage foundation and requires no backend.
+Aristo Fit is an offline-first fitness tracker for iOS and Android designed to log calories and body measurements on the device. It uses SQLite as its storage foundation and requires no backend.
 
 ## Status
 
-The iOS starter runs in the iPhone Simulator. Calorie and body measurement logging are planned.
+The starter app runs in the iPhone Simulator and Android Emulator. Calorie and body measurement logging are planned.
 
 ## Tech Stack
 
-- **Expo SDK 54 and React Native 0.81** for the iOS app
+- **Expo SDK 54 and React Native 0.81** for the mobile app
 - **Expo Router** for file-based navigation
 - **TypeScript** for app and test code
 - **Expo SQLite** for on-device persistence
@@ -23,7 +24,7 @@ The iOS starter runs in the iPhone Simulator. Calorie and body measurement loggi
 
 ## Local development
 
-Use macOS with Xcode, an iPhone Simulator runtime, and CocoaPods. The project uses Node 22 via `.nvmrc` and Yarn Classic 1.22.22. Expo SDK 54 is compatible with Xcode 26.0.1.
+The project uses Node 22 via `.nvmrc` and Yarn Classic 1.22.22.
 
 ### Quick Start
 
@@ -32,16 +33,28 @@ git clone https://github.com/aristobyte/aristo-fit.git
 cd aristo-fit
 nvm use
 yarn install --frozen-lockfile
-yarn ios
 ```
 
-The first run generates the native iOS project and launches the development build in the simulator. Use `yarn start` for JavaScript and TypeScript changes. Rebuild with `yarn ios` after changing native dependencies or configuration, or use `yarn ios --device` for a connected iPhone.
+### iOS
+
+On macOS, install Xcode, an iPhone Simulator runtime, and CocoaPods. Expo SDK 54 is compatible with Xcode 26.0.1. Run `yarn ios` for the simulator or `yarn ios --device` for a connected iPhone.
+
+### Android
+
+Install JDK 17 and Android Studio with Android SDK Platform 36, Build-Tools 36.0.0, Platform-Tools, and the Android Emulator. The native build also uses NDK `27.1.12297006` and CMake `3.22.1`. Gradle can install them when the SDK licenses have been accepted.
+
+Set `ANDROID_HOME` to your SDK path, usually `$HOME/Library/Android/sdk` on macOS, and add its `platform-tools` and `emulator` directories to `PATH`.
+
+Boot an emulator or connect an Android device with USB debugging enabled. Run `yarn android` to build and install the app, or `yarn android --device` to select a device.
+
+The first build generates the native project for the chosen platform. Use `yarn start` for JavaScript and TypeScript changes after installing the app. Re-run the platform's build command after changing native dependencies or configuration.
 
 ## Scripts
 
 | Command | Purpose |
 | --- | --- |
 | `yarn ios` | Build and run the iOS development app |
+| `yarn android` | Build and run the Android development app |
 | `yarn start` | Start Metro for an existing development build |
 | `yarn lint` | Check app and test code with ESLint |
 | `yarn typecheck` | Check TypeScript without emitting build files |
