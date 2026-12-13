@@ -1,6 +1,6 @@
 # Aristo Fit
 
-![AristoByte banner with an orange wordmark and logo](docs/banner.png)
+![AristoByte banner with an orange wordmark and logo](docs/og.png)
 
 [![Platform: iOS](https://img.shields.io/badge/platform-iOS-242424?style=for-the-badge&logo=apple)](#local-development)
 [![Platform: Android](https://img.shields.io/badge/platform-Android-242424?style=for-the-badge&logo=android)](#android)
@@ -51,19 +51,19 @@ The first build generates the native project for the chosen platform. Use `yarn 
 
 ## Scripts
 
-| Command | Purpose |
-| --- | --- |
-| `yarn ios` | Build and run the iOS development app |
-| `yarn android` | Build and run the Android development app |
-| `yarn start` | Start Metro for an existing development build |
-| `yarn lint` | Check app and test code with ESLint |
+| Command          | Purpose                                       |
+| ---------------- | --------------------------------------------- |
+| `yarn ios`       | Build and run the iOS development app         |
+| `yarn android`   | Build and run the Android development app     |
+| `yarn start`     | Start Metro for an existing development build |
+| `yarn lint`      | Check app and test code with ESLint           |
 | `yarn typecheck` | Check TypeScript without emitting build files |
-| `yarn test` | Run the Jest suite |
+| `yarn test`      | Run the Jest suite                            |
 
 ## Project Structure
 
-- [`src/app/`](src/app/) contains Expo Router screens and layouts.
-- [`src/__tests__/`](src/__tests__/) contains Jest tests.
+- [`app/`](app/) contains Expo Router screens and layouts.
+- [`__tests__/`](__tests__/) contains Jest tests.
 - [`assets/`](assets/) contains app icons and splash assets.
 - [`docs/`](docs/) contains README artwork.
 - [`.github/`](.github/) contains issue and pull request templates.

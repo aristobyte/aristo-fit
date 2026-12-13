@@ -33,31 +33,37 @@
   },
   "scripts": {
     "start": "expo start",
-    "ios": "expo run:ios",
-    "android": "expo run:android",
+    "dev:ios": "expo run:ios",
+    "dev:android": "expo run:android",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "postinstall": "husky"
+    "postinstall": "husky",
+    "android": "expo run:android",
+    "ios": "expo run:ios"
   },
   "jest": {
     "preset": "jest-expo"
   },
   "dependencies": {
     "@expo/metro-runtime": "~6.1.2",
+    "@react-navigation/stack": "^7.12.3",
     "expo": "~54.0.36",
     "expo-constants": "~18.0.14",
     "expo-dev-client": "~6.0.21",
     "expo-linking": "~8.0.12",
     "expo-router": "~6.0.24",
+    "expo-splash-screen": "^58.0.15",
     "expo-sqlite": "~16.0.10",
     "expo-status-bar": "~3.0.9",
     "expo-system-ui": "~6.0.9",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-native": "0.81.5",
+    "react-native-gesture-handler": "^3.5.1",
     "react-native-safe-area-context": "~5.6.0",
-    "react-native-screens": "~4.16.0"
+    "react-native-screens": "~4.16.0",
+    "react-native-svg": "^15.16.2"
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",
