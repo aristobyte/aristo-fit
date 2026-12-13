@@ -1,15 +1,7 @@
-import { StatusBar } from "expo-status-bar";
-import { Text, View } from "react-native";
+import { BudgetSection, DailyLog } from "@/components";
 
-import { styles } from "./styles";
-
-export const GoalsScreen = () => {
-  return (
-    <View style={{ ...styles.container }}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Goals
-      </Text>
-      <StatusBar style="auto" />
-    </View>
-  );
-};
+export const GoalsScreen = () => (
+  <DailyLog>
+    <BudgetSection title="Calorie goal" />
+  </DailyLog>
+);

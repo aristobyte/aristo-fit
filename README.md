@@ -12,7 +12,7 @@ Aristo Fit is an offline-first fitness tracker for iOS and Android designed to l
 
 ## Status
 
-The starter app runs in the iPhone Simulator and Android Emulator. Calorie and body measurement logging are planned.
+Log meals, water, weight, and exercise on the device. Set a calorie target in Goals, check progress on Dashboard, and reuse past meal entries in Discover.
 
 ## Tech Stack
 
@@ -63,6 +63,10 @@ The first build generates the native project for the chosen platform. Use `yarn 
 ## Project Structure
 
 - [`app/`](app/) contains Expo Router screens and layouts.
+- [`screens/`](screens/) composes the components for each route.
+- [`components/`](components/) contains navigation and feature components.
+- [`components/ui/`](components/ui/) contains shared UI primitives.
+- [`data/`](data/) contains translations and shared local storage setup.
 - [`__tests__/`](__tests__/) contains Jest tests.
 - [`assets/`](assets/) contains app icons and splash assets.
 - [`docs/`](docs/) contains README artwork.

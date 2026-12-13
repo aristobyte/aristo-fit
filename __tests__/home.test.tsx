@@ -1,9 +1,13 @@
-import { render, screen } from '@testing-library/react-native';
+import { render } from "@testing-library/react-native";
+import { Redirect } from "expo-router";
 
-import HomeScreen from '../app';
+import Home from "../app/index";
 
-test('displays the Aristo Fit heading on the home screen', () => {
-  render(<HomeScreen />);
+jest.mock("expo-router", () => ({ Redirect: jest.fn(() => null) }));
 
-  expect(screen.getByRole('header', { name: 'Aristo Fit' })).toBeVisible();
+test("opens Dashboard from the root URL", () => {
+  render(<Home />);
+  expect(jest.mocked(Redirect).mock.calls[0]?.[0]).toEqual({
+    href: { pathname: "/dashboard", params: {} },
+  });
 });

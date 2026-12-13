@@ -1,15 +1,9 @@
-import { StatusBar } from "expo-status-bar";
-import { Text, View } from "react-native";
+import { ActivitySection, BudgetSection, DailyLog, MeasurementsSection } from "@/components";
 
-import { styles } from "./styles";
-
-export const DashboardScreen = () => {
-  return (
-    <View style={{ ...styles.container }}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Dashboard
-      </Text>
-      <StatusBar style="auto" />
-    </View>
-  );
-};
+export const DashboardScreen = () => (
+  <DailyLog>
+    <BudgetSection title="Today" />
+    <MeasurementsSection />
+    <ActivitySection />
+  </DailyLog>
+);

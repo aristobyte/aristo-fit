@@ -1,11 +1,12 @@
 import * as React from "react";
-import { View, Pressable, Text } from "react-native";
+import { View } from "react-native";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 
 import { useContent } from "@/context";
 import { Colors, Screens } from "@/config";
 import { Icons, IconPropsType } from "@/icons";
 
+import { CustomPressable, CustomText } from "../ui";
 import { styles } from "./styles";
 
 const renderIcon = (screenKey: string, props: IconPropsType) => {
@@ -54,11 +55,11 @@ export const BottomTabBar = ({
         const isActive = state.index === index;
 
         return (
-          <Pressable
-            key={index}
-            accessibilityRole="button"
+          <CustomPressable
+            key={route.key}
+            accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
-            accessibilityLabel={options.tabBarAccessibilityLabel}
+            accessibilityLabel={options.tabBarAccessibilityLabel ?? content.router[route.name]}
             onPress={() => onPress(route.key, route.name, isActive)}
             style={[styles.pressable, { flex: 1 }]}
           >
@@ -67,16 +68,16 @@ export const BottomTabBar = ({
                 size: 30,
                 color: isActive ? Colors.TINT : Colors.GREY,
               })}
-              <Text
+              <CustomText
                 style={{
                   ...styles.text,
                   color: isActive ? Colors.TINT : Colors.GREY,
                 }}
               >
                 {content.router[route.name]}
-              </Text>
+              </CustomText>
             </View>
-          </Pressable>
+          </CustomPressable>
         );
       })}
     </View>

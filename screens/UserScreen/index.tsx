@@ -1,14 +1,8 @@
-import { StatusBar } from "expo-status-bar";
-import { ScrollView } from "react-native-gesture-handler";
-
 import { UserWidget } from "@/components";
-import { styles } from "./styles";
+import { ScreenBody } from "@/components/ui";
 
-export const UserScreen = () => {
-  return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      <UserWidget />
-      <StatusBar style="auto" />
-    </ScrollView>
-  );
-};
+export const UserScreen = () => (
+  <ScreenBody>
+    <UserWidget />
+  </ScreenBody>
+);

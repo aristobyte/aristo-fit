@@ -2,6 +2,7 @@ import { Colors } from "@/config";
 import * as React from "react";
 import {
   Pressable,
+  type TextStyle,
   StyleProp,
   StyleSheet,
   Text,
@@ -12,21 +13,27 @@ export type ButtonPropsType = {
   children: React.ReactNode;
   appearance?: "solid" | "outline" | "dark";
   onPress?: () => void;
+  disabled?: boolean;
   pressableStyle?: StyleProp<ViewStyle>;
-  textStyle?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
 };
 
 export const Button = ({
   onPress,
+  disabled = false,
   children,
   appearance = "solid",
   pressableStyle,
   textStyle,
 }: ButtonPropsType) => (
   <Pressable
+    accessibilityRole="button"
+    accessibilityState={{ disabled }}
+    disabled={disabled}
     style={[
       styles.pressable,
       styles[`${appearance}Pressable`],
+      disabled && styles.disabled,
       pressableStyle,
     ].filter(Boolean)}
     onPress={onPress}
@@ -48,6 +55,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 14,
   },
+  disabled: { opacity: 0.6 },
   solidPressable: {
     borderColor: Colors.TINT,
     backgroundColor: Colors.TINT,

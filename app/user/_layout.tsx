@@ -3,10 +3,10 @@ import { Stack } from "expo-router";
 
 export default function UserLayout() {
   return (
-    <Stack screenOptions={{ headerShown: true }}>
+    <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen
         name="index"
-        options={{ headerShown: true, animation: "ios_from_right" }}
+        options={{ headerShown: false, animation: "ios_from_right" }}
       />
     </Stack>
   );

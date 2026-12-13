@@ -1,15 +1,7 @@
-import { StatusBar } from "expo-status-bar";
-import { Text, View } from "react-native";
+import { DailyLog, RecentFoodsSection } from "@/components";
 
-import { styles } from "./styles";
-
-export const DiscoverScreen = () => {
-  return (
-    <View style={{ ...styles.container }}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Discover
-      </Text>
-      <StatusBar style="auto" />
-    </View>
-  );
-};
+export const DiscoverScreen = () => (
+  <DailyLog>
+    <RecentFoodsSection />
+  </DailyLog>
+);

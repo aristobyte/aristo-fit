@@ -1,60 +1,17 @@
-import * as React from "react";
-import { StyleSheet } from "react-native";
-import { SafeAreaProvider } from "react-native-safe-area-context";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-
-import * as SplashScreen from "expo-splash-screen";
 import { Stack } from "expo-router";
-import { useFonts } from "expo-font";
 
-import { ContentProvider } from "@/context";
 import { Header } from "@/components";
-
-SplashScreen.preventAutoHideAsync();
+import { AppProviders } from "../components/AppProviders";
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
-    "SF-Regular": require("@/assets/fonts/SF-Pro-Display-Regular.otf"),
-    "SF-Semibold": require("@/assets/fonts/SF-Pro-Display-Semibold.otf"),
-    "SF-Thin": require("@/assets/fonts/SF-Pro-Display-Thin.otf"),
-  });
-
-  React.useEffect(() => {
-    if (fontsLoaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [fontsLoaded]);
-
-  if (!fontsLoaded) {
-    return null;
-  }
-
   return (
-    <SafeAreaProvider>
-      <ContentProvider>
-        <GestureHandlerRootView style={styles.gestureHandlerRootView}>
-          <Stack
-            screenOptions={{ headerShown: true, header: () => <Header /> }}
-          >
-            <Stack.Screen
-              name="index"
-              options={{ headerShown: true, animation: "fade" }}
-            />
-            <Stack.Screen
-              name="settings"
-              options={{ headerShown: true, animation: "ios_from_right" }}
-            />
-            <Stack.Screen
-              name="user"
-              options={{ headerShown: true, animation: "ios_from_right" }}
-            />
-          </Stack>
-        </GestureHandlerRootView>
-      </ContentProvider>
-    </SafeAreaProvider>
+    <AppProviders>
+      <Stack screenOptions={{ header: () => <Header /> }}>
+        <Stack.Screen name="index" options={{ headerShown: false, animation: "fade" }} />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="settings" options={{ animation: "ios_from_right" }} />
+        <Stack.Screen name="user" options={{ animation: "ios_from_right" }} />
+      </Stack>
+    </AppProviders>
   );
 }
-
-const styles = StyleSheet.create({
-  gestureHandlerRootView: { flex: 1 },
-});

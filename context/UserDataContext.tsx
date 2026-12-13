@@ -1,4 +1,6 @@
-import * as React from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+
+import { readProfileName, saveProfileName } from "@/data/profileStorage";
 
 export type UserModel = {
   id: string;
@@ -7,61 +9,54 @@ export type UserModel = {
   imageURL: string;
 };
 
-export const getUser = async (): Promise<UserModel> => {
-  try {
-    // TODO: @DATA
-    return {} as UserModel;
-  } catch (error) {
-    console.error("Error getting user data", error);
-    throw error;
-  }
-};
+const defaultUser: UserModel = { id: "", type: "user", displayName: "", imageURL: "" };
 
-export type UserDataProviderPropsType = {
-  children: React.ReactNode;
-};
+export async function getUser(): Promise<UserModel> {
+  const displayName = await readProfileName();
+  return { ...defaultUser, id: "local", displayName };
+}
 
-export type UserContextType = {
+type UserContext = {
   userData: UserModel;
+  ready: boolean;
+  error: boolean;
+  reload: () => void;
+  updateDisplayName: (name: string) => Promise<void>;
 };
 
-const defaultUserData: UserModel = {
-  id: "",
-  type: "user",
-  displayName: "",
-  imageURL: "",
-};
+export const UserDataContext = createContext<UserContext | null>(null);
 
-export const UserDataContext = React.createContext<UserContextType>({
-  userData: defaultUserData,
-});
-
-export const UserDataProvider = ({ children }: UserDataProviderPropsType) => {
-  const [userData, setUserData] = React.useState<UserModel>(defaultUserData);
-
-  React.useEffect(() => {
-    (async () => {
-      try {
-        const user = await getUser();
+export function UserDataProvider({ children }: { children: ReactNode }) {
+  const [userData, setUserData] = useState(defaultUser);
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState(false);
+  const reload = useCallback(() => {
+    setError(false);
+    void getUser().then(
+      (user) => {
         setUserData(user);
-      } catch (error) {
-        console.error("ERROR: ", error);
-      }
-    })();
+        setReady(true);
+      },
+      () => setError(true),
+    );
   }, []);
 
+  useEffect(() => { reload(); }, [reload]);
+
+  async function updateDisplayName(name: string) {
+    await saveProfileName(name);
+    setUserData((user) => ({ ...user, displayName: name }));
+  }
+
   return (
-    <UserDataContext.Provider value={{ userData }}>
+    <UserDataContext.Provider value={{ userData, ready, error, reload, updateDisplayName }}>
       {children}
     </UserDataContext.Provider>
   );
-};
+}
 
-export const useUserData = (): UserContextType => {
-  const context = React.useContext(UserDataContext);
-  if (context === null) {
-    throw new Error('Failed to access userData context: "context" is null');
-  }
-
+export function useUserData() {
+  const context = useContext(UserDataContext);
+  if (!context) throw new Error("UserDataProvider is required.");
   return context;
-};
+}

@@ -1,15 +1,8 @@
-import { StatusBar } from "expo-status-bar";
-import { Text, View } from "react-native";
+import { SettingsPanel } from "@/components";
+import { ScreenBody } from "@/components/ui";
 
-import { styles } from "./styles";
-
-export const SettingsScreen = () => {
-  return (
-    <View style={{ ...styles.container }}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Settings
-      </Text>
-      <StatusBar style="auto" />
-    </View>
-  );
-};
+export const SettingsScreen = () => (
+  <ScreenBody>
+    <SettingsPanel />
+  </ScreenBody>
+);
