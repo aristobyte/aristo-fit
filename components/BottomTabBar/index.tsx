@@ -1,9 +1,10 @@
+import * as React from "react";
 import { View, Pressable, Text } from "react-native";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 
+import { useContent } from "@/context";
 import { Colors, Screens } from "@/config";
 import { Icons, IconPropsType } from "@/icons";
-import { useApplicationDimensions } from "@/hooks";
 
 import { styles } from "./styles";
 
@@ -29,19 +30,22 @@ export const BottomTabBar = ({
   descriptors,
   navigation,
 }: BottomTabBarProps) => {
-  const { width } = useApplicationDimensions();
+  const content = useContent();
 
-  const onPress = (target: string, routeName: string, isActive?: boolean) => {
-    const event = navigation.emit({
-      type: "tabPress",
-      target,
-      canPreventDefault: true,
-    });
+  const onPress = React.useCallback(
+    (target: string, routeName: string, isActive?: boolean) => {
+      const event = navigation.emit({
+        type: "tabPress",
+        target,
+        canPreventDefault: true,
+      });
 
-    if (!isActive && !event.defaultPrevented) {
-      navigation.navigate(routeName);
-    }
-  };
+      if (!isActive && !event.defaultPrevented) {
+        navigation.navigate(routeName);
+      }
+    },
+    [navigation],
+  );
 
   return (
     <View style={styles.container}>
@@ -53,7 +57,7 @@ export const BottomTabBar = ({
           <Pressable
             key={index}
             accessibilityRole="button"
-            accessibilityState={isActive ? { selected: true } : {}}
+            accessibilityState={{ selected: isActive }}
             accessibilityLabel={options.tabBarAccessibilityLabel}
             onPress={() => onPress(route.key, route.name, isActive)}
             style={[styles.pressable, { flex: 1 }]}
@@ -69,7 +73,7 @@ export const BottomTabBar = ({
                   color: isActive ? Colors.TINT : Colors.GREY,
                 }}
               >
-                {route.name}
+                {content.router[route.name]}
               </Text>
             </View>
           </Pressable>

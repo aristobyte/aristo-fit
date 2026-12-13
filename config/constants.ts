@@ -20,3 +20,7 @@ export enum Colors {
   PRIMARY_BRIGHT = "#2f313f",
   TINT = "#fa312a",
 }
+
+export enum Locales {
+  EN_GB = "en-gb",
+}

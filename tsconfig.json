@@ -7,6 +7,7 @@
       "@/components": ["./components/index.ts"],
       "@/config": ["./config/index.ts"],
       "@/context": ["./context/index.ts"],
+      "@/data": ["./data/index.ts"],
       "@/hooks": ["./hooks/index.ts"],
       "@/icons": ["./icons/index.ts"],
       "@/screens": ["./screens/index.ts"]

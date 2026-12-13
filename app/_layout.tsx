@@ -7,7 +7,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
 
-import { UserDataProvider } from "@/context";
+import { ContentProvider } from "@/context";
 import { Header } from "@/components";
 
 SplashScreen.preventAutoHideAsync();
@@ -31,7 +31,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <UserDataProvider>
+      <ContentProvider>
         <GestureHandlerRootView style={styles.gestureHandlerRootView}>
           <Stack
             screenOptions={{ headerShown: true, header: () => <Header /> }}
@@ -42,7 +42,7 @@ export default function RootLayout() {
             />
             <Stack.Screen
               name="settings"
-              options={{ headerShown: true, animation: "ios_from_left" }}
+              options={{ headerShown: true, animation: "ios_from_right" }}
             />
             <Stack.Screen
               name="user"
@@ -50,7 +50,7 @@ export default function RootLayout() {
             />
           </Stack>
         </GestureHandlerRootView>
-      </UserDataProvider>
+      </ContentProvider>
     </SafeAreaProvider>
   );
 }

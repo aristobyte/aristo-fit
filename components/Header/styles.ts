@@ -38,8 +38,7 @@ export const styling = ({
     },
     title: {
       color: Colors.GREY,
-      fontFamily: "SF-Regular",
-      fontSize: 16,
+      fontSize: 22,
       fontWeight: "600",
       marginHorizontal: "auto",
       textAlign: "center",

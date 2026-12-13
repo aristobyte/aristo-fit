@@ -7,10 +7,12 @@ import { Screens, HEADER_HEIGHT, Colors } from "@/config";
 import { Icons } from "@/icons";
 
 import { styling } from "./styles";
+import { useContent } from "@/context";
 
 export const Header = () => {
   const navigation = useNavigation<AppNavigationProps>();
   const pathname = usePathname();
+  const content = useContent();
   const { top: paddingTop } = useSafeAreaInsets();
   const styles = styling({ paddingTop, height: HEADER_HEIGHT });
 
@@ -57,7 +59,7 @@ export const Header = () => {
         )}
       </Pressable>
       <Text accessibilityRole="header" style={styles.title}>
-        {activeScreen}
+        {content.router[activeScreen!]}
       </Text>
       <Pressable
         disabled={!isRouteLocationTopLevel}
