@@ -1,10 +1,7 @@
 import { type IconPropsType } from "./types";
 import Svg, { Path } from "react-native-svg";
 
-export const LayersPlus = ({
-  size = 24,
-  color = "currentColor",
-}: IconPropsType) => (
+export const Fire = ({ size = 24, color = "currentColor" }: IconPropsType) => (
   <Svg
     width={size}
     height={size}
@@ -15,8 +12,6 @@ export const LayersPlus = ({
     strokeLinecap="round"
     strokeLinejoin="round"
   >
-    <Path d="M12 13V2l8 4-8 4" />
-    <Path d="M20.561 10.222a9 9 0 1 1-12.55-5.29" />
-    <Path d="M8.002 9.997a5 5 0 1 0 8.9 2.02" />
+    <Path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />
   </Svg>
 );

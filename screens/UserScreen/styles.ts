@@ -5,8 +5,8 @@ export const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.PRIMARY,
-    alignItems: "center",
-    justifyContent: "center",
+    paddingVertical: 36,
+    paddingHorizontal: 20,
   },
   title: {
     color: Colors.WHITE,

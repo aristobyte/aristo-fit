@@ -70,12 +70,6 @@ export const Header = () => {
         onPress={() => isRouteLocationTopLevel && goTo(Screens.USER)}
       >
         <Icons.User color={Colors.GREY} size={24} />
-        {/* TODO: @IMAGE 
-        <Image
-          style={styles.profileImg}
-          source={getImage("logo")}
-          resizeMode="contain"
-        /> */}
       </Pressable>
     </View>
   );

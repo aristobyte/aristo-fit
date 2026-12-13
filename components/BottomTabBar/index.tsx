@@ -13,7 +13,7 @@ const renderIcon = (screenKey: string, props: IconPropsType) => {
     case Screens.DASHBOARD:
       return <Icons.Dashboard {...props} />;
     case Screens.LOG:
-      return <Icons.LayersPlus {...props} />;
+      return <Icons.Salad {...props} />;
     case Screens.ADD:
       return <Icons.CirclePlus {...props} />;
     case Screens.GOALS:
