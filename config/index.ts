@@ -1,2 +1,2 @@
-export * from "./getImage";
 export * from "./constants";
+export * from "./utils";

@@ -12,6 +12,8 @@
       "@/data/*": ["./data/*"],
       "@/hooks": ["./hooks/index.ts"],
       "@/icons": ["./icons/index.ts"],
+      "@/models": ["./models/index.ts"],
+      "@/services": ["./services/index.ts"],
       "@/screens": ["./screens/index.ts"]
     }
   },

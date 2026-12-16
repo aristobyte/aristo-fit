@@ -1,6 +1,6 @@
-import { ScaledSize, StatusBar, useWindowDimensions } from 'react-native';
+import { ScaledSize, StatusBar, useWindowDimensions } from "react-native";
 
-export const useApplicationDimensions = (): ScaledSize => {
+export function useApplicationDimensions(): ScaledSize {
   const { width, height, scale, fontScale } = useWindowDimensions();
 
   return {
@@ -9,4 +9,4 @@ export const useApplicationDimensions = (): ScaledSize => {
     scale,
     fontScale,
   };
-};
+}

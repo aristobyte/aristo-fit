@@ -1,5 +1,1 @@
-import { DashboardScreen } from "@/screens";
-
-export default function Dashboard() {
-  return <DashboardScreen />;
-}
+export { DashboardScreen as default } from "@/screens";

@@ -1,22 +1,5 @@
-import { getDatabase } from "../../data/localDatabase";
-
-export type MetricKind = "budget" | "weight" | "water";
-export type EntryKind =
-  | "exercise"
-  | "breakfast"
-  | "morningSnack"
-  | "lunch"
-  | "afternoonSnack"
-  | "dinner";
-
-export type LogKind = MetricKind | EntryKind;
-
-export type LogEntry = {
-  id: number;
-  kind: LogKind;
-  name: string | null;
-  value: number;
-};
+import type { LogEntry, RecentFood } from "@/models";
+import { databaseService } from "@/services";
 
 export function localDayKey(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -25,8 +8,7 @@ export function localDayKey(date: Date) {
 }
 
 export async function readLog(day: string) {
-  const db = await getDatabase();
-  return db.getAllAsync<LogEntry>(
+  return databaseService.queryAll<LogEntry>(
     `WITH previous_target AS (
        SELECT id, kind, name, value FROM daily_log
        WHERE kind = 'budget' AND day < ? AND NOT EXISTS (
@@ -39,11 +21,8 @@ export async function readLog(day: string) {
   );
 }
 
-export type RecentFood = { kind: EntryKind; name: string; value: number };
-
 export async function readRecentFoods() {
-  const db = await getDatabase();
-  return db.getAllAsync<RecentFood>(
+  return databaseService.queryAll<RecentFood>(
     `SELECT kind, name, value FROM daily_log
      WHERE name IS NOT NULL AND kind <> 'exercise'
      GROUP BY kind, name, value ORDER BY MAX(id) DESC LIMIT 20`,
@@ -55,9 +34,8 @@ export async function saveLogEntry(
   entry: Omit<LogEntry, "id">,
   id?: number,
 ): Promise<LogEntry> {
-  const db = await getDatabase();
   if (entry.name === null) {
-    const saved = await db.getFirstAsync<LogEntry>(
+    const saved = await databaseService.queryOne<LogEntry>(
       `INSERT INTO daily_log (day, kind, value) VALUES (?, ?, ?)
        ON CONFLICT(day, kind) WHERE name IS NULL DO UPDATE SET value = excluded.value
        RETURNING id, kind, name, value`,
@@ -68,21 +46,17 @@ export async function saveLogEntry(
   }
 
   if (id !== undefined) {
-    await db.runAsync(
-      "UPDATE daily_log SET name = ?, value = ? WHERE day = ? AND id = ?",
-      entry.name, entry.value, day, id,
+    const result = await databaseService.updateById(
+      "daily_log", id, { name: entry.name, value: entry.value }, { day },
     );
+    if (result.changes === 0) throw new Error("The log entry no longer exists on this day.");
     return { ...entry, id };
   }
 
-  const result = await db.runAsync(
-    "INSERT INTO daily_log (day, kind, name, value) VALUES (?, ?, ?, ?)",
-    day, entry.kind, entry.name, entry.value,
-  );
+  const result = await databaseService.create("daily_log", { day, ...entry });
   return { ...entry, id: result.lastInsertRowId };
 }
 
 export async function removeLogEntry(day: string, id: number) {
-  const db = await getDatabase();
-  await db.runAsync("DELETE FROM daily_log WHERE day = ? AND id = ?", day, id);
+  await databaseService.deleteById("daily_log", id, { day });
 }

@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Image, View } from "react-native";
 
-import { getImage } from "@/config";
-import { useUserData } from "@/context";
+import { Utils } from "@/config";
+import { useContent, useUserData } from "@/hooks";
 
-import { Button, Card, CustomInput, CustomText, Section } from "../ui";
+import { Box } from "../Box";
+import { Button, CustomInput, CustomText, Section } from "../ui";
 import { styles } from "./styles";
 
-export const UserWidget = () => {
+export function UserWidget() {
+  const { common, profile } = useContent();
   const { userData, ready, error, reload, updateDisplayName } = useUserData();
   const [draft, setDraft] = useState<string>();
   const [saving, setSaving] = useState(false);
@@ -16,7 +18,7 @@ export const UserWidget = () => {
   async function save() {
     if (draft === undefined || saving) return;
     if (!draft.trim()) {
-      setSaveError("Enter a display name.");
+      setSaveError(profile.invalidName);
       return;
     }
     setSaving(true);
@@ -25,52 +27,76 @@ export const UserWidget = () => {
       await updateDisplayName(draft.trim());
       setDraft(undefined);
     } catch {
-      setSaveError("Could not save your profile. Try again.");
+      setSaveError(profile.saveError);
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <Section title="Profile">
-      <Card>
+    <Section title={profile.title}>
+      <Box>
         <View style={styles.identity}>
-          <Image style={styles.avatar} source={getImage("user")} />
+          <Image style={styles.avatar} source={Utils.getImage("user")} />
           <View style={styles.identityText}>
             <CustomText style={styles.title}>
-              {ready ? userData.displayName || "Your profile" : "Profile"}
+              {ready ? userData.displayName || profile.untitled : profile.title}
             </CustomText>
-            <CustomText style={styles.detail}>Stored on this device</CustomText>
+            <CustomText style={styles.detail}>{profile.local}</CustomText>
           </View>
         </View>
 
         {error && (
           <>
-            <CustomText accessibilityRole="alert">Could not load your profile.</CustomText>
-            <Button appearance="outline" onPress={reload}>Try again</Button>
+            <CustomText accessibilityRole="alert">
+              {profile.loadError}
+            </CustomText>
+            <Button appearance="outline" onPress={reload}>
+              {common.retry}
+            </Button>
           </>
         )}
 
         {ready && draft === undefined && (
-          <Button appearance="outline" onPress={() => setDraft(userData.displayName)}>Edit profile</Button>
+          <Button
+            appearance="outline"
+            onPress={() => setDraft(userData.displayName)}
+          >
+            {profile.edit}
+          </Button>
         )}
 
         {ready && draft !== undefined && (
           <>
-            <CustomText>Display name</CustomText>
-            <CustomInput accessibilityLabel="Display name" value={draft} onChangeText={setDraft}
-              maxLength={60} editable={!saving} />
-            {saveError !== "" && <CustomText accessibilityRole="alert">{saveError}</CustomText>}
+            <CustomText>{profile.displayName}</CustomText>
+            <CustomInput
+              accessibilityLabel={profile.displayName}
+              value={draft}
+              onChangeText={setDraft}
+              maxLength={60}
+              editable={!saving}
+            />
+            {saveError !== "" && (
+              <CustomText accessibilityRole="alert">{saveError}</CustomText>
+            )}
             <View style={styles.actions}>
-              <Button appearance="dark" disabled={saving} onPress={() => {
-                setDraft(undefined);
-                setSaveError("");
-              }}>Cancel</Button>
-              <Button disabled={saving} onPress={() => void save()}>{saving ? "Saving…" : "Save name"}</Button>
+              <Button
+                appearance="dark"
+                disabled={saving}
+                onPress={() => {
+                  setDraft(undefined);
+                  setSaveError("");
+                }}
+              >
+                {common.cancel}
+              </Button>
+              <Button disabled={saving} onPress={() => void save()}>
+                {saving ? profile.saving : profile.save}
+              </Button>
             </View>
           </>
         )}
-      </Card>
+      </Box>
     </Section>
   );
-};
+}

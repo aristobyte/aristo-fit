@@ -63,10 +63,14 @@ The first build generates the native project for the chosen platform. Use `yarn 
 ## Project Structure
 
 - [`app/`](app/) contains Expo Router screens and layouts.
-- [`screens/`](screens/) composes the components for each route.
+- [`screens/`](screens/) contains one folder per route screen or screen rendered in the bottom sheet.
 - [`components/`](components/) contains navigation and feature components.
 - [`components/ui/`](components/ui/) contains shared UI primitives.
-- [`data/`](data/) contains translations and shared local storage setup.
+- [`components/Box/`](components/Box/) contains the shared card container.
+- [`hooks/`](hooks/) contains custom hooks, and [`context/`](context/) contains React contexts and providers.
+- [`models/`](models/) contains types for persisted data.
+- [`services/`](services/) provides shared SQLite CRUD operations and lookups by ID.
+- [`data/`](data/) contains the `EN_GB` translations and SQLite access.
 - [`__tests__/`](__tests__/) contains Jest tests.
 - [`assets/`](assets/) contains app icons and splash assets.
 - [`docs/`](docs/) contains README artwork.

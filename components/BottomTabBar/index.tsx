@@ -2,14 +2,15 @@ import * as React from "react";
 import { View } from "react-native";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 
-import { useContent } from "@/context";
+import { CustomPressable, CustomText } from "../ui";
+
+import { useContent } from "@/hooks";
 import { Colors, Screens } from "@/config";
 import { Icons, IconPropsType } from "@/icons";
 
-import { CustomPressable, CustomText } from "../ui";
 import { styles } from "./styles";
 
-const renderIcon = (screenKey: string, props: IconPropsType) => {
+function renderIcon(screenKey: string, props: IconPropsType) {
   switch (screenKey) {
     case Screens.DASHBOARD:
       return <Icons.Dashboard {...props} />;
@@ -24,13 +25,13 @@ const renderIcon = (screenKey: string, props: IconPropsType) => {
     default:
       return null;
   }
-};
+}
 
-export const BottomTabBar = ({
+export function BottomTabBar({
   state,
   descriptors,
   navigation,
-}: BottomTabBarProps) => {
+}: BottomTabBarProps) {
   const content = useContent();
 
   const onPress = React.useCallback(
@@ -59,7 +60,9 @@ export const BottomTabBar = ({
             key={route.key}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
-            accessibilityLabel={options.tabBarAccessibilityLabel ?? content.router[route.name]}
+            accessibilityLabel={
+              options.tabBarAccessibilityLabel ?? content.router[route.name]
+            }
             onPress={() => onPress(route.key, route.name, isActive)}
             style={[styles.pressable, { flex: 1 }]}
           >
@@ -82,4 +85,4 @@ export const BottomTabBar = ({
       })}
     </View>
   );
-};
+}

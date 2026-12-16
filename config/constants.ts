@@ -6,11 +6,9 @@ export enum Screens {
   GOALS = "goals",
   SETTINGS = "settings",
   USER = "user",
+  LOG_EDITOR = "log-editor",
+  REMOVE_LOG_ENTRY = "remove-log-entry",
 }
-export const HEADER_HEIGHT = 110;
-export const HEADER_Z_INDEX = 999;
-export const BOTTOM_NAVIGATION_HEIGHT = 90;
-export const BOTTOM_NAVIGATION_Z_INDEX = 998;
 
 export enum Colors {
   BLACK = "#000",
@@ -24,3 +22,8 @@ export enum Colors {
 export enum Locales {
   EN_GB = "en-gb",
 }
+
+export const HEADER_HEIGHT = 110;
+export const HEADER_Z_INDEX = 999;
+export const BOTTOM_NAVIGATION_HEIGHT = 90;
+export const BOTTOM_NAVIGATION_Z_INDEX = 998;

@@ -1,15 +1,15 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import * as React from "react";
 
 import { readProfileName, saveProfileName } from "@/data/profileStorage";
 
-export type UserModel = {
-  id: string;
-  type: "user";
-  displayName: string;
-  imageURL: string;
-};
+import type { UserModel } from "../models/user";
 
-const defaultUser: UserModel = { id: "", type: "user", displayName: "", imageURL: "" };
+const defaultUser: UserModel = {
+  id: "",
+  type: "user",
+  displayName: "",
+  imageURL: "",
+};
 
 export async function getUser(): Promise<UserModel> {
   const displayName = await readProfileName();
@@ -24,13 +24,13 @@ type UserContext = {
   updateDisplayName: (name: string) => Promise<void>;
 };
 
-export const UserDataContext = createContext<UserContext | null>(null);
+export const UserDataContext = React.createContext<UserContext | null>(null);
 
-export function UserDataProvider({ children }: { children: ReactNode }) {
-  const [userData, setUserData] = useState(defaultUser);
-  const [ready, setReady] = useState(false);
-  const [error, setError] = useState(false);
-  const reload = useCallback(() => {
+export function UserDataProvider({ children }: { children: React.ReactNode }) {
+  const [userData, setUserData] = React.useState(defaultUser);
+  const [ready, setReady] = React.useState(false);
+  const [error, setError] = React.useState(false);
+  const reload = React.useCallback(() => {
     setError(false);
     void getUser().then(
       (user) => {
@@ -41,7 +41,9 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
-  useEffect(() => { reload(); }, [reload]);
+  React.useEffect(() => {
+    reload();
+  }, [reload]);
 
   async function updateDisplayName(name: string) {
     await saveProfileName(name);
@@ -49,14 +51,10 @@ export function UserDataProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <UserDataContext.Provider value={{ userData, ready, error, reload, updateDisplayName }}>
+    <UserDataContext.Provider
+      value={{ userData, ready, error, reload, updateDisplayName }}
+    >
       {children}
     </UserDataContext.Provider>
   );
-}
-
-export function useUserData() {
-  const context = useContext(UserDataContext);
-  if (!context) throw new Error("UserDataProvider is required.");
-  return context;
 }

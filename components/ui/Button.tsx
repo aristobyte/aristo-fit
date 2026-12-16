@@ -18,35 +18,37 @@ export type ButtonPropsType = {
   textStyle?: StyleProp<TextStyle>;
 };
 
-export const Button = ({
+export function Button({
   onPress,
   disabled = false,
   children,
   appearance = "solid",
   pressableStyle,
   textStyle,
-}: ButtonPropsType) => (
-  <Pressable
-    accessibilityRole="button"
-    accessibilityState={{ disabled }}
-    disabled={disabled}
-    style={[
-      styles.pressable,
-      styles[`${appearance}Pressable`],
-      disabled && styles.disabled,
-      pressableStyle,
-    ].filter(Boolean)}
-    onPress={onPress}
-  >
-    <Text
-      style={[styles.text, styles[`${appearance}Text`], textStyle].filter(
-        Boolean,
-      )}
+}: ButtonPropsType) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      style={[
+        styles.pressable,
+        styles[`${appearance}Pressable`],
+        disabled && styles.disabled,
+        pressableStyle,
+      ].filter(Boolean)}
+      onPress={onPress}
     >
-      {children}
-    </Text>
-  </Pressable>
-);
+      <Text
+        style={[styles.text, styles[`${appearance}Text`], textStyle].filter(
+          Boolean,
+        )}
+      >
+        {children}
+      </Text>
+    </Pressable>
+  );
+}
 
 const styles = StyleSheet.create({
   pressable: {

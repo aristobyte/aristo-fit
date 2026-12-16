@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Colors, Screens } from "@/config";
-import { useContent } from "@/context";
+import { useContent } from "@/hooks";
 import { Icons } from "@/icons";
 
 import { CustomPressable, CustomText } from "../ui";
@@ -14,7 +14,7 @@ const tabPaths = new Set([
   `/${Screens.GOALS}`, `/${Screens.LOG}`,
 ]);
 
-export const Header = () => {
+export function Header() {
   const router = useRouter();
   const pathname = usePathname();
   const content = useContent();
@@ -32,20 +32,20 @@ export const Header = () => {
   return (
     <View style={styles.container}>
       <CustomPressable
-        accessibilityLabel={isTab ? "Settings" : "Go back"}
+        accessibilityLabel={isTab ? content.navigation.settings : content.navigation.back}
         style={styles.pressable}
         onPress={pressLeadingButton}
       >
         {isTab ? <Icons.Settings color={Colors.GREY} size={24} /> : <Icons.ArrowLeft color={Colors.GREY} size={24} />}
       </CustomPressable>
       <CustomText accessibilityRole="header" style={styles.title}>
-        {content.router[screen] ?? "Aristo Fit"}
+        {content.router[screen] ?? content.appName}
       </CustomText>
       {isTab ? (
-        <CustomPressable accessibilityLabel="Profile" style={styles.pressable} onPress={() => router.push("/user")}>
+        <CustomPressable accessibilityLabel={content.navigation.profile} style={styles.pressable} onPress={() => router.push("/user")}>
           <Icons.User color={Colors.GREY} size={24} />
         </CustomPressable>
       ) : <View style={styles.spacer} />}
     </View>
   );
-};
+}

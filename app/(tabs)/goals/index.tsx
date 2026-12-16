@@ -1,5 +1,1 @@
-import { GoalsScreen } from "@/screens";
-
-export default function Goals() {
-  return <GoalsScreen />;
-}
+export { GoalsScreen as default } from "@/screens";

@@ -1,5 +1,1 @@
-import { UserScreen } from "@/screens";
-
-export default function User() {
-  return <UserScreen />;
-}
+export { UserScreen as default } from "@/screens";

@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import {
   Pressable, ScrollView, StyleSheet, Text, TextInput, View,
   type PressableProps, type TextInputProps, type TextProps,
@@ -15,8 +15,10 @@ export function CustomPressable(props: PressableProps) {
   return <Pressable accessibilityRole="button" {...props} />;
 }
 
-export function CustomInput({ style, ...props }: TextInputProps) {
-  return <TextInput placeholderTextColor={Colors.GREY} {...props} style={[styles.input, style]} />;
+export function CustomInput({ style, as: Input = TextInput, ...props }: TextInputProps & {
+  as?: ComponentType<TextInputProps>;
+}) {
+  return <Input placeholderTextColor={Colors.GREY} {...props} style={[styles.input, style]} />;
 }
 
 export function ScreenBody({ children, tabbed = false }: { children: ReactNode; tabbed?: boolean }) {
@@ -42,10 +44,6 @@ export function Section({ title, children }: { title: string; children: ReactNod
   );
 }
 
-export function Card({ children }: { children: ReactNode }) {
-  return <View style={styles.card}>{children}</View>;
-}
-
 const styles = StyleSheet.create({
   text: { color: Colors.WHITE, fontSize: 16 },
   screen: { flex: 1, backgroundColor: Colors.PRIMARY },
@@ -58,7 +56,6 @@ const styles = StyleSheet.create({
     fontSize: 28,
     letterSpacing: -0.5,
   },
-  card: { backgroundColor: Colors.PRIMARY_BRIGHT, borderRadius: 8, padding: 18, gap: 12 },
   input: {
     backgroundColor: Colors.PRIMARY,
     borderRadius: 8,

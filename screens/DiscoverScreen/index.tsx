@@ -1,7 +1,9 @@
-import { DailyLog, RecentFoodsSection } from "@/components";
+import { RecentFoodsSection, DailyLog } from "@/components";
 
-export const DiscoverScreen = () => (
-  <DailyLog>
-    <RecentFoodsSection />
-  </DailyLog>
-);
+export function DiscoverScreen() {
+  return (
+    <DailyLog>
+      <RecentFoodsSection />
+    </DailyLog>
+  );
+}

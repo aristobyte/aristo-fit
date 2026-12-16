@@ -1,7 +1,8 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 
-import { localDayKey, readLog, removeLogEntry, saveLogEntry, type LogEntry } from "./logStorage";
+import { localDayKey, readLog, removeLogEntry, saveLogEntry } from "@/data/logStorage";
+import type { LogEntry } from "@/models";
 
 type Day = { key: string; date: Date };
 
@@ -40,8 +41,14 @@ export function useDailyLog() {
     const saved = await saveLogEntry(day.key, entry, id);
     setResult((current) => {
       if (current?.day !== day) return current;
-      const matches = (item: LogEntry) => item.id === saved.id ||
-        (saved.name === null && item.kind === saved.kind);
+
+      function matches(item: LogEntry) {
+        return (
+          item.id === saved.id ||
+          (saved.name === null && item.kind === saved.kind)
+        );
+      }
+
       const next = current.entries.some(matches)
         ? current.entries.map((item) => matches(item) ? saved : item)
         : [...current.entries, saved];

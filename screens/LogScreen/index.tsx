@@ -1,10 +1,12 @@
-import { ActivitySection, BudgetSection, DailyLog, MealsSection, MeasurementsSection } from "@/components";
+import { ActivitySection, BudgetSection, MealsSection, MeasurementsSection, DailyLog } from "@/components";
 
-export const LogScreen = () => (
-  <DailyLog>
-    <BudgetSection />
-    <MeasurementsSection />
-    <ActivitySection />
-    <MealsSection />
-  </DailyLog>
-);
+export function LogScreen() {
+  return (
+    <DailyLog>
+      <BudgetSection />
+      <MeasurementsSection />
+      <ActivitySection />
+      <MealsSection />
+    </DailyLog>
+  );
+}

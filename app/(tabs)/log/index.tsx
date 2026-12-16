@@ -1,5 +1,1 @@
-import { LogScreen } from "@/screens";
-
-export default function Log() {
-  return <LogScreen />;
-}
+export { LogScreen as default } from "@/screens";

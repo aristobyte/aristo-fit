@@ -1,5 +1,1 @@
-import { SettingsScreen } from "@/screens";
-
-export default function Settings() {
-  return <SettingsScreen />;
-}
+export { SettingsScreen as default } from "@/screens";
