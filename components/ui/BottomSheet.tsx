@@ -8,11 +8,16 @@ import { Modal, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Colors, Utils } from "@/config";
-import { useContent } from "@/hooks";
-
-import { type SheetScreenId, type SheetScreenProps } from "@/config";
 import { CustomPressable, CustomText } from "./Primitives";
+
+import {
+  Colors,
+  Utils,
+  type SheetScreenId,
+  type SheetScreenProps,
+} from "@/config";
+import { useContent } from "@/hooks";
+import { Icons } from "@/icons";
 
 type Props = {
   id: SheetScreenId;
@@ -86,20 +91,18 @@ export function BottomSheet({
             keyboardShouldPersistTaps="handled"
           >
             <View style={styles.header}>
-              <CustomText accessibilityRole="header" style={styles.title}>
-                {title}
-              </CustomText>
               <CustomPressable
                 accessibilityLabel={content.close}
                 disabled={dismissDisabled}
                 style={[styles.close, dismissDisabled && styles.disabled]}
                 onPress={requestDismiss}
               >
-                <CustomText style={styles.closeText}>
-                  {content.closeSymbol}
-                </CustomText>
+                <Icons.Times size={22} color={Colors.WHITE} />
               </CustomPressable>
             </View>
+            <CustomText accessibilityRole="header" style={styles.title}>
+              {title}
+            </CustomText>
             {Utils.renderScreen(id, { ...screenProps, dismiss })}
           </BottomSheetScrollView>
         </ExternalBottomSheet>
@@ -112,16 +115,19 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   background: { backgroundColor: Colors.PRIMARY_BRIGHT, borderRadius: 24 },
   handle: { backgroundColor: Colors.GREY, opacity: 0.45 },
-  content: { paddingHorizontal: 20 },
-  header: { flexDirection: "row", alignItems: "center", gap: 12 },
-  title: { flex: 1, fontSize: 22, fontWeight: "600" },
+  content: { paddingHorizontal: 0 },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  title: { flex: 1, fontSize: 22, fontWeight: "600", paddingHorizontal: 18 },
   close: {
-    minHeight: 44,
-    minWidth: 44,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 22,
-    backgroundColor: Colors.PRIMARY,
+    marginLeft: "auto",
+    marginRight: 20,
   },
   closeText: { fontSize: 26 },
   disabled: { opacity: 0.5 },

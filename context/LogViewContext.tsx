@@ -6,6 +6,7 @@ import type { Editor } from "@/config";
 export type LogView = {
   date: Date;
   entries: LogEntry[];
+  scrollToTop: () => void;
   openEditor: (editor: Editor) => void;
 };
 

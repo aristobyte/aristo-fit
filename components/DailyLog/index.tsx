@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { ActivityIndicator } from "react-native";
+import { useRef, useState, type ReactNode } from "react";
+import { ActivityIndicator, type ScrollView } from "react-native";
 
 import { Colors, Screens, type Editor } from "@/config";
 import { LogViewContext } from "@/context";
@@ -9,6 +9,7 @@ import { Box } from "../Box";
 import { BottomSheet, Button, CustomText, ScreenBody } from "../ui";
 
 export function DailyLog({ children }: { children: ReactNode }) {
+  const scroll = useRef<ScrollView>(null);
   const { common, log } = useContent();
   const { date, entries, failed, refresh, save, remove } = useDailyLog();
   const [dialog, setDialog] = useState<{ editor: Editor; date: Date }>();
@@ -28,7 +29,7 @@ export function DailyLog({ children }: { children: ReactNode }) {
   }
 
   return (
-    <ScreenBody tabbed>
+    <ScreenBody tabbed scrollRef={scroll}>
       {failed ? (
         <Box>
           <CustomText>{log.loadError}</CustomText>
@@ -42,6 +43,7 @@ export function DailyLog({ children }: { children: ReactNode }) {
             date,
             entries,
             openEditor,
+            scrollToTop: () => scroll.current?.scrollTo({ y: 0, animated: false }),
           }}
         >
           {children}

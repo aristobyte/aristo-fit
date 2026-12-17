@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-import type { LogEntry } from "@/models";
+import { nutrientKeys, type Nutrient, type Nutrition, type LogEntry } from "../models/logEntry";
 import type { Editor } from "@/config";
 
 import { useContent } from "./useContent";
@@ -15,6 +15,7 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
   const {
     log: { editor: content },
   } = useContent();
+  const [grams, setGrams] = useState<Partial<Record<Nutrient, string>>>({});
   const [name, setName] = useState("");
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
@@ -33,6 +34,7 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
   function reset(nextEditor: Editor) {
     const initial = nextEditor.entry ?? nextEditor.defaults;
     pending.current = null;
+    setGrams(Object.fromEntries(nutrientKeys.map(key => [key, String(initial?.[key] ?? "")])));
     setName(initial?.name ?? "");
     setValue(initial ? String(initial.value) : "");
     setError("");
@@ -84,6 +86,21 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
       return;
     }
 
+    const nutrition: Nutrition = {};
+    if (editor.named && editor.kind !== "exercise") {
+      for (const key of nutrientKeys) {
+        const input = grams[key]?.trim().replace(",", ".");
+        if (!input) {
+          if (editor.entry?.[key] != null) nutrition[key] = null;
+          continue;
+        }
+        if (!/^\d+(?:\.\d{1,2})?$/.test(input)) {
+          setError("Enter grams as positive numbers or leave blank.");
+          return;
+        }
+        nutrition[key] = Number(input);
+      }
+    }
     void submit(
       () =>
         save(
@@ -91,6 +108,7 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
             kind: editor.kind,
             name: editor.named ? name.trim() : null,
             value: amount,
+            ...nutrition,
           },
           editor.entry?.id,
         ),
@@ -110,6 +128,9 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
   }
 
   return {
+    grams,
+    setGrams,
+    food: editor?.named && editor.kind !== "exercise",
     named: editor?.named ?? false,
     reset,
     name,

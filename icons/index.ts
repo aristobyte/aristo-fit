@@ -11,6 +11,7 @@ import { Map } from "./Map";
 import { Medal } from "./Medal";
 import { Salad } from "./Salad";
 import { Settings } from "./Settings";
+import { Times } from "./Times";
 import { User } from "./User";
 
 export const Icons = {
@@ -26,6 +27,7 @@ export const Icons = {
   Medal,
   Salad,
   Settings,
+  Times,
   User,
 };
 export type { IconPropsType };

@@ -10,22 +10,22 @@ export function localDayKey(date: Date) {
 export async function readLog(day: string) {
   return databaseService.queryAll<LogEntry>(
     `WITH previous_target AS (
-       SELECT id, kind, name, value FROM daily_log
+       SELECT id, kind, name, value, protein, carbs, fat, fibre FROM daily_log
        WHERE kind = 'budget' AND day < ? AND NOT EXISTS (
          SELECT 1 FROM daily_log WHERE day = ? AND kind = 'budget'
        ) ORDER BY day DESC LIMIT 1
      )
-     SELECT id, kind, name, value FROM daily_log WHERE day = ?
-     UNION ALL SELECT id, kind, name, value FROM previous_target ORDER BY id`,
+     SELECT id, kind, name, value, protein, carbs, fat, fibre FROM daily_log WHERE day = ?
+     UNION ALL SELECT id, kind, name, value, protein, carbs, fat, fibre FROM previous_target ORDER BY id`,
     day, day, day,
   );
 }
 
 export async function readRecentFoods() {
   return databaseService.queryAll<RecentFood>(
-    `SELECT kind, name, value FROM daily_log
+    `SELECT kind, name, value, protein, carbs, fat, fibre FROM daily_log
      WHERE name IS NOT NULL AND kind <> 'exercise'
-     GROUP BY kind, name, value ORDER BY MAX(id) DESC LIMIT 20`,
+     GROUP BY kind, name, value, protein, carbs, fat, fibre ORDER BY MAX(id) DESC LIMIT 20`,
   );
 }
 
@@ -47,7 +47,7 @@ export async function saveLogEntry(
 
   if (id !== undefined) {
     const result = await databaseService.updateById(
-      "daily_log", id, { name: entry.name, value: entry.value }, { day },
+      "daily_log", id, entry, { day },
     );
     if (result.changes === 0) throw new Error("The log entry no longer exists on this day.");
     return { ...entry, id };

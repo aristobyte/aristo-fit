@@ -1,3 +1,4 @@
+import { nutrientKeys } from "../models/logEntry";
 import { openDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 
 let database: Promise<SQLiteDatabase> | undefined;
@@ -21,6 +22,12 @@ export function getDatabase() {
           display_name TEXT NOT NULL
         );
       `);
+      const columns = await db.getAllAsync<{ name: string }>("PRAGMA table_info(daily_log)");
+      for (const key of nutrientKeys) {
+        if (!columns.some(column => column.name === key)) {
+          await db.execAsync(`ALTER TABLE daily_log ADD COLUMN ${key} REAL`);
+        }
+      }
       return db;
     })
     .catch((error: unknown) => {

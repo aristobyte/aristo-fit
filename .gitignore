@@ -29,3 +29,4 @@ yarn-error.*
 
 /ios
 /android
+/profile.local.json

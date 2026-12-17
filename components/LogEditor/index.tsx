@@ -1,4 +1,5 @@
 import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
+import { nutrients, nutrientKeys } from "../../models/logEntry";
 import { View } from "react-native";
 
 import { useContent, type useLogEditor } from "@/hooks";
@@ -31,6 +32,19 @@ export function LogEntryForm({ form, dismiss, confirmRemoval }: FormProps) {
           onChangeText={form.setValue} maxLength={10} editable={!form.busy}
           keyboardType={form.isWeight ? "decimal-pad" : "number-pad"} />
       </View>
+      {form.food && (
+        <View style={styles.row}>
+          {nutrientKeys.map(key => (
+            <View key={key} style={{ width: "48%", gap: 6 }}>
+              <CustomText style={styles.detail}>{nutrients[key]} (g)</CustomText>
+              <CustomInput as={BottomSheetTextInput} keyboardType="decimal-pad"
+                accessibilityLabel={nutrients[key] + " (g)"} placeholder="Optional"
+                value={form.grams[key]} editable={!form.busy} maxLength={7}
+                onChangeText={value => form.setGrams(old => ({ ...old, [key]: value }))} />
+            </View>
+          ))}
+        </View>
+      )}
       {form.error !== "" && <CustomText accessibilityRole="alert">{form.error}</CustomText>}
       <View style={styles.row}>
         <Button appearance="dark" disabled={form.busy} onPress={dismiss}>{common.cancel}</Button>

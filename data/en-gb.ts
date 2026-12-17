@@ -1,7 +1,11 @@
 import type { LogKind } from "../models/logEntry";
 
 const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
-const date = new Intl.DateTimeFormat("en-GB", { weekday: "long", month: "long", day: "numeric" });
+const date = new Intl.DateTimeFormat("en-GB", {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+});
 
 export const EN_GB = {
   appName: "Aristo Fit",
@@ -21,7 +25,7 @@ export const EN_GB = {
     noValue: "—",
   },
   navigation: { settings: "Settings", back: "Go back", profile: "Profile" },
-  sheet: { close: "Close sheet", dismissBackdrop: "Dismiss sheet backdrop", closeSymbol: "×" },
+  sheet: { close: "Close sheet", dismissBackdrop: "Dismiss sheet backdrop" },
   log: {
     sections: {
       today: "Today",
@@ -103,7 +107,8 @@ export const EN_GB = {
       burned: "Calories burned (kcal)",
       calories: "Calories (kcal)",
       nameRequired: "Enter a name.",
-      invalidWeight: "Enter a weight greater than zero, with up to two decimal places.",
+      invalidWeight:
+        "Enter a weight greater than zero, with up to two decimal places.",
       requiredPositive: "Enter a whole number greater than zero.",
       requiredNonNegative: "Enter zero or a positive whole number.",
       saveError: "Could not save this entry. Try again.",

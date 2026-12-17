@@ -4,6 +4,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react-nativ
 import type { ReactElement } from "react";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
+import DashboardScreen from "../app/(tabs)/dashboard";
+import { recipes } from "../data/recipes";
+import { recomposition } from "../data/plan";
 import DiscoverScreen from "../app/(tabs)/discover";
 import LogScreen from "../app/(tabs)/log";
 import { readLog, readRecentFoods, removeLogEntry, saveLogEntry } from "../data/logStorage";
@@ -135,4 +138,50 @@ test("delegates swipe and backdrop dismissal to the sheet library", async () => 
   expect(sheet.props.snapPoints).toEqual(["52%", "92%"]);
   fireEvent.press(screen.getByLabelText("Dismiss sheet backdrop", { includeHiddenElements: true }));
   expect(screen.queryByLabelText("Close sheet")).toBeNull();
+});
+
+test("covers every planned meal with weights, instructions and nutritional estimates", () => {
+  expect(new Set(recipes.map(item => item.name)).size).toBe(44);
+  expect(recomposition.schedule.reduce((sum, slot) => sum + slot[3], 0)).toBe(recomposition.calories);
+  expect(recomposition.schedule.reduce((sum, slot) => sum + slot[4], 0)).toBe(recomposition.protein);
+  for (const recipe of recipes) {
+    expect(recipe.images).toHaveLength(1);
+    expect(recipe.steps.length).toBeGreaterThanOrEqual(2);
+    expect(recipe.ingredients.every(item => item.grams > 0)).toBe(true);
+    expect(recipe.defaults.value).toBeGreaterThan(200);
+    expect(recipe.defaults.protein).toBeGreaterThan(15);
+  }
+});
+
+test("searches across categories and logs the recipe nutrients", async () => {
+  jest.mocked(readLog).mockResolvedValue([]);
+  jest.mocked(readRecentFoods).mockResolvedValue([]);
+  const meal = recipes.find(item => item.name.startsWith("Teriyaki"))!;
+  const entry = { ...meal.defaults, kind: meal.kind };
+  jest.mocked(saveLogEntry).mockResolvedValue({ ...entry, id: 21 });
+  renderLog(<DiscoverScreen />);
+  fireEvent.changeText(await screen.findByLabelText("Search recipes"), "salmon");
+  fireEvent.press(screen.getByLabelText(meal.name));
+  expect(screen.getByText("How to cook")).toBeVisible();
+  fireEvent.press(screen.getByText("Salmon fillet"));
+  expect(screen.getByRole("checkbox", { checked: true })).toBeVisible();
+  fireEvent.press(screen.getByText("Log this meal"));
+  expect(screen.getByLabelText("Protein (g)")).toHaveDisplayValue(String(entry.protein));
+  fireEvent.press(screen.getByText("Save"));
+  await waitFor(() => expect(saveLogEntry).toHaveBeenCalledWith("2026-12-13", entry, undefined));
+  await waitFor(() => expect(screen.queryByLabelText("Close sheet")).toBeNull());
+});
+
+test("rings count food only and flag older calorie-only entries", async () => {
+  jest.mocked(readLog).mockResolvedValue([
+    { kind: "breakfast", id: 1, name: "Eggs", value: 143, protein: 12.6 },
+    { kind: "lunch", id: 2, name: "Toast", value: 100 },
+    { kind: "exercise", id: 3, name: "Gym", value: 300 },
+    { kind: "water", id: 4, name: null, value: 400 },
+  ]);
+  renderLog(<DashboardScreen />);
+  expect(await screen.findByLabelText(/Energy, 243/)).toBeVisible();
+  expect(screen.getByLabelText(/Protein, 12.6/)).toBeVisible();
+  expect(screen.getByLabelText(/Water, 400/)).toBeVisible();
+  expect(screen.getByText(/Partial totals/)).toBeVisible();
 });

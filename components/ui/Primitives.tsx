@@ -21,11 +21,11 @@ export function CustomInput({ style, as: Input = TextInput, ...props }: TextInpu
   return <Input placeholderTextColor={Colors.GREY} {...props} style={[styles.input, style]} />;
 }
 
-export function ScreenBody({ children, tabbed = false }: { children: ReactNode; tabbed?: boolean }) {
+export function ScreenBody({ children, tabbed = false, scrollRef }: { children: ReactNode; tabbed?: boolean; scrollRef?: React.Ref<ScrollView> }) {
   return (
     <View style={styles.screen}>
       <StatusBar style="light" />
-      <ScrollView
+      <ScrollView ref={scrollRef}
         contentContainerStyle={[styles.content, tabbed && styles.tabbed]}
         keyboardShouldPersistTaps="handled"
       >

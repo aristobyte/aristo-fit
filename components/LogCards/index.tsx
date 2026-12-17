@@ -1,3 +1,4 @@
+import { plan } from "@/data/plan";
 import { View } from "react-native";
 
 import { useContent } from "@/hooks";
@@ -97,7 +98,7 @@ export function BudgetCard({
   const { common, log } = useContent();
   const { budget } = log;
   const budgetEntry = entries.find(({ kind }) => kind === "budget");
-  const target = budgetEntry?.value;
+  const target = budgetEntry?.value ?? plan?.calories;
   const eaten = Utils.totalFood(entries);
   const remaining = target === undefined ? undefined : target - eaten;
   const progress = target ? Math.min(eaten / target, 1) * 100 : 0;
@@ -143,7 +144,7 @@ export function BudgetCard({
         appearance="outline"
         pressableStyle={styles.action}
         onPress={() =>
-          onEdit({ kind: "budget", named: false, entry: budgetEntry })
+          onEdit({ kind: "budget", named: false, entry: budgetEntry, defaults: target ? { name: null, value: target } : undefined })
         }
       >
         {target === undefined ? budget.setTarget : budget.editTarget}
