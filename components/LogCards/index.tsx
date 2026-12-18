@@ -1,4 +1,4 @@
-import { plan } from "@/data/plan";
+import { useSelection } from "../../context/JourneyContext";
 import { View } from "react-native";
 
 import { useContent } from "@/hooks";
@@ -98,6 +98,7 @@ export function BudgetCard({
   const { common, log } = useContent();
   const { budget } = log;
   const budgetEntry = entries.find(({ kind }) => kind === "budget");
+  const { plan } = useSelection();
   const target = budgetEntry?.value ?? plan?.calories;
   const eaten = Utils.totalFood(entries);
   const remaining = target === undefined ? undefined : target - eaten;

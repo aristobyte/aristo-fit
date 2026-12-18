@@ -17,6 +17,7 @@ export const EN_GB = {
     discover: "Discover",
     settings: "Settings",
     user: "User",
+    plan: "My plan",
   } as Record<string, string>,
   common: {
     cancel: "Cancel",

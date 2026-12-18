@@ -21,7 +21,7 @@ export function Header() {
   const { top } = useSafeAreaInsets();
   const styles = styling(top);
   const isTab = tabPaths.has(pathname);
-  const screen = pathname.split("/").filter(Boolean)[0];
+  const screen = pathname === "/user/plan" ? "plan" : pathname.split("/").filter(Boolean)[0];
 
   function pressLeadingButton() {
     if (isTab) router.push("/settings");

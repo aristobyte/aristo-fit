@@ -17,6 +17,10 @@ export function getDatabase() {
         CREATE INDEX IF NOT EXISTS daily_log_day ON daily_log(day);
         CREATE UNIQUE INDEX IF NOT EXISTS daily_log_unique_metric
           ON daily_log(day, kind) WHERE name IS NULL;
+        CREATE TABLE IF NOT EXISTS onboarding (
+          profile_id INTEGER PRIMARY KEY,
+          selection TEXT
+        );
         CREATE TABLE IF NOT EXISTS local_profile (
           id INTEGER PRIMARY KEY CHECK(id = 1),
           display_name TEXT NOT NULL

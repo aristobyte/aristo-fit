@@ -2,7 +2,7 @@ import { StyleSheet, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
 import { Colors, Utils } from "@/config";
-import { plan } from "@/data/plan";
+import { useSelection } from "../../context/JourneyContext";
 import { useLogView } from "@/hooks";
 import { nutrients, nutrientKeys } from "../../models/logEntry";
 import { Box } from "../Box";
@@ -76,6 +76,7 @@ function Ring({
 }
 
 export function DailyNutrition() {
+  const { plan } = useSelection();
   const { entries } = useLogView();
   const meals = entries.filter(
     (entry) => entry.name !== null && entry.kind !== "exercise",
