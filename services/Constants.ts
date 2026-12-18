@@ -50,6 +50,7 @@ enum Themes {
 enum Colors {
   TRANSPARENT = "transparent",
   BLACK = "#000000",
+  INK = "#101318",
   CHARCOAL = "#231f20",
   WHITE = "#ffffff",
 
@@ -97,9 +98,10 @@ export const Constants = class Constants {
 
   static readonly MIN_TOUCH_SIZE = 44;
   static readonly CONTROL_HEIGHT = 48;
-  static readonly CONTROL_RADIUS = 8;
+  static readonly CONTROL_RADIUS = 12;
   static readonly SCREEN_PADDING = 20;
   static readonly SECTION_GAP = 24;
+  static readonly CARD_RADIUS = 18;
   static readonly CARD_PADDING = 18;
 
   static readonly HEADER_HEIGHT = 60;

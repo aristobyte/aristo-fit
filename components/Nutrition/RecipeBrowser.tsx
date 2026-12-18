@@ -19,7 +19,7 @@ const RecipeDetails = ({ meal, close }: { meal: Recipe; close: () => void }) => 
   const { name, defaults, kind } = meal;
   return (
     <Section title={name}>
-      <Button appearance="outline" onPress={close}>
+      <Button appearance="quiet" pressableStyle={styles.back} onPress={close}>
         {library.back}
       </Button>
       <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
@@ -85,7 +85,7 @@ const RecipeDetails = ({ meal, close }: { meal: Recipe; close: () => void }) => 
           {meal.safety && <CustomText style={styles.meta}>{meal.safety}</CustomText>}
         </Box>
       </Section>
-      <Button appearance="outline" onPress={close}>
+      <Button appearance="secondary" onPress={close}>
         {library.close}
       </Button>
     </Section>
@@ -170,6 +170,7 @@ export const RecipeBrowser = () => {
 const useStyles = createThemedStyles((colors) =>
   StyleSheet.create({
     search: { backgroundColor: colors.surface },
+    back: { alignSelf: "flex-start", paddingHorizontal: 0 },
     chips: { gap: 8 },
     chip: {
       paddingHorizontal: 15,

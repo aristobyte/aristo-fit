@@ -6,7 +6,15 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { DashboardScreen, DiscoverScreen, LogScreen } from "@/screens";
 
-import { Utils, ConfigService, RecipeService, PlanService, LogService } from "@/services";
+import {
+  Constants,
+  ThemeService,
+  Utils,
+  ConfigService,
+  RecipeService,
+  PlanService,
+  LogService,
+} from "@/services";
 import { EN_GB } from "@/content";
 
 jest.mock("@gorhom/bottom-sheet", () => {
@@ -65,6 +73,7 @@ jest.mock("@/services", () => ({
 }));
 
 beforeEach(() => {
+  jest.clearAllMocks();
   jest.spyOn(Utils, "localDayKey").mockReturnValue("2026-12-13");
 });
 afterEach(() => {
@@ -82,6 +91,21 @@ function renderLog(element: ReactElement = <LogScreen />) {
   );
 }
 
+test("weight logging becomes a secondary edit action after a weigh-in", async () => {
+  const colors = ThemeService.palettes[Constants.DEFAULT_THEME];
+  jest.mocked(LogService.readLog).mockResolvedValue([]);
+  jest.mocked(LogService.saveLog).mockResolvedValue({ id: 1, kind: "weight", name: null, value: 85 });
+  renderLog(<DashboardScreen />);
+  const button = await screen.findByRole("button", { name: "Log weight" });
+  expect(button).toHaveStyle({ backgroundColor: colors.accent });
+  fireEvent.press(button);
+  fireEvent.changeText(screen.getByDisplayValue(""), "85");
+  fireEvent.press(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByRole("button", { name: "Edit weight" })).toHaveStyle({
+    backgroundColor: colors.selected,
+  });
+});
+
 test("logs a meal and updates the daily food budget", async () => {
   jest.mocked(LogService.readLog).mockResolvedValue([
     { id: 1, kind: "budget", name: null, value: 500 },
@@ -97,7 +121,9 @@ test("logs a meal and updates the daily food budget", async () => {
   renderLog();
   expect(await screen.findByText("0 mL")).toBeVisible();
 
-  fireEvent.press(screen.getByText("Add to breakfast"));
+  const breakfast = screen.getByRole("button", { name: "Add to breakfast" });
+  expect(breakfast).toHaveTextContent(/^Add$/);
+  fireEvent.press(breakfast);
   fireEvent.press(screen.getByText("Save"));
   expect(screen.getByText("Enter a name.")).toBeVisible();
   expect(LogService.saveLog).not.toHaveBeenCalled();
@@ -123,7 +149,7 @@ test("opens the editor with the previous food’s name and calories from Discove
     .mockResolvedValue([{ kind: "breakfast", name: "Oats", value: 180 }]);
 
   renderLog(<DiscoverScreen />);
-  fireEvent.press(await screen.findByText("Add again"));
+  fireEvent.press(await screen.findByRole("button", { name: "Add Oats again" }));
 
   expect(screen.getByRole("header", { name: "Breakfast" })).toBeVisible();
   expect(screen.getByLabelText("Name")).toHaveDisplayValue("Oats");
@@ -145,7 +171,7 @@ test("keeps editor values when leaving confirmation and starts fresh after closi
   await waitFor(() => expect(screen.queryByLabelText("Close sheet")).toBeNull());
   expect(LogService.removeLog).not.toHaveBeenCalled();
 
-  fireEvent.press(screen.getByText("Add to lunch"));
+  fireEvent.press(screen.getByRole("button", { name: "Add to lunch" }));
   expect(screen.getByRole("header", { name: "Lunch" })).toBeVisible();
   expect(screen.getByLabelText("Name")).toHaveDisplayValue("");
   expect(screen.queryByText("Remove entry")).toBeNull();
@@ -167,7 +193,7 @@ test("removes the entry when the confirmation screen is accepted", async () => {
 test("delegates swipe and backdrop dismissal to the sheet library", async () => {
   jest.mocked(LogService.readLog).mockResolvedValue([]);
   renderLog();
-  fireEvent.press(await screen.findByText("Add to breakfast"));
+  fireEvent.press(await screen.findByRole("button", { name: "Add to breakfast" }));
   const sheet = screen.UNSAFE_getByType(ExternalBottomSheet);
   expect(sheet.props.enablePanDownToClose).toBe(true);
   expect(sheet.props.snapPoints).toEqual(["52%", "92%"]);

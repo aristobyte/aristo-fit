@@ -70,21 +70,20 @@ export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
         </View>
       )}
       {form.error !== "" && <CustomText accessibilityRole="alert">{form.error}</CustomText>}
-      <View style={styles.row}>
-        <Button appearance="dark" disabled={form.busy} onPress={dismiss}>
+      <View style={styles.actions}>
+        <Button appearance="quiet" disabled={form.busy} onPress={dismiss}>
           {common.cancel}
         </Button>
-        <Button disabled={form.busy} onPress={() => form.saveEntry(dismiss)}>
+        <Button
+          pressableStyle={styles.confirm}
+          disabled={form.busy}
+          onPress={() => form.saveEntry(dismiss)}
+        >
           {form.busy ? content.working : common.save}
         </Button>
       </View>
       {form.canRemove && (
-        <Button
-          appearance="outline"
-          disabled={form.busy}
-          pressableStyle={styles.action}
-          onPress={confirmRemoval}
-        >
+        <Button appearance="danger" disabled={form.busy} onPress={confirmRemoval}>
           {content.removeEntry}
         </Button>
       )}
@@ -109,11 +108,15 @@ export const RemoveEntryPanel = ({
     <Box>
       <CustomText>{content.removeDetail}</CustomText>
       {form.error !== "" && <CustomText accessibilityRole="alert">{form.error}</CustomText>}
-      <View style={styles.row}>
-        <Button appearance="dark" disabled={form.busy} onPress={cancel}>
+      <View style={styles.actions}>
+        <Button appearance="quiet" disabled={form.busy} onPress={cancel}>
           {content.keepEntry}
         </Button>
-        <Button disabled={form.busy} onPress={() => form.removeEntry(dismiss)}>
+        <Button
+          pressableStyle={styles.confirm}
+          disabled={form.busy}
+          onPress={() => form.removeEntry(dismiss)}
+        >
           {form.busy ? content.removing : content.remove}
         </Button>
       </View>

@@ -10,22 +10,22 @@ import type { IThemeService } from "./interfaces";
 export const ThemeService = class ThemeService {
   private static palette(mode: ThemeMode) {
     const dark = mode === Constants.Themes.DARK;
-    const { CHARCOAL, WHITE, CRIMSON, FLAME, TANGERINE, GOLD } = Constants.Colors;
-    const background = dark ? Utils.darken(CHARCOAL, 0.3) : Utils.lighten(TANGERINE, 0.95);
-    const text = dark ? WHITE : CHARCOAL;
-    const surface = dark ? CHARCOAL : WHITE;
-    const accent = dark ? TANGERINE : Utils.darken(FLAME, 0.32);
+    const { INK, CHARCOAL, WHITE, CRIMSON, FLAME, TANGERINE, GOLD } = Constants.Colors;
+    const background = dark ? INK : Utils.lighten(INK, 0.965);
+    const text = dark ? Utils.lighten(INK, 0.97) : CHARCOAL;
+    const surface = dark ? Utils.lighten(INK, 0.055) : WHITE;
+    const accent = dark ? Utils.lighten(TANGERINE, 0.16) : Utils.darken(FLAME, 0.32);
     return {
       background,
       surface,
       text,
       accent,
-      onAccent: background,
-      secondaryText: Utils.mix(text, background, 0.2),
+      onAccent: dark ? INK : WHITE,
+      secondaryText: Utils.mix(text, background, 0.24),
       mutedText: Utils.mix(text, background, 0.34),
       border: Utils.mix(surface, text, 0.15),
       outline: Utils.mix(surface, text, 0.53),
-      selected: Utils.mix(surface, accent, 0.13),
+      selected: Utils.mix(surface, accent, 0.11),
       shadow: Constants.Colors.BLACK,
       backdrop: Constants.Colors.BLACK + "99",
       transparent: Constants.Colors.TRANSPARENT,

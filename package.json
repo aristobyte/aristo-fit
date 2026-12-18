@@ -38,9 +38,7 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "postinstall": "husky",
-    "android": "expo run:android",
-    "ios": "expo run:ios"
+    "postinstall": "husky"
   },
   "jest": {
     "preset": "jest-expo"

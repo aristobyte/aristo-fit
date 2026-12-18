@@ -35,6 +35,7 @@ export const EN_GB = {
     plan: "My plan",
   } as Record<string, string>,
   common: {
+    add: "Add",
     cancel: "Cancel",
     save: "Save",
     retry: "Try again",
@@ -69,7 +70,9 @@ export const EN_GB = {
     foodsLoadError: "Could not load recent foods.",
     foodsLoading: "Loading recent foods…",
     foodsEmpty: "Foods you log will appear here for quick reuse.",
-    addAgain: "Add again",
+    addAgain(name: string) {
+      return `Add ${name} again`;
+    },
     noActivity: "No activity logged",
     noFood: "No food logged",
     addExercise: "Add exercise",
@@ -101,9 +104,9 @@ export const EN_GB = {
       return date.format(value);
     },
     noWeight: "No weigh-in today",
-    logWeight: "Log weight",
+    logWeight: "Log",
     editWeight: "Edit weight",
-    setWater: "Set water total",
+    setWater: "Set",
     budget: {
       calories: "Calories",
       target: "Target",
@@ -123,7 +126,8 @@ export const EN_GB = {
       burned: "Calories burned (kcal)",
       calories: "Calories (kcal)",
       nameRequired: "Enter a name.",
-      invalidWeight: "Enter a weight greater than zero, with up to two decimal places.",
+      invalidWeight:
+        "Enter a weight greater than zero, with up to two decimal places.",
       requiredPositive: "Enter a whole number greater than zero.",
       requiredNonNegative: "Enter zero or a positive whole number.",
       saveError: "Could not save this entry. Try again.",

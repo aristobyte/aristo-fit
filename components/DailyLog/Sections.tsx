@@ -3,7 +3,7 @@ import { useConfig, useContent, useLogView, useRecentFoods } from "@/hooks";
 
 import { Box } from "../Box";
 import { BudgetCard, EntryCard, MeasurementCard, RecentFoodCard } from "../LogCards";
-import { Button, CustomText, Section } from "../ui";
+import { ActionRow, Button, CustomText, Section } from "../ui";
 import { useStyles } from "./styles";
 
 export const BudgetSection = ({ heading = "budget" }: { heading?: "budget" | "today" | "goal" }) => {
@@ -76,14 +76,14 @@ export const AddFoodSection = () => {
   return (
     <Section title={log.sections.addFood}>
       <Box>
-        {logMeals.map((meal) => (
-          <Button
+        {logMeals.map((meal, index) => (
+          <ActionRow
             key={meal}
-            appearance="outline"
+            add
+            divider={index > 0}
+            label={log.kinds[meal]}
             onPress={() => openEditor({ kind: meal, named: true })}
-          >
-            {log.kinds[meal]}
-          </Button>
+          />
         ))}
       </Box>
     </Section>
@@ -100,9 +100,7 @@ export const RecentFoodsSection = () => {
       {failed ? (
         <Box>
           <CustomText>{log.foodsLoadError}</CustomText>
-          <Button appearance="outline" onPress={reload}>
-            {common.retry}
-          </Button>
+          <Button onPress={reload}>{common.retry}</Button>
         </Box>
       ) : foods?.length ? (
         foods.map((food) => (

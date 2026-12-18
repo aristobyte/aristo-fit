@@ -113,10 +113,10 @@ export const ProfilePlan = () => {
         <Section title={copy.schedule}>
           <Box>
             <View style={styles.row}>
-              <Button appearance={weekend ? "dark" : "solid"} onPress={() => setWeekend(false)}>
+              <Button appearance={weekend ? "quiet" : "solid"} onPress={() => setWeekend(false)}>
                 {copy.weekdays}
               </Button>
-              <Button appearance={weekend ? "solid" : "dark"} onPress={() => setWeekend(true)}>
+              <Button appearance={weekend ? "solid" : "quiet"} onPress={() => setWeekend(true)}>
                 {copy.weekends}
               </Button>
             </View>

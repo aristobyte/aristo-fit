@@ -5,7 +5,8 @@ import { Pressable, type TextStyle, StyleProp, StyleSheet, Text, ViewStyle } fro
 
 export type ButtonPropsType = {
   children: React.ReactNode;
-  appearance?: "solid" | "outline" | "dark";
+  accessibilityLabel?: string;
+  appearance?: "solid" | "secondary" | "quiet" | "danger";
   onPress?: () => void;
   disabled?: boolean;
   pressableStyle?: StyleProp<ViewStyle>;
@@ -13,6 +14,7 @@ export type ButtonPropsType = {
 };
 
 export const Button = ({
+  accessibilityLabel,
   onPress,
   disabled = false,
   children,
@@ -23,15 +25,17 @@ export const Button = ({
   const styles = useStyles();
   return (
     <Pressable
+      accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
-      style={[
+      style={({ pressed }) => [
         styles.pressable,
         styles[`${appearance}Pressable`],
         disabled && styles.disabled,
         pressableStyle,
-      ].filter(Boolean)}
+        pressed && styles.pressed,
+      ]}
       onPress={onPress}
     >
       <Text style={[styles.text, styles[`${appearance}Text`], textStyle].filter(Boolean)}>
@@ -44,37 +48,28 @@ export const Button = ({
 const useStyles = createThemedStyles((colors) =>
   StyleSheet.create({
     pressable: {
-      borderWidth: 2,
+      minHeight: Constants.MIN_TOUCH_SIZE,
+      alignItems: "center",
+      justifyContent: "center",
+      maxWidth: "100%",
       borderRadius: Constants.CONTROL_RADIUS,
       paddingVertical: 8,
       paddingHorizontal: 14,
     },
-    disabled: { opacity: 0.6 },
-    solidPressable: {
-      borderColor: colors.accent,
-      backgroundColor: colors.accent,
-    },
-    outlinePressable: {
-      borderColor: colors.accent,
-      backgroundColor: colors.background,
-    },
-    darkPressable: {
-      borderColor: colors.background,
-      backgroundColor: colors.background,
-    },
+    pressed: { opacity: 0.76 },
+    disabled: { opacity: 0.5 },
+    solidPressable: { backgroundColor: colors.accent },
+    secondaryPressable: { backgroundColor: colors.selected },
+    quietPressable: { backgroundColor: colors.transparent },
+    dangerPressable: { backgroundColor: colors.transparent },
     text: {
-      fontFamily: Constants.Fonts.REGULAR,
+      textAlign: "center",
+      fontFamily: Constants.Fonts.SEMIBOLD,
       fontSize: 16,
-      fontWeight: "500",
     },
-    solidText: {
-      color: colors.onAccent,
-    },
-    outlineText: {
-      color: colors.accent,
-    },
-    darkText: {
-      color: colors.accent,
-    },
+    solidText: { color: colors.onAccent },
+    secondaryText: { color: colors.accent },
+    quietText: { color: colors.secondaryText },
+    dangerText: { color: colors.crimson },
   }),
 );

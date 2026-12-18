@@ -21,6 +21,7 @@ export interface IConstants {
   readonly CONTROL_RADIUS: number;
   readonly SCREEN_PADDING: number;
   readonly SECTION_GAP: number;
+  readonly CARD_RADIUS: number;
   readonly CARD_PADDING: number;
 
   readonly HEADER_HEIGHT: number;

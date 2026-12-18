@@ -39,9 +39,7 @@ export const DailyLog = ({ children }: { children: ReactNode }) => {
       {failed ? (
         <Box>
           <CustomText>{log.loadError}</CustomText>
-          <Button appearance="outline" onPress={refresh}>
-            {common.retry}
-          </Button>
+          <Button onPress={refresh}>{common.retry}</Button>
         </Box>
       ) : entries ? (
         <LogViewContext.Provider

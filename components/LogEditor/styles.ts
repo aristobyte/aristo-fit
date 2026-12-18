@@ -1,4 +1,3 @@
-import { Constants } from "@/services";
 import { createThemedStyles } from "@/hooks";
 import { StyleSheet } from "react-native";
 
@@ -12,7 +11,8 @@ export const useStyles = createThemedStyles((colors) =>
       flexWrap: "wrap",
       gap: 8,
     },
-    action: { alignSelf: "flex-start", minHeight: Constants.MIN_TOUCH_SIZE, justifyContent: "center" },
+    actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: 8 },
+    confirm: { flexGrow: 1, flexBasis: 144 },
     field: { gap: 6 },
   }),
 );

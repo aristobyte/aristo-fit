@@ -6,7 +6,7 @@ export const useStyles = createThemedStyles((colors) =>
   StyleSheet.create({
     box: {
       backgroundColor: colors.surface,
-      borderRadius: Constants.CONTROL_RADIUS,
+      borderRadius: Constants.CARD_RADIUS,
       padding: Constants.CARD_PADDING,
       gap: 12,
     },

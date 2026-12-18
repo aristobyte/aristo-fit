@@ -50,14 +50,16 @@ export const UserWidget = () => {
         {error && (
           <>
             <CustomText accessibilityRole="alert">{profile.loadError}</CustomText>
-            <Button appearance="outline" onPress={reload}>
-              {common.retry}
-            </Button>
+            <Button onPress={reload}>{common.retry}</Button>
           </>
         )}
 
         {ready && draft === undefined && (
-          <Button appearance="outline" onPress={() => setDraft(userData.displayName)}>
+          <Button
+            appearance="secondary"
+            pressableStyle={styles.edit}
+            onPress={() => setDraft(userData.displayName)}
+          >
             {profile.edit}
           </Button>
         )}
@@ -75,7 +77,7 @@ export const UserWidget = () => {
             {saveError && <CustomText accessibilityRole="alert">{profile[saveError]}</CustomText>}
             <View style={styles.actions}>
               <Button
-                appearance="dark"
+                appearance="quiet"
                 disabled={saving}
                 onPress={() => {
                   setDraft(undefined);

@@ -3,7 +3,7 @@ import { useContent, useUserData } from "@/hooks";
 
 import { ThemePicker } from "./ThemePicker";
 import { Box } from "../Box";
-import { Button, CustomText, Section } from "../ui";
+import { ActionRow, CustomText, Section } from "../ui";
 
 export const SettingsPanel = () => {
   const { settings, profile, log } = useContent();
@@ -14,18 +14,17 @@ export const SettingsPanel = () => {
     <>
       <Section title={settings.personalise}>
         <Box>
-          <CustomText>
-            {userData.displayName ? settings.profileDisplay(userData.displayName) : profile.title}
-          </CustomText>
-          <Button appearance="outline" onPress={() => router.push("/user")}>
-            {settings.openProfile}
-          </Button>
-        </Box>
-        <Box>
-          <CustomText>{log.kinds.budget}</CustomText>
-          <Button appearance="outline" onPress={() => router.navigate("/goals")}>
-            {settings.openGoals}
-          </Button>
+          <ActionRow
+            label={settings.openProfile}
+            detail={userData.displayName ? settings.profileDisplay(userData.displayName) : profile.title}
+            onPress={() => router.push("/user")}
+          />
+          <ActionRow
+            divider
+            label={settings.openGoals}
+            detail={log.kinds.budget}
+            onPress={() => router.navigate("/goals")}
+          />
         </Box>
       </Section>
       <ThemePicker />

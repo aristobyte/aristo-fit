@@ -13,17 +13,22 @@ type Edit = (editor: Editor) => void;
 
 export const RecentFoodCard = ({ food, onEdit }: { food: RecentFood; onEdit: Edit }) => {
   const styles = useStyles();
-  const { log } = useContent();
+  const { common, log } = useContent();
   return (
-    <Box>
-      <CustomText style={styles.cardTitle}>{food.name}</CustomText>
-      <CustomText style={styles.detail}>{log.foodDetails(food.value, log.kinds[food.kind])}</CustomText>
+    <Box style={styles.row}>
+      <View style={styles.summary}>
+        <CustomText style={styles.cardTitle}>{food.name}</CustomText>
+        <CustomText style={styles.detail}>
+          {log.foodDetails(food.value, log.kinds[food.kind])}
+        </CustomText>
+      </View>
       <Button
-        appearance="outline"
-        pressableStyle={styles.action}
+        accessibilityLabel={log.addAgain(food.name)}
+        appearance="secondary"
+        pressableStyle={styles.trailing}
         onPress={() => onEdit({ kind: food.kind, named: true, defaults: food })}
       >
-        {log.addAgain}
+        {common.add}
       </Button>
     </Box>
   );
@@ -39,7 +44,7 @@ export const EntryCard = ({
   onEdit: (editor: Editor) => void;
 }) => {
   const styles = useStyles();
-  const { log } = useContent();
+  const { common, log } = useContent();
   const title = log.kinds[kind];
   const exercise = kind === Constants.EntryKinds.EXERCISE;
   const total = Utils.sumEntries(entries);
@@ -52,9 +57,7 @@ export const EntryCard = ({
           {exercise ? log.burned(total) : log.calories(total)}
         </CustomText>
       </View>
-      {entries.length === 0 && (
-        <CustomText style={styles.detail}>{exercise ? log.noActivity : log.noFood}</CustomText>
-      )}
+
       {entries.map((entry) => (
         <CustomPressable
           key={entry.id}
@@ -67,13 +70,19 @@ export const EntryCard = ({
           <CustomText style={styles.detail}>{log.calories(entry.value)}</CustomText>
         </CustomPressable>
       ))}
-      <Button
-        appearance="outline"
-        pressableStyle={styles.action}
-        onPress={() => onEdit({ kind, named: true })}
-      >
-        {exercise ? log.addExercise : log.addToMeal(title)}
-      </Button>
+      <View style={styles.row}>
+        {entries.length === 0 && (
+          <CustomText style={styles.detail}>{exercise ? log.noActivity : log.noFood}</CustomText>
+        )}
+        <Button
+          accessibilityLabel={exercise ? log.addExercise : log.addToMeal(title)}
+          appearance={entries.length ? "secondary" : "solid"}
+          pressableStyle={styles.trailing}
+          onPress={() => onEdit({ kind, named: true })}
+        >
+          {common.add}
+        </Button>
+      </View>
     </Box>
   );
 };
@@ -124,8 +133,8 @@ export const BudgetCard = ({ entries, onEdit }: { entries: LogEntry[]; onEdit: E
         {target === undefined ? budget.empty : budget.detail}
       </CustomText>
       <Button
-        appearance="outline"
-        pressableStyle={styles.action}
+        appearance={target === undefined ? "solid" : "secondary"}
+        pressableStyle={target === undefined ? undefined : styles.action}
         onPress={() =>
           onEdit({
             kind: Constants.MetricKinds.BUDGET,
@@ -154,14 +163,16 @@ export const MeasurementCard = ({
   const { log } = useContent();
   const water = kind === Constants.MetricKinds.WATER;
   return (
-    <Box>
-      <CustomText style={styles.cardTitle}>{log.kinds[kind]}</CustomText>
-      <CustomText style={entry || water ? styles.value : styles.detail}>
-        {water ? log.water(entry?.value ?? 0) : entry ? log.weight(entry.value) : log.noWeight}
-      </CustomText>
+    <Box style={styles.row}>
+      <View style={styles.summary}>
+        <CustomText style={styles.cardTitle}>{log.kinds[kind]}</CustomText>
+        <CustomText style={entry || water ? styles.value : styles.detail}>
+          {water ? log.water(entry?.value ?? 0) : entry ? log.weight(entry.value) : log.noWeight}
+        </CustomText>
+      </View>
       <Button
-        appearance="outline"
-        pressableStyle={styles.action}
+        appearance={entry && !water ? "secondary" : "solid"}
+        pressableStyle={styles.trailing}
         onPress={() => onEdit({ kind, named: false, entry })}
       >
         {water ? log.setWater : entry ? log.editWeight : log.logWeight}
