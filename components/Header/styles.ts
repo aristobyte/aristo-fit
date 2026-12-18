@@ -1,33 +1,33 @@
+import { Constants } from "@/services";
+import { createThemedStyles } from "@/hooks";
 import { StyleSheet } from "react-native";
 
-import { Colors } from "@/config";
-
-export function styling(top: number) {
-  return StyleSheet.create({
+export const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
     container: {
       alignItems: "center",
-      backgroundColor: Colors.PRIMARY_BRIGHT,
+      backgroundColor: colors.surface,
       flexDirection: "row",
       justifyContent: "space-between",
-      paddingHorizontal: 10,
-      paddingBottom: 8,
-      paddingTop: top + 8,
+      paddingHorizontal: Constants.HEADER_SIDE_PADDING,
+      zIndex: Constants.HEADER_Z_INDEX,
     },
     pressable: {
-      width: 44,
-      height: 44,
+      width: Constants.MIN_TOUCH_SIZE,
+      height: Constants.MIN_TOUCH_SIZE,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: Colors.PRIMARY,
-      borderRadius: 8,
+      backgroundColor: colors.background,
+      borderRadius: Constants.CONTROL_RADIUS,
     },
-    spacer: { width: 44 },
+    spacer: { width: Constants.MIN_TOUCH_SIZE },
+    heading: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
     title: {
-      flex: 1,
-      color: Colors.GREY,
+      flexShrink: 1,
+      color: colors.secondaryText,
       fontSize: 22,
       fontWeight: "600",
       textAlign: "center",
     },
-  });
-}
+  }),
+);

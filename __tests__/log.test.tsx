@@ -4,25 +4,31 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react-nativ
 import type { ReactElement } from "react";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
-import DashboardScreen from "../app/(tabs)/dashboard";
-import { recipes } from "../data/recipes";
-import { recomposition } from "../data/plan";
-import DiscoverScreen from "../app/(tabs)/discover";
-import LogScreen from "../app/(tabs)/log";
-import { readLog, readRecentFoods, removeLogEntry, saveLogEntry } from "../data/logStorage";
+import { DashboardScreen, DiscoverScreen, LogScreen } from "@/screens";
+
+import { Utils, ConfigService, RecipeService, PlanService, LogService } from "@/services";
+import { EN_GB } from "@/content";
 
 jest.mock("@gorhom/bottom-sheet", () => {
   const React = jest.requireActual<typeof import("react")>("react");
   const { Pressable, ScrollView, TextInput, View } =
     jest.requireActual<typeof import("react-native")>("react-native");
 
-  const Sheet = React.forwardRef<{ forceClose: () => void }, {
-    children: import("react").ReactNode;
-    onClose: () => void;
-    backdropComponent: (props: { onClose: () => void }) => import("react").ReactElement;
-  }>(function MockSheet({ children, onClose, backdropComponent: Backdrop }, ref) {
+  const Sheet = React.forwardRef<
+    { forceClose: () => void },
+    {
+      children: import("react").ReactNode;
+      onClose: () => void;
+      backdropComponent: (props: { onClose: () => void }) => import("react").ReactElement;
+    }
+  >(function MockSheet({ children, onClose, backdropComponent: Backdrop }, ref) {
     React.useImperativeHandle(ref, () => ({ forceClose: onClose }), [onClose]);
-    return <View><Backdrop onClose={onClose} />{children}</View>;
+    return (
+      <View>
+        <Backdrop onClose={onClose} />
+        {children}
+      </View>
+    );
   });
 
   return {
@@ -30,23 +36,43 @@ jest.mock("@gorhom/bottom-sheet", () => {
     default: Sheet,
     BottomSheetScrollView: ScrollView,
     BottomSheetTextInput: TextInput,
-    BottomSheetBackdrop: ({ accessibilityLabel, pressBehavior, onClose }: {
-      accessibilityLabel: string; pressBehavior: string; onClose: () => void;
+    BottomSheetBackdrop: ({
+      accessibilityLabel,
+      pressBehavior,
+      onClose,
+    }: {
+      accessibilityLabel: string;
+      pressBehavior: string;
+      onClose: () => void;
     }) => (
-      <Pressable accessibilityLabel={accessibilityLabel}
-        onPress={pressBehavior === "close" ? onClose : undefined} />
+      <Pressable
+        accessibilityLabel={accessibilityLabel}
+        onPress={pressBehavior === "close" ? onClose : undefined}
+      />
     ),
   };
 });
 
 jest.mock("expo-router", () => ({ useFocusEffect: jest.fn(), useRouter: jest.fn() }));
-jest.mock("../data/logStorage", () => ({
-  localDayKey: () => "2026-12-13",
-  readLog: jest.fn(),
-  readRecentFoods: jest.fn(),
-  saveLogEntry: jest.fn(),
-  removeLogEntry: jest.fn(),
+jest.mock("@/services", () => ({
+  ...jest.requireActual("@/services"),
+  LogService: {
+    readLog: jest.fn(),
+    readRecentFoods: jest.fn(),
+    saveLog: jest.fn(),
+    removeLog: jest.fn(),
+  },
 }));
+
+beforeEach(() => {
+  jest.spyOn(Utils, "localDayKey").mockReturnValue("2026-12-13");
+});
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+const { recomposition } = PlanService;
+const recipes = ConfigService.defaults.recipes.map((item) => RecipeService.localize(item, EN_GB));
 
 function renderLog(element: ReactElement = <LogScreen />) {
   return render(
@@ -57,12 +83,15 @@ function renderLog(element: ReactElement = <LogScreen />) {
 }
 
 test("logs a meal and updates the daily food budget", async () => {
-  jest.mocked(readLog).mockResolvedValue([
+  jest.mocked(LogService.readLog).mockResolvedValue([
     { id: 1, kind: "budget", name: null, value: 500 },
     { id: 2, kind: "exercise", name: "Walk", value: 70 },
   ]);
-  jest.mocked(saveLogEntry).mockResolvedValue({
-    id: 3, kind: "breakfast", name: "Oats", value: 180,
+  jest.mocked(LogService.saveLog).mockResolvedValue({
+    id: 3,
+    kind: "breakfast",
+    name: "Oats",
+    value: 180,
   });
 
   renderLog();
@@ -71,7 +100,7 @@ test("logs a meal and updates the daily food budget", async () => {
   fireEvent.press(screen.getByText("Add to breakfast"));
   fireEvent.press(screen.getByText("Save"));
   expect(screen.getByText("Enter a name.")).toBeVisible();
-  expect(saveLogEntry).not.toHaveBeenCalled();
+  expect(LogService.saveLog).not.toHaveBeenCalled();
 
   fireEvent.changeText(screen.getByLabelText("Name"), "Oats");
   fireEvent.changeText(screen.getByLabelText("Calories (kcal)"), "180");
@@ -80,7 +109,7 @@ test("logs a meal and updates the daily food budget", async () => {
   await waitFor(() => expect(screen.getByText("320")).toBeVisible());
   await waitFor(() => expect(screen.queryByLabelText("Close sheet")).toBeNull());
   expect(screen.getByText("Oats")).toBeVisible();
-  expect(saveLogEntry).toHaveBeenCalledWith(
+  expect(LogService.saveLog).toHaveBeenCalledWith(
     "2026-12-13",
     { kind: "breakfast", name: "Oats", value: 180 },
     undefined,
@@ -88,8 +117,10 @@ test("logs a meal and updates the daily food budget", async () => {
 });
 
 test("opens the editor with the previous food’s name and calories from Discover", async () => {
-  jest.mocked(readLog).mockResolvedValue([]);
-  jest.mocked(readRecentFoods).mockResolvedValue([{ kind: "breakfast", name: "Oats", value: 180 }]);
+  jest.mocked(LogService.readLog).mockResolvedValue([]);
+  jest
+    .mocked(LogService.readRecentFoods)
+    .mockResolvedValue([{ kind: "breakfast", name: "Oats", value: 180 }]);
 
   renderLog(<DiscoverScreen />);
   fireEvent.press(await screen.findByText("Add again"));
@@ -100,7 +131,9 @@ test("opens the editor with the previous food’s name and calories from Discove
 });
 
 test("keeps editor values when leaving confirmation and starts fresh after closing", async () => {
-  jest.mocked(readLog).mockResolvedValue([{ id: 8, kind: "breakfast", name: "Oats", value: 180 }]);
+  jest
+    .mocked(LogService.readLog)
+    .mockResolvedValue([{ id: 8, kind: "breakfast", name: "Oats", value: 180 }]);
   renderLog();
 
   fireEvent.press(await screen.findByText("Oats"));
@@ -110,7 +143,7 @@ test("keeps editor values when leaving confirmation and starts fresh after closi
   expect(screen.getByLabelText("Name")).toHaveDisplayValue("Oats");
   fireEvent.press(screen.getByLabelText("Close sheet"));
   await waitFor(() => expect(screen.queryByLabelText("Close sheet")).toBeNull());
-  expect(removeLogEntry).not.toHaveBeenCalled();
+  expect(LogService.removeLog).not.toHaveBeenCalled();
 
   fireEvent.press(screen.getByText("Add to lunch"));
   expect(screen.getByRole("header", { name: "Lunch" })).toBeVisible();
@@ -119,18 +152,20 @@ test("keeps editor values when leaving confirmation and starts fresh after closi
 });
 
 test("removes the entry when the confirmation screen is accepted", async () => {
-  jest.mocked(readLog).mockResolvedValue([{ id: 8, kind: "breakfast", name: "Oats", value: 180 }]);
-  jest.mocked(removeLogEntry).mockResolvedValue(undefined);
+  jest
+    .mocked(LogService.readLog)
+    .mockResolvedValue([{ id: 8, kind: "breakfast", name: "Oats", value: 180 }]);
+  jest.mocked(LogService.removeLog).mockResolvedValue(undefined);
   renderLog();
   fireEvent.press(await screen.findByText("Oats"));
   fireEvent.press(screen.getByText("Remove entry"));
   fireEvent.press(screen.getByRole("button", { name: "Remove" }));
-  await waitFor(() => expect(removeLogEntry).toHaveBeenCalledWith("2026-12-13", 8));
+  await waitFor(() => expect(LogService.removeLog).toHaveBeenCalledWith("2026-12-13", 8));
   await waitFor(() => expect(screen.queryByText("Oats")).toBeNull());
 });
 
 test("delegates swipe and backdrop dismissal to the sheet library", async () => {
-  jest.mocked(readLog).mockResolvedValue([]);
+  jest.mocked(LogService.readLog).mockResolvedValue([]);
   renderLog();
   fireEvent.press(await screen.findByText("Add to breakfast"));
   const sheet = screen.UNSAFE_getByType(ExternalBottomSheet);
@@ -141,24 +176,24 @@ test("delegates swipe and backdrop dismissal to the sheet library", async () => 
 });
 
 test("covers every planned meal with weights, instructions and nutritional estimates", () => {
-  expect(new Set(recipes.map(item => item.name)).size).toBe(44);
+  expect(new Set(recipes.map((item) => item.name)).size).toBe(44);
   expect(recomposition.schedule.reduce((sum, slot) => sum + slot[3], 0)).toBe(recomposition.calories);
   expect(recomposition.schedule.reduce((sum, slot) => sum + slot[4], 0)).toBe(recomposition.protein);
   for (const recipe of recipes) {
     expect(recipe.images).toHaveLength(1);
     expect(recipe.steps.length).toBeGreaterThanOrEqual(2);
-    expect(recipe.ingredients.every(item => item.grams > 0)).toBe(true);
+    expect(recipe.ingredients.every((item) => item.grams > 0)).toBe(true);
     expect(recipe.defaults.value).toBeGreaterThan(200);
     expect(recipe.defaults.protein).toBeGreaterThan(15);
   }
 });
 
 test("searches across categories and logs the recipe nutrients", async () => {
-  jest.mocked(readLog).mockResolvedValue([]);
-  jest.mocked(readRecentFoods).mockResolvedValue([]);
-  const meal = recipes.find(item => item.name.startsWith("Teriyaki"))!;
+  jest.mocked(LogService.readLog).mockResolvedValue([]);
+  jest.mocked(LogService.readRecentFoods).mockResolvedValue([]);
+  const meal = recipes.find((item) => item.name.startsWith("Teriyaki"))!;
   const entry = { ...meal.defaults, kind: meal.kind };
-  jest.mocked(saveLogEntry).mockResolvedValue({ ...entry, id: 21 });
+  jest.mocked(LogService.saveLog).mockResolvedValue({ ...entry, id: 21 });
   renderLog(<DiscoverScreen />);
   fireEvent.changeText(await screen.findByLabelText("Search recipes"), "salmon");
   fireEvent.press(screen.getByLabelText(meal.name));
@@ -168,12 +203,12 @@ test("searches across categories and logs the recipe nutrients", async () => {
   fireEvent.press(screen.getByText("Log this meal"));
   expect(screen.getByLabelText("Protein (g)")).toHaveDisplayValue(String(entry.protein));
   fireEvent.press(screen.getByText("Save"));
-  await waitFor(() => expect(saveLogEntry).toHaveBeenCalledWith("2026-12-13", entry, undefined));
+  await waitFor(() => expect(LogService.saveLog).toHaveBeenCalledWith("2026-12-13", entry, undefined));
   await waitFor(() => expect(screen.queryByLabelText("Close sheet")).toBeNull());
 });
 
 test("rings count food only and flag older calorie-only entries", async () => {
-  jest.mocked(readLog).mockResolvedValue([
+  jest.mocked(LogService.readLog).mockResolvedValue([
     { kind: "breakfast", id: 1, name: "Eggs", value: 143, protein: 12.6 },
     { kind: "lunch", id: 2, name: "Toast", value: 100 },
     { kind: "exercise", id: 3, name: "Gym", value: 300 },

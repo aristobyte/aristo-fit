@@ -1,13 +1,24 @@
+import * as SplashScreen from "expo-splash-screen";
+import { useTheme } from "@/hooks";
 import { Stack } from "expo-router";
 
-import { Header } from "@/components";
-import { AppProviders } from "../components/AppProviders";
-import { JourneyProvider, useJourney } from "../context/JourneyContext";
+import { Header, AppProviders } from "@/components";
+import { JourneyProvider, useJourney } from "@/context";
+
+void SplashScreen.preventAutoHideAsync();
 
 function Navigation() {
+  const { colors } = useTheme();
   const { active } = useJourney();
   return (
-    <Stack screenOptions={{ header: () => <Header /> }}>
+    <Stack
+      screenOptions={{
+        contentStyle: { backgroundColor: colors.background },
+        header: function () {
+          return <Header />;
+        },
+      }}
+    >
       <Stack.Protected guard={active}>
         <Stack.Screen name="onboarding" options={{ headerShown: false, animation: "fade" }} />
       </Stack.Protected>

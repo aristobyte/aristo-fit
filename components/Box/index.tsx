@@ -1,8 +1,7 @@
 import { View, type ViewProps } from "react-native";
-import { styles } from "./styles";
+import { useStyles } from "./styles";
 
-export function Box({ style, ...props }: ViewProps) {
-  return (
-    <View {...props} style={[styles.box, style]} />
-  );
-}
+export const Box = ({ style, ...props }: ViewProps) => {
+  const styles = useStyles();
+  return <View {...props} style={[styles.box, style]} />;
+};

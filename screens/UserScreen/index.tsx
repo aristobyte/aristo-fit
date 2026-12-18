@@ -1,12 +1,10 @@
-import { ProfilePlan } from "../../components/Nutrition/ProfilePlan";
-import { UserWidget } from "@/components";
-import { ScreenBody } from "@/components/ui";
+import { ProfilePlan, UserWidget, ScreenBody } from "@/components";
 
-export function UserScreen() {
+export const UserScreen = () => {
   return (
     <ScreenBody>
       <UserWidget />
       <ProfilePlan />
     </ScreenBody>
   );
-}
+};

@@ -1,10 +1,7 @@
 import { type IconPropsType } from "./types";
 import Svg, { Path } from "react-native-svg";
 
-export function ArrowLeft({
-  size = 24,
-  color = "currentColor",
-}: IconPropsType) {
+export const ArrowLeft = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
     <Svg
       width={size}
@@ -19,4 +16,4 @@ export function ArrowLeft({
       <Path d="m15 18-6-6 6-6" />
     </Svg>
   );
-}
+};

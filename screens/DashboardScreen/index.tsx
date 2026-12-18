@@ -1,7 +1,12 @@
-import { DailyNutrition } from "../../components/Nutrition/DailyNutrition";
-import { ActivitySection, BudgetSection, MeasurementsSection, DailyLog } from "@/components";
+import {
+  DailyNutrition,
+  ActivitySection,
+  BudgetSection,
+  MeasurementsSection,
+  DailyLog,
+} from "@/components";
 
-export function DashboardScreen() {
+export const DashboardScreen = () => {
   return (
     <DailyLog>
       <DailyNutrition />
@@ -10,4 +15,4 @@ export function DashboardScreen() {
       <ActivitySection />
     </DailyLog>
   );
-}
+};

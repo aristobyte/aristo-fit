@@ -5,7 +5,7 @@ import { useContent } from "@/hooks";
 import { Box } from "./Box";
 import { Button, CustomText, Section } from "./ui";
 
-export function NotFoundPanel() {
+export const NotFoundPanel = () => {
   const { notFound } = useContent();
   const router = useRouter();
   return (
@@ -16,4 +16,4 @@ export function NotFoundPanel() {
       </Box>
     </Section>
   );
-}
+};

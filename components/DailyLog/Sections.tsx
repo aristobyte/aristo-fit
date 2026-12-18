@@ -1,21 +1,13 @@
-import { useContent, useLogView, useRecentFoods } from "@/hooks";
+import { Constants } from "@/services";
+import { useConfig, useContent, useLogView, useRecentFoods } from "@/hooks";
 
-import { Utils } from "@/config";
 import { Box } from "../Box";
-import {
-  BudgetCard,
-  EntryCard,
-  MeasurementCard,
-  RecentFoodCard,
-} from "../LogCards";
+import { BudgetCard, EntryCard, MeasurementCard, RecentFoodCard } from "../LogCards";
 import { Button, CustomText, Section } from "../ui";
-import { styles } from "./styles";
+import { useStyles } from "./styles";
 
-export function BudgetSection({
-  heading = "budget",
-}: {
-  heading?: "budget" | "today" | "goal";
-}) {
+export const BudgetSection = ({ heading = "budget" }: { heading?: "budget" | "today" | "goal" }) => {
+  const styles = useStyles();
   const { log } = useContent();
   const { date, entries, openEditor } = useLogView();
   return (
@@ -24,47 +16,48 @@ export function BudgetSection({
       <BudgetCard entries={entries} onEdit={openEditor} />
     </Section>
   );
-}
+};
 
-export function MeasurementsSection() {
+export const MeasurementsSection = () => {
   const { log } = useContent();
   const { entries, openEditor } = useLogView();
   return (
     <Section title={log.sections.measurements}>
       <MeasurementCard
-        kind="weight"
-        entry={entries.find(({ kind }) => kind === "weight")}
+        kind={Constants.MetricKinds.WEIGHT}
+        entry={entries.find(({ kind }) => kind === Constants.MetricKinds.WEIGHT)}
         onEdit={openEditor}
       />
       <MeasurementCard
-        kind="water"
-        entry={entries.find(({ kind }) => kind === "water")}
+        kind={Constants.MetricKinds.WATER}
+        entry={entries.find(({ kind }) => kind === Constants.MetricKinds.WATER)}
         onEdit={openEditor}
       />
     </Section>
   );
-}
+};
 
-export function ActivitySection() {
+export const ActivitySection = () => {
   const { log } = useContent();
   const { entries, openEditor } = useLogView();
   return (
     <Section title={log.sections.activity}>
       <EntryCard
-        kind="exercise"
-        entries={entries.filter(({ kind }) => kind === "exercise")}
+        kind={Constants.EntryKinds.EXERCISE}
+        entries={entries.filter(({ kind }) => kind === Constants.EntryKinds.EXERCISE)}
         onEdit={openEditor}
       />
     </Section>
   );
-}
+};
 
-export function MealsSection() {
+export const MealsSection = () => {
+  const { logMeals } = useConfig();
   const { log } = useContent();
   const { entries, openEditor } = useLogView();
   return (
     <Section title={log.sections.meals}>
-      {Utils.meals.map((meal) => (
+      {logMeals.map((meal) => (
         <EntryCard
           key={meal}
           kind={meal}
@@ -74,15 +67,16 @@ export function MealsSection() {
       ))}
     </Section>
   );
-}
+};
 
-export function AddFoodSection() {
+export const AddFoodSection = () => {
+  const { logMeals } = useConfig();
   const { log } = useContent();
   const { openEditor } = useLogView();
   return (
     <Section title={log.sections.addFood}>
       <Box>
-        {Utils.meals.map((meal) => (
+        {logMeals.map((meal) => (
           <Button
             key={meal}
             appearance="outline"
@@ -94,9 +88,9 @@ export function AddFoodSection() {
       </Box>
     </Section>
   );
-}
+};
 
-export function RecentFoodsSection() {
+export const RecentFoodsSection = () => {
   const { common, log } = useContent();
   const { openEditor } = useLogView();
   const { foods, failed, reload } = useRecentFoods();
@@ -125,4 +119,4 @@ export function RecentFoodsSection() {
       )}
     </Section>
   );
-}
+};

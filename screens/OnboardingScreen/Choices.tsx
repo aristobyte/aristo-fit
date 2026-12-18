@@ -1,12 +1,15 @@
+import type { Field } from "@/types";
+import { Icons } from "@/icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, FlatList, Modal, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { CustomText } from "@/components/ui";
-import type { Field } from "@/data/journey";
-import { styles } from "./styles";
+import { CustomText } from "@/components";
+import { Constants, ContentService } from "@/services";
+import { useTheme, useContent, useTranslation } from "@/hooks";
+import { useStyles } from "./styles";
 
-export function Radio({
+export const Radio = ({
   label,
   selected,
   onPress,
@@ -16,7 +19,8 @@ export function Radio({
   selected: boolean;
   onPress: () => void;
   children?: ReactNode;
-}) {
+}) => {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="radio"
@@ -36,9 +40,9 @@ export function Radio({
       </View>
     </Pressable>
   );
-}
+};
 
-export function ChoiceField({
+export const ChoiceField = ({
   field,
   value,
   change,
@@ -46,18 +50,23 @@ export function ChoiceField({
   field: Field;
   value?: string;
   change: (choice?: string) => void;
-}) {
+}) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [open, setOpen] = useState(false);
-  const format = (option: string) => (field.unit ? option + " " + field.unit : option);
+  const content = useContent();
+  const t = useTranslation();
+  const label = t(field.label);
+  const format = (option: string) => ContentService.option(content, field, option);
   if (field.radio)
     return (
       <View style={styles.group} accessibilityRole="radiogroup">
-        <CustomText style={styles.title}>{field.label}</CustomText>
+        <CustomText style={styles.title}>{label}</CustomText>
         {field.options.map((option) => (
           <Radio
             key={option}
             selected={option === value}
-            label={option}
+            label={format(option)}
             onPress={() => change(option === value ? undefined : option)}
           />
         ))}
@@ -68,32 +77,39 @@ export function ChoiceField({
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={field.label}
-        accessibilityValue={{ text: value ? format(value) : "Select" }}
+        accessibilityLabel={label}
+        accessibilityValue={{ text: value ? format(value) : content.onboarding.select }}
         onPress={() => setOpen(true)}
         style={styles.choice}
       >
-        <CustomText style={styles.flex}>{field.label}</CustomText>
+        <CustomText style={styles.flex}>{label}</CustomText>
         <CustomText style={value ? styles.title : styles.detail}>
-          {value ? format(value) : "Select"}
+          {value ? format(value) : content.onboarding.select}
         </CustomText>
-        <CustomText style={styles.detail}>⌄</CustomText>
+        <Icons.ChevronDown size={16} color={colors.secondaryText} />
       </Pressable>
       {open && (
         <PickerSheet onDismiss={() => setOpen(false)}>
           {(close) => (
             <>
               <View style={styles.bar}>
-                <CustomText style={styles.title}>{field.label}</CustomText>
+                <CustomText style={styles.title}>{label}</CustomText>
                 <Pressable onPress={close} accessibilityRole="button" style={styles.skip}>
-                  <CustomText>Cancel</CustomText>
+                  <CustomText>{content.common.cancel}</CustomText>
                 </Pressable>
               </View>
               <FlatList
                 data={options}
                 keyExtractor={(option) => option || "empty"}
-                initialScrollIndex={Math.max(0, options.indexOf(value ?? "") - 2)}
-                getItemLayout={(_, index) => ({ length: 52, offset: index * 52, index })}
+                initialScrollIndex={Math.max(
+                  0,
+                  options.indexOf(value ?? "") - Constants.PICKER_ROWS_ABOVE_SELECTION,
+                )}
+                getItemLayout={(_, index) => ({
+                  length: Constants.PICKER_ROW_HEIGHT,
+                  offset: index * Constants.PICKER_ROW_HEIGHT,
+                  index,
+                })}
                 renderItem={({ item }) => (
                   <Pressable
                     style={styles.option}
@@ -104,8 +120,8 @@ export function ChoiceField({
                       close();
                     }}
                   >
-                    <CustomText>{item ? format(item) : "Leave blank"}</CustomText>
-                    {(value ?? "") === item && <CustomText style={styles.problem}>✓</CustomText>}
+                    <CustomText>{item ? format(item) : content.onboarding.blank}</CustomText>
+                    {(value ?? "") === item && <Icons.Check size={18} color={colors.accent} />}
                   </Pressable>
                 )}
               />
@@ -115,15 +131,17 @@ export function ChoiceField({
       )}
     </>
   );
-}
+};
 
-function PickerSheet({
+const PickerSheet = ({
   children,
   onDismiss,
 }: {
   children: (close: () => void) => ReactNode;
   onDismiss: () => void;
-}) {
+}) => {
+  const styles = useStyles();
+  const { onboarding } = useContent();
   const { bottom } = useSafeAreaInsets();
   const [height, setHeight] = useState(0);
   const progress = useRef(new Animated.Value(0)).current;
@@ -134,7 +152,7 @@ function PickerSheet({
     if (!measured || closing.current) return;
     const animation = Animated.timing(progress, {
       toValue: 1,
-      duration: 260,
+      duration: Constants.PICKER_OPEN_MS,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     });
@@ -142,31 +160,35 @@ function PickerSheet({
     return () => animation.stop();
   }, [measured, progress]);
 
-  function close() {
+  const close = () => {
     if (closing.current) return;
     closing.current = true;
     Animated.timing(progress, {
       toValue: 0,
-      duration: 200,
+      duration: Constants.PICKER_CLOSE_MS,
       easing: Easing.in(Easing.quad),
       useNativeDriver: true,
     }).start(({ finished }) => {
       if (finished) onDismiss();
     });
-  }
+  };
 
   const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [height, 0] });
   return (
     <Modal transparent animationType="none" onRequestClose={close}>
       <View style={styles.overlay}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: progress }]}>
-          <Pressable style={styles.flex} onPress={close} accessibilityLabel="Dismiss options" />
+          <Pressable style={styles.flex} onPress={close} accessibilityLabel={onboarding.dismiss} />
         </Animated.View>
         <Animated.View
           onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
           style={[
             styles.picker,
-            { paddingBottom: bottom + 8, opacity: measured ? 1 : 0, transform: [{ translateY }] },
+            {
+              paddingBottom: bottom + Constants.PICKER_VERTICAL_PADDING,
+              opacity: measured ? 1 : 0,
+              transform: [{ translateY }],
+            },
           ]}
         >
           {children(close)}
@@ -174,4 +196,4 @@ function PickerSheet({
       </View>
     </Modal>
   );
-}
+};

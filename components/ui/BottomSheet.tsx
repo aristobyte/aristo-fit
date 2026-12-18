@@ -1,3 +1,4 @@
+import type { SheetScreenId, SheetScreenProps } from "@/types";
 import ExternalBottomSheet, {
   BottomSheetBackdrop,
   BottomSheetScrollView,
@@ -10,13 +11,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CustomPressable, CustomText } from "./Primitives";
 
-import {
-  Colors,
-  Utils,
-  type SheetScreenId,
-  type SheetScreenProps,
-} from "@/config";
-import { useContent } from "@/hooks";
+import { Constants } from "@/services";
+import { createThemedStyles, useTheme, useContent } from "@/hooks";
+import { LogEditorScreen } from "../LogEditor/LogEditorScreen";
+import { RemoveLogEntryScreen } from "../LogEditor/RemoveLogEntryScreen";
 import { Icons } from "@/icons";
 
 type Props = {
@@ -27,31 +25,26 @@ type Props = {
   dismissDisabled?: boolean;
 };
 
-const snapPoints = ["52%", "92%"];
-
-export function BottomSheet({
-  id,
-  screenProps,
-  title,
-  onDismiss,
-  dismissDisabled = false,
-}: Props) {
+export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled = false }: Props) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const SheetContent = id === Constants.Screens.LOG_EDITOR ? LogEditorScreen : RemoveLogEntryScreen;
   const { sheet: content } = useContent();
   const sheet = useRef<ExternalBottomSheet>(null);
   const { top, bottom } = useSafeAreaInsets();
   const dismiss = useCallback(() => sheet.current?.forceClose(), []);
 
-  function requestDismiss() {
+  const requestDismiss = () => {
     if (!dismissDisabled) dismiss();
-  }
+  };
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
-        appearsOnIndex={0}
-        disappearsOnIndex={-1}
-        opacity={0.56}
+        appearsOnIndex={Constants.SHEET_OPEN_INDEX}
+        disappearsOnIndex={Constants.SHEET_CLOSED_INDEX}
+        opacity={Constants.SHEET_BACKDROP_OPACITY}
         accessibilityLabel={content.dismissBackdrop}
         pressBehavior={dismissDisabled ? "none" : "close"}
       />
@@ -70,7 +63,8 @@ export function BottomSheet({
       <GestureHandlerRootView style={styles.root}>
         <ExternalBottomSheet
           ref={sheet}
-          snapPoints={snapPoints}
+          index={Constants.SHEET_OPEN_INDEX}
+          snapPoints={Constants.SHEET_SNAP_POINTS}
           enableDynamicSizing={false}
           enablePanDownToClose={!dismissDisabled}
           topInset={top}
@@ -86,7 +80,7 @@ export function BottomSheet({
             accessibilityViewIsModal
             contentContainerStyle={[
               styles.content,
-              { paddingBottom: Math.max(bottom, 16) },
+              { paddingBottom: Math.max(bottom, Constants.SHEET_MIN_BOTTOM_PADDING) },
             ]}
             keyboardShouldPersistTaps="handled"
           >
@@ -97,38 +91,40 @@ export function BottomSheet({
                 style={[styles.close, dismissDisabled && styles.disabled]}
                 onPress={requestDismiss}
               >
-                <Icons.Times size={22} color={Colors.WHITE} />
+                <Icons.Times size={22} color={colors.text} />
               </CustomPressable>
             </View>
             <CustomText accessibilityRole="header" style={styles.title}>
               {title}
             </CustomText>
-            {Utils.renderScreen(id, { ...screenProps, dismiss })}
+            <SheetContent {...screenProps} dismiss={dismiss} />
           </BottomSheetScrollView>
         </ExternalBottomSheet>
       </GestureHandlerRootView>
     </Modal>
   );
-}
+};
 
-const styles = StyleSheet.create({
-  root: { flex: 1 },
-  background: { backgroundColor: Colors.PRIMARY_BRIGHT, borderRadius: 24 },
-  handle: { backgroundColor: Colors.GREY, opacity: 0.45 },
-  content: { paddingHorizontal: 0 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  title: { flex: 1, fontSize: 22, fontWeight: "600", paddingHorizontal: 18 },
-  close: {
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 22,
-    marginLeft: "auto",
-    marginRight: 20,
-  },
-  closeText: { fontSize: 26 },
-  disabled: { opacity: 0.5 },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    root: { flex: 1 },
+    background: { backgroundColor: colors.surface, borderRadius: Constants.SHEET_CORNER_RADIUS },
+    handle: { backgroundColor: colors.secondaryText, opacity: 0.45 },
+    content: { paddingHorizontal: 0 },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+    },
+    title: { flex: 1, fontSize: 22, fontWeight: "600", paddingHorizontal: Constants.CARD_PADDING },
+    close: {
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: 22,
+      marginLeft: "auto",
+      marginRight: Constants.SCREEN_PADDING,
+    },
+    closeText: { fontSize: 26 },
+    disabled: { opacity: 0.5 },
+  }),
+);

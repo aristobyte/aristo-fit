@@ -1,66 +1,77 @@
+import type { LogEntry, LogDay } from "@/types";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 
-import { localDayKey, readLog, removeLogEntry, saveLogEntry } from "@/data/logStorage";
-import type { LogEntry } from "@/models";
-
-type Day = { key: string; date: Date };
-
-function today(): Day {
-  const date = new Date();
-  return { date, key: localDayKey(date) };
-}
+import { Constants, LogService, Utils } from "@/services";
 
 export function useDailyLog() {
-  const [day, setDay] = useState(today);
-  const [result, setResult] = useState<{ day: Day; entries: LogEntry[] }>();
-  const [failedDay, setFailedDay] = useState<Day>();
-  const refresh = useCallback(() => setDay(today()), []);
+  const [day, setDay] = useState(Utils.today);
+  const [result, setResult] = useState<{ day: LogDay; entries: LogEntry[] }>();
+  const [failedDay, setFailedDay] = useState<LogDay>();
+  const refresh = useCallback(function () {
+    setDay(Utils.today());
+  }, []);
 
-  useFocusEffect(useCallback(() => {
-    refresh();
-    const timer = setInterval(() => {
-      const current = today();
-      setDay((previous) => previous.key === current.key ? previous : current);
-    }, 30_000);
-    return () => clearInterval(timer);
-  }, [refresh]));
+  useFocusEffect(
+    useCallback(
+      function () {
+        refresh();
+        const timer = setInterval(function () {
+          const current = Utils.today();
+          setDay(function (previous) {
+            return previous.key === current.key ? previous : current;
+          });
+        }, Constants.DAY_CHECK_INTERVAL);
+        return function () {
+          clearInterval(timer);
+        };
+      },
+      [refresh],
+    ),
+  );
 
-  useEffect(() => {
-    let active = true;
-    readLog(day.key).then(
-      (entries) => { if (active) setResult({ day, entries }); },
-      () => { if (active) setFailedDay(day); },
-    );
-    return () => { active = false; };
-  }, [day]);
+  useEffect(
+    function () {
+      let active = true;
+      async function loadLog() {
+        try {
+          const entries = await LogService.readLog(day.key);
+          if (active) setResult({ day, entries });
+        } catch {
+          if (active) setFailedDay(day);
+        }
+      }
+      void loadLog();
+      return function () {
+        active = false;
+      };
+    },
+    [day],
+  );
 
   const entries = result?.day === day ? result.entries : undefined;
 
   async function save(entry: Omit<LogEntry, "id">, id?: number) {
-    const saved = await saveLogEntry(day.key, entry, id);
-    setResult((current) => {
+    const saved = await LogService.saveLog(day.key, entry, id);
+    setResult(function (current) {
       if (current?.day !== day) return current;
 
-      function matches(item: LogEntry) {
-        return (
-          item.id === saved.id ||
-          (saved.name === null && item.kind === saved.kind)
-        );
-      }
-
-      const next = current.entries.some(matches)
-        ? current.entries.map((item) => matches(item) ? saved : item)
-        : [...current.entries, saved];
-      return { day, entries: next };
+      return { day, entries: Utils.upsertLogEntry(current.entries, saved) };
     });
   }
 
   async function remove(id: number) {
-    await removeLogEntry(day.key, id);
-    setResult((current) => current?.day === day
-      ? { day, entries: current.entries.filter((item) => item.id !== id) }
-      : current);
+    await LogService.removeLog(day.key, id);
+    setResult(function (current) {
+      return current?.day === day
+        ? {
+            day,
+            entries: current.entries.filter(function (item) {
+              return item.id !== id;
+            }),
+          }
+        : current;
+    });
   }
 
   return { date: day.date, entries, failed: failedDay === day, refresh, save, remove };

@@ -1,0 +1,22 @@
+import type { useLogEditor } from "@/hooks";
+import type { Constants } from "@/services";
+import type { LogEntry, LogKind } from "./log";
+
+export type SheetScreenId =
+  | typeof Constants.Screens.LOG_EDITOR
+  | typeof Constants.Screens.REMOVE_LOG_ENTRY;
+
+export interface LogSheetScreenProps {
+  form: ReturnType<typeof useLogEditor>;
+  dismiss: () => void;
+  toggleConfirmation: () => void;
+}
+
+export type SheetScreenProps = Omit<LogSheetScreenProps, "dismiss">;
+
+export interface Editor {
+  kind: LogKind;
+  named: boolean;
+  entry?: LogEntry;
+  defaults?: Omit<LogEntry, "id" | "kind">;
+}

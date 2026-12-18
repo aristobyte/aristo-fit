@@ -1,31 +1,62 @@
-import { StatusBar } from "expo-status-bar";
+import { createThemedStyles, useTheme } from "@/hooks";
+
 import type { ComponentType, ReactNode } from "react";
 import {
-  Pressable, ScrollView, StyleSheet, Text, TextInput, View,
-  type PressableProps, type TextInputProps, type TextProps,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type PressableProps,
+  type TextInputProps,
+  type TextProps,
 } from "react-native";
 
-import { BOTTOM_NAVIGATION_HEIGHT, Colors } from "@/config";
+import { Constants } from "@/services";
 
-export function CustomText({ style, ...props }: TextProps) {
+export const CustomText = ({ style, ...props }: TextProps) => {
+  const styles = useStyles();
   return <Text {...props} style={[styles.text, style]} />;
-}
+};
 
-export function CustomPressable(props: PressableProps) {
+export const CustomPressable = (props: PressableProps) => {
   return <Pressable accessibilityRole="button" {...props} />;
-}
+};
 
-export function CustomInput({ style, as: Input = TextInput, ...props }: TextInputProps & {
+export const CustomInput = ({
+  style,
+  as: Input = TextInput,
+  ...props
+}: TextInputProps & {
   as?: ComponentType<TextInputProps>;
-}) {
-  return <Input placeholderTextColor={Colors.GREY} {...props} style={[styles.input, style]} />;
-}
+}) => {
+  const { colors, mode } = useTheme();
+  const styles = useStyles();
+  return (
+    <Input
+      keyboardAppearance={mode}
+      placeholderTextColor={colors.secondaryText}
+      {...props}
+      style={[styles.input, style]}
+    />
+  );
+};
 
-export function ScreenBody({ children, tabbed = false, scrollRef }: { children: ReactNode; tabbed?: boolean; scrollRef?: React.Ref<ScrollView> }) {
+export const ScreenBody = ({
+  children,
+  tabbed = false,
+  scrollRef,
+}: {
+  children: ReactNode;
+  tabbed?: boolean;
+  scrollRef?: React.Ref<ScrollView>;
+}) => {
+  const styles = useStyles();
   return (
     <View style={styles.screen}>
-      <StatusBar style="light" />
-      <ScrollView ref={scrollRef}
+      <ScrollView
+        ref={scrollRef}
         contentContainerStyle={[styles.content, tabbed && styles.tabbed]}
         keyboardShouldPersistTaps="handled"
       >
@@ -33,36 +64,41 @@ export function ScreenBody({ children, tabbed = false, scrollRef }: { children: 
       </ScrollView>
     </View>
   );
-}
+};
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+export const Section = ({ title, children }: { title: string; children: ReactNode }) => {
+  const styles = useStyles();
   return (
     <View style={styles.section}>
-      <CustomText accessibilityRole="header" style={styles.heading}>{title}</CustomText>
+      <CustomText accessibilityRole="header" style={styles.heading}>
+        {title}
+      </CustomText>
       {children}
     </View>
   );
-}
+};
 
-const styles = StyleSheet.create({
-  text: { color: Colors.WHITE, fontSize: 16 },
-  screen: { flex: 1, backgroundColor: Colors.PRIMARY },
-  content: { padding: 20, gap: 24 },
-  tabbed: { paddingBottom: BOTTOM_NAVIGATION_HEIGHT + 20 },
-  section: { gap: 10 },
-  heading: {
-    color: Colors.WHITE,
-    fontFamily: "SF-Semibold",
-    fontSize: 28,
-    letterSpacing: -0.5,
-  },
-  input: {
-    backgroundColor: Colors.PRIMARY,
-    borderRadius: 8,
-    color: Colors.WHITE,
-    fontSize: 17,
-    minHeight: 48,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    text: { color: colors.text, fontSize: 16 },
+    screen: { flex: 1, backgroundColor: colors.background },
+    content: { padding: Constants.SCREEN_PADDING, gap: Constants.SECTION_GAP },
+    tabbed: { paddingBottom: Constants.BOTTOM_NAVIGATION_HEIGHT + Constants.SCREEN_PADDING },
+    section: { gap: 10 },
+    heading: {
+      color: colors.text,
+      fontFamily: Constants.Fonts.SEMIBOLD,
+      fontSize: 28,
+      letterSpacing: -0.5,
+    },
+    input: {
+      backgroundColor: colors.background,
+      borderRadius: Constants.CONTROL_RADIUS,
+      color: colors.text,
+      fontSize: 17,
+      minHeight: Constants.CONTROL_HEIGHT,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+    },
+  }),
+);

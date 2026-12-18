@@ -1,11 +1,10 @@
-import { RecipeBrowser } from "../../components/Nutrition/RecipeBrowser";
-import { RecentFoodsSection, DailyLog } from "@/components";
+import { RecipeBrowser, RecentFoodsSection, DailyLog } from "@/components";
 
-export function DiscoverScreen() {
+export const DiscoverScreen = () => {
   return (
     <DailyLog>
       <RecipeBrowser />
       <RecentFoodsSection />
     </DailyLog>
   );
-}
+};

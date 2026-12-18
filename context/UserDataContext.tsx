@@ -1,8 +1,7 @@
+import type { UserModel } from "@/types";
 import * as React from "react";
 
-import { readProfileName, saveProfileName } from "@/data/profileStorage";
-
-import type { UserModel } from "../models/user";
+import { Utils, ProfileService } from "@/services";
 
 const defaultUser: UserModel = {
   id: "",
@@ -10,11 +9,6 @@ const defaultUser: UserModel = {
   displayName: "",
   imageURL: "",
 };
-
-export async function getUser(): Promise<UserModel> {
-  const displayName = await readProfileName();
-  return { ...defaultUser, id: "local", displayName };
-}
 
 type UserContext = {
   userData: UserModel;
@@ -30,30 +24,33 @@ export function UserDataProvider({ children }: { children: React.ReactNode }) {
   const [userData, setUserData] = React.useState(defaultUser);
   const [ready, setReady] = React.useState(false);
   const [error, setError] = React.useState(false);
-  const reload = React.useCallback(() => {
+  const reload = React.useCallback(async function reload() {
     setError(false);
-    void getUser().then(
-      (user) => {
-        setUserData(user);
-        setReady(true);
-      },
-      () => setError(true),
-    );
+    try {
+      const displayName = await ProfileService.readProfileName();
+      setUserData(Utils.localUser(displayName));
+      setReady(true);
+    } catch {
+      setError(true);
+    }
   }, []);
 
-  React.useEffect(() => {
-    reload();
-  }, [reload]);
+  React.useEffect(
+    function () {
+      void reload();
+    },
+    [reload],
+  );
 
   async function updateDisplayName(name: string) {
-    await saveProfileName(name);
-    setUserData((user) => ({ ...user, displayName: name }));
+    await ProfileService.saveProfileName(name);
+    setUserData(function (user) {
+      return { ...user, displayName: name };
+    });
   }
 
   return (
-    <UserDataContext.Provider
-      value={{ userData, ready, error, reload, updateDisplayName }}
-    >
+    <UserDataContext.Provider value={{ userData, ready, error, reload, updateDisplayName }}>
       {children}
     </UserDataContext.Provider>
   );

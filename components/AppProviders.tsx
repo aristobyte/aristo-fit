@@ -1,32 +1,46 @@
+import { fonts } from "@/assets";
+import { StatusBar } from "expo-status-bar";
+import { useTheme } from "@/hooks";
+import { Constants } from "@/services";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, type ReactNode } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { ContentProvider, UserDataProvider } from "@/context";
+import { ConfigProvider, ContentProvider, ThemeProvider, UserDataProvider } from "@/context";
 
-void SplashScreen.preventAutoHideAsync();
+export const AppProviders = ({ children }: { children: ReactNode }) => (
+  <ThemeProvider>
+    <ReadyApp>{children}</ReadyApp>
+  </ThemeProvider>
+);
 
-export function AppProviders({ children }: { children: ReactNode }) {
+const ReadyApp = ({ children }: { children: ReactNode }) => {
+  const { ready, mode, colors } = useTheme();
   const [fontsLoaded, fontError] = useFonts({
-    "SF-Regular": require("@/assets/fonts/SF-Pro-Display-Regular.otf"),
-    "SF-Semibold": require("@/assets/fonts/SF-Pro-Display-Semibold.otf"),
-    "SF-Thin": require("@/assets/fonts/SF-Pro-Display-Thin.otf"),
+    [Constants.Fonts.REGULAR]: fonts.regular,
+    [Constants.Fonts.SEMIBOLD]: fonts.semibold,
+    [Constants.Fonts.THIN]: fonts.thin,
   });
 
   useEffect(() => {
-    if (fontsLoaded || fontError) void SplashScreen.hideAsync();
-  }, [fontsLoaded, fontError]);
+    if (ready && (fontsLoaded || fontError)) void SplashScreen.hideAsync();
+  }, [ready, fontsLoaded, fontError]);
 
-  if (!fontsLoaded && !fontError) return null;
+  if (!ready || (!fontsLoaded && !fontError)) return null;
   return (
     <SafeAreaProvider>
       <ContentProvider>
-        <UserDataProvider>
-          <GestureHandlerRootView style={{ flex: 1 }}>{children}</GestureHandlerRootView>
-        </UserDataProvider>
+        <ConfigProvider>
+          <UserDataProvider>
+            <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
+              <StatusBar style={mode === Constants.Themes.DARK ? "light" : "dark"} />
+              {children}
+            </GestureHandlerRootView>
+          </UserDataProvider>
+        </ConfigProvider>
       </ContentProvider>
     </SafeAreaProvider>
   );
-}
+};

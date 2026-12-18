@@ -1,6 +1,6 @@
 import { ActivitySection, AddFoodSection, MeasurementsSection, DailyLog } from "@/components";
 
-export function AddScreen() {
+export const AddScreen = () => {
   return (
     <DailyLog>
       <AddFoodSection />
@@ -8,4 +8,4 @@ export function AddScreen() {
       <ActivitySection />
     </DailyLog>
   );
-}
+};

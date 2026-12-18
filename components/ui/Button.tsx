@@ -1,13 +1,7 @@
-import { Colors } from "@/config";
+import { createThemedStyles } from "@/hooks";
+import { Constants } from "@/services";
 import * as React from "react";
-import {
-  Pressable,
-  type TextStyle,
-  StyleProp,
-  StyleSheet,
-  Text,
-  ViewStyle,
-} from "react-native";
+import { Pressable, type TextStyle, StyleProp, StyleSheet, Text, ViewStyle } from "react-native";
 
 export type ButtonPropsType = {
   children: React.ReactNode;
@@ -18,14 +12,15 @@ export type ButtonPropsType = {
   textStyle?: StyleProp<TextStyle>;
 };
 
-export function Button({
+export const Button = ({
   onPress,
   disabled = false,
   children,
   appearance = "solid",
   pressableStyle,
   textStyle,
-}: ButtonPropsType) {
+}: ButtonPropsType) => {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -39,49 +34,47 @@ export function Button({
       ].filter(Boolean)}
       onPress={onPress}
     >
-      <Text
-        style={[styles.text, styles[`${appearance}Text`], textStyle].filter(
-          Boolean,
-        )}
-      >
+      <Text style={[styles.text, styles[`${appearance}Text`], textStyle].filter(Boolean)}>
         {children}
       </Text>
     </Pressable>
   );
-}
+};
 
-const styles = StyleSheet.create({
-  pressable: {
-    borderWidth: 2,
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-  },
-  disabled: { opacity: 0.6 },
-  solidPressable: {
-    borderColor: Colors.TINT,
-    backgroundColor: Colors.TINT,
-  },
-  outlinePressable: {
-    borderColor: Colors.TINT,
-    backgroundColor: Colors.PRIMARY,
-  },
-  darkPressable: {
-    borderColor: Colors.PRIMARY,
-    backgroundColor: Colors.PRIMARY,
-  },
-  text: {
-    fontFamily: "SF-Regular",
-    fontSize: 16,
-    fontWeight: "500",
-  },
-  solidText: {
-    color: Colors.PRIMARY,
-  },
-  outlineText: {
-    color: Colors.TINT,
-  },
-  darkText: {
-    color: Colors.TINT,
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    pressable: {
+      borderWidth: 2,
+      borderRadius: Constants.CONTROL_RADIUS,
+      paddingVertical: 8,
+      paddingHorizontal: 14,
+    },
+    disabled: { opacity: 0.6 },
+    solidPressable: {
+      borderColor: colors.accent,
+      backgroundColor: colors.accent,
+    },
+    outlinePressable: {
+      borderColor: colors.accent,
+      backgroundColor: colors.background,
+    },
+    darkPressable: {
+      borderColor: colors.background,
+      backgroundColor: colors.background,
+    },
+    text: {
+      fontFamily: Constants.Fonts.REGULAR,
+      fontSize: 16,
+      fontWeight: "500",
+    },
+    solidText: {
+      color: colors.onAccent,
+    },
+    outlineText: {
+      color: colors.accent,
+    },
+    darkText: {
+      color: colors.accent,
+    },
+  }),
+);

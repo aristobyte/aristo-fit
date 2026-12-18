@@ -1,25 +1,25 @@
+import "react-native-gesture-handler/jestSetup";
 import { router, Slot } from "expo-router";
 import { act, fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 import { Text } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
-import Layout from "../app/_layout";
-import Home from "../app/index";
-import Onboarding from "../app/onboarding";
-import PlanScreen from "../app/user/plan";
-import { useJourney } from "../context/JourneyContext";
-import { readSelection, saveSelection } from "../data/profileStorage";
-import { buildProfile, pages } from "../data/journey";
+import Home, { RootLayout as Layout, PlanScreen } from "@/app";
+import { OnboardingScreen as Onboarding } from "@/screens";
 
-jest.mock("../data/profileStorage", () => ({ readSelection: jest.fn(), saveSelection: jest.fn() }));
-jest.mock("../components", () => ({ Header: () => null }));
-jest.mock("../components/AppProviders", () => ({
+import { useJourney } from "@/context";
+import { ProfileService, JourneyService, ConfigService } from "@/services";
+
+jest.mock("@/services", () => ({
+  ...jest.requireActual("@/services"),
+  ProfileService: { readSelection: jest.fn(), saveSelection: jest.fn() },
+}));
+jest.mock("@/components", () => ({
+  ...jest.requireActual("@/components"),
+  Header: () => null,
   AppProviders: ({ children }: { children: React.ReactNode }) => children,
 }));
-jest.mock("../components/ui", () => ({
-  ...jest.requireActual("../components/ui/Primitives"),
-  ...jest.requireActual("../components/ui/Button"),
-}));
+jest.mock("@gorhom/bottom-sheet", () => ({}));
 
 function Dashboard() {
   const { profile } = useJourney();
@@ -47,8 +47,8 @@ const press = (label: string) => fireEvent.press(screen.getByText(label));
 
 beforeEach(() => {
   jest.clearAllMocks();
-  jest.mocked(readSelection).mockResolvedValue(undefined);
-  jest.mocked(saveSelection).mockResolvedValue(undefined);
+  jest.mocked(ProfileService.readSelection).mockResolvedValue(undefined);
+  jest.mocked(ProfileService.saveSelection).mockResolvedValue(undefined);
 });
 
 test("first launch, dropdown, previous, finish and relaunch", async () => {
@@ -61,14 +61,16 @@ test("first launch, dropdown, previous, finish and relaunch", async () => {
   press("Previous");
   press("Next");
   expect(screen.getByText("Female")).toBeVisible();
-  for (let i = 0; i < pages.length; i++) press("Next");
+  for (let i = 0; i < ConfigService.defaults.pages.length; i++) press("Next");
   press("Finish");
   await screen.findByText("Dashboard endurance");
-  expect(saveSelection).toHaveBeenCalledWith(
-    expect.objectContaining({ plan: "endurance", sex: "Female" }),
+  expect(ProfileService.saveSelection).toHaveBeenCalledWith(
+    expect.objectContaining({ plan: "endurance", sex: "female" }),
   );
   app.unmount();
-  jest.mocked(readSelection).mockResolvedValue(jest.mocked(saveSelection).mock.calls[0][0]);
+  jest
+    .mocked(ProfileService.readSelection)
+    .mockResolvedValue(jest.mocked(ProfileService.saveSelection).mock.calls[0][0]);
   start();
   await screen.findByText("Dashboard endurance");
   expect(screen.queryByText("Skip")).toBeNull();
@@ -78,9 +80,9 @@ test("skip persists and the empty plan opens the first step again", async () => 
   const app = start();
   fireEvent.press(await screen.findByText("Skip"));
   await screen.findByText("Dashboard empty");
-  expect(saveSelection).toHaveBeenCalledWith(null);
+  expect(ProfileService.saveSelection).toHaveBeenCalledWith(null);
   app.unmount();
-  jest.mocked(readSelection).mockResolvedValue(null);
+  jest.mocked(ProfileService.readSelection).mockResolvedValue(null);
   start();
   await screen.findByText("Dashboard empty");
   act(() => {
@@ -91,9 +93,9 @@ test("skip persists and the empty plan opens the first step again", async () => 
 });
 
 test("skipping a restart keeps the existing selection, even after a failed save", async () => {
-  const profile = buildProfile("muscleGain", {}, false);
-  jest.mocked(readSelection).mockResolvedValue(profile);
-  jest.mocked(saveSelection).mockRejectedValueOnce(new Error("storage"));
+  const profile = JourneyService.buildProfile("muscleGain", {}, false);
+  jest.mocked(ProfileService.readSelection).mockResolvedValue(profile);
+  jest.mocked(ProfileService.saveSelection).mockRejectedValueOnce(new Error("storage"));
   start();
   await screen.findByText("Dashboard muscleGain");
   act(() => {
@@ -106,7 +108,7 @@ test("skipping a restart keeps the existing selection, even after a failed save"
   await waitFor(() => expect(screen.getByText(/Couldn’t save/)).toBeVisible());
   press("Skip");
   await screen.findByText("Dashboard muscleGain");
-  expect(saveSelection).toHaveBeenLastCalledWith(profile);
+  expect(ProfileService.saveSelection).toHaveBeenLastCalledWith(profile);
 });
 
 test("uses selected daily targets and discards them when tracking without targets", () => {
@@ -118,7 +120,7 @@ test("uses selected daily targets and discards them when tracking without target
     fibre: "30",
     water: "2250",
   };
-  const saved = buildProfile("maintenance", values, true);
+  const saved = JourneyService.buildProfile("maintenance", values, true);
   expect(saved.targets).toEqual({
     calories: 2400,
     protein: 145,
@@ -127,7 +129,7 @@ test("uses selected daily targets and discards them when tracking without target
     fibre: 30,
     water: 2250,
   });
-  const noTargets = buildProfile("recomposition", values, false, saved);
+  const noTargets = JourneyService.buildProfile("recomposition", values, false, saved);
   expect(noTargets.targets).toBeUndefined();
   expect(noTargets.choices).toEqual({});
 });

@@ -1,10 +1,9 @@
-import { NotFoundPanel } from "@/components";
-import { ScreenBody } from "@/components/ui";
+import { NotFoundPanel, ScreenBody } from "@/components";
 
-export function NotFoundScreen() {
+export const NotFoundScreen = () => {
   return (
     <ScreenBody>
       <NotFoundPanel />
     </ScreenBody>
   );
-}
+};

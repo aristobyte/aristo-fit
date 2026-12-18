@@ -2,50 +2,69 @@ import { usePathname, useRouter } from "expo-router";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Colors, Screens } from "@/config";
-import { useContent } from "@/hooks";
+import { Constants } from "@/services";
+import { useTheme, useContent } from "@/hooks";
+import { Illustrations } from "@/illustrations";
 import { Icons } from "@/icons";
 
 import { CustomPressable, CustomText } from "../ui";
-import { styling } from "./styles";
+import { useStyles } from "./styles";
 
 const tabPaths = new Set([
-  `/${Screens.ADD}`, `/${Screens.DASHBOARD}`, `/${Screens.DISCOVER}`,
-  `/${Screens.GOALS}`, `/${Screens.LOG}`,
+  `/${Constants.Screens.ADD}`,
+  `/${Constants.Screens.DASHBOARD}`,
+  `/${Constants.Screens.DISCOVER}`,
+  `/${Constants.Screens.GOALS}`,
+  `/${Constants.Screens.LOG}`,
 ]);
 
-export function Header() {
+export const Header = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const pathname = usePathname();
   const content = useContent();
   const { top } = useSafeAreaInsets();
-  const styles = styling(top);
+
   const isTab = tabPaths.has(pathname);
   const screen = pathname === "/user/plan" ? "plan" : pathname.split("/").filter(Boolean)[0];
 
-  function pressLeadingButton() {
+  const pressLeadingButton = () => {
     if (isTab) router.push("/settings");
     else if (router.canGoBack()) router.back();
     else router.replace("/dashboard");
-  }
+  };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: top, minHeight: top + Constants.HEADER_HEIGHT }]}>
       <CustomPressable
         accessibilityLabel={isTab ? content.navigation.settings : content.navigation.back}
         style={styles.pressable}
         onPress={pressLeadingButton}
       >
-        {isTab ? <Icons.Settings color={Colors.GREY} size={24} /> : <Icons.ArrowLeft color={Colors.GREY} size={24} />}
+        {isTab ? (
+          <Icons.Settings color={colors.secondaryText} size={Constants.HEADER_ICON_SIZE} />
+        ) : (
+          <Icons.ArrowLeft color={colors.secondaryText} size={Constants.HEADER_ICON_SIZE} />
+        )}
       </CustomPressable>
-      <CustomText accessibilityRole="header" style={styles.title}>
-        {content.router[screen] ?? content.appName}
-      </CustomText>
+      <View style={styles.heading}>
+        {screen === Constants.Screens.DASHBOARD && <Illustrations.AristoFit width={40} />}
+        <CustomText accessibilityRole="header" style={styles.title}>
+          {content.router[screen] ?? content.appName}
+        </CustomText>
+      </View>
       {isTab ? (
-        <CustomPressable accessibilityLabel={content.navigation.profile} style={styles.pressable} onPress={() => router.push("/user")}>
-          <Icons.User color={Colors.GREY} size={24} />
+        <CustomPressable
+          accessibilityLabel={content.navigation.profile}
+          style={styles.pressable}
+          onPress={() => router.push("/user")}
+        >
+          <Icons.User color={colors.secondaryText} size={Constants.HEADER_ICON_SIZE} />
         </CustomPressable>
-      ) : <View style={styles.spacer} />}
+      ) : (
+        <View style={styles.spacer} />
+      )}
     </View>
   );
-}
+};

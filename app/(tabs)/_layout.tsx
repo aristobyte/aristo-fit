@@ -3,7 +3,11 @@ import { BottomTabBar } from "@/components";
 
 export default function Layout() {
   return (
-    <Tabs tabBar={(props) => <BottomTabBar {...props} />}>
+    <Tabs
+      tabBar={function (props) {
+        return <BottomTabBar {...props} />;
+      }}
+    >
       <Tabs.Screen name="dashboard" options={{ headerShown: false }} />
       <Tabs.Screen name="log" options={{ headerShown: false }} />
       <Tabs.Screen name="add" options={{ headerShown: false }} />

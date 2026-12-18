@@ -1,7 +1,7 @@
 import { type IconPropsType } from "./types";
 import Svg, { Path } from "react-native-svg";
 
-export function Map({ size = 24, color = "currentColor" }: IconPropsType) {
+export const Map = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
     <Svg
       width={size}
@@ -18,4 +18,4 @@ export function Map({ size = 24, color = "currentColor" }: IconPropsType) {
       <Path d="M9 3.236v15" />
     </Svg>
   );
-}
+};

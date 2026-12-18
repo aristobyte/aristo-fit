@@ -4,34 +4,14 @@ import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 
 import { CustomPressable, CustomText } from "../ui";
 
-import { useContent } from "@/hooks";
-import { Colors, Screens } from "@/config";
-import { Icons, IconPropsType } from "@/icons";
+import { useTheme, useContent } from "@/hooks";
+import { Constants, Utils } from "@/services";
 
-import { styles } from "./styles";
+import { useStyles } from "./styles";
 
-function renderIcon(screenKey: string, props: IconPropsType) {
-  switch (screenKey) {
-    case Screens.DASHBOARD:
-      return <Icons.Dashboard {...props} />;
-    case Screens.LOG:
-      return <Icons.Salad {...props} />;
-    case Screens.ADD:
-      return <Icons.CirclePlus {...props} />;
-    case Screens.GOALS:
-      return <Icons.Crown {...props} />;
-    case Screens.DISCOVER:
-      return <Icons.Map {...props} />;
-    default:
-      return null;
-  }
-}
-
-export function BottomTabBar({
-  state,
-  descriptors,
-  navigation,
-}: BottomTabBarProps) {
+export const BottomTabBar = ({ state, descriptors, navigation }: BottomTabBarProps) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const content = useContent();
 
   const onPress = React.useCallback(
@@ -60,21 +40,19 @@ export function BottomTabBar({
             key={route.key}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
-            accessibilityLabel={
-              options.tabBarAccessibilityLabel ?? content.router[route.name]
-            }
+            accessibilityLabel={options.tabBarAccessibilityLabel ?? content.router[route.name]}
             onPress={() => onPress(route.key, route.name, isActive)}
             style={[styles.pressable, { flex: 1 }]}
           >
             <View style={styles.linkContainer}>
-              {renderIcon(route.name, {
-                size: 30,
-                color: isActive ? Colors.TINT : Colors.GREY,
+              {Utils.renderIcon(route.name, {
+                size: Constants.BOTTOM_NAVIGATION_ICON_SIZE,
+                color: isActive ? colors.accent : colors.secondaryText,
               })}
               <CustomText
                 style={{
                   ...styles.text,
-                  color: isActive ? Colors.TINT : Colors.GREY,
+                  color: isActive ? colors.accent : colors.secondaryText,
                 }}
               >
                 {content.router[route.name]}
@@ -85,4 +63,4 @@ export function BottomTabBar({
       })}
     </View>
   );
-}
+};

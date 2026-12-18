@@ -1,3 +1,1 @@
-import { EN_GB } from "./en-gb";
-
-export const Data = { "en-gb": EN_GB };
+export { default as currentProfile } from "./currentProfile.json";

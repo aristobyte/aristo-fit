@@ -1,32 +1,38 @@
+import type { SheetScreenId, Editor } from "@/types";
 import { useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, type ScrollView } from "react-native";
 
-import { Colors, Screens, type Editor } from "@/config";
+import { Constants } from "@/services";
 import { LogViewContext } from "@/context";
-import { useContent, useDailyLog, useLogEditor } from "@/hooks";
+import { useTheme, useContent, useDailyLog, useLogEditor } from "@/hooks";
 
 import { Box } from "../Box";
 import { BottomSheet, Button, CustomText, ScreenBody } from "../ui";
 
-export function DailyLog({ children }: { children: ReactNode }) {
+export const DailyLog = ({ children }: { children: ReactNode }) => {
+  const { colors } = useTheme();
   const scroll = useRef<ScrollView>(null);
   const { common, log } = useContent();
   const { date, entries, failed, refresh, save, remove } = useDailyLog();
   const [dialog, setDialog] = useState<{ editor: Editor; date: Date }>();
-  const [id, setId] = useState<Screens.LOG_EDITOR | Screens.REMOVE_LOG_ENTRY>(Screens.LOG_EDITOR);
+  const [id, setId] = useState<SheetScreenId>(Constants.Screens.LOG_EDITOR);
   const editor = dialog?.date === date ? dialog.editor : undefined;
   const form = useLogEditor({ editor, save, remove });
 
-  function openEditor(nextEditor: Editor) {
+  const openEditor = (nextEditor: Editor) => {
     form.reset(nextEditor);
-    setId(Screens.LOG_EDITOR);
+    setId(Constants.Screens.LOG_EDITOR);
     setDialog({ editor: nextEditor, date });
-  }
+  };
 
-  function toggleConfirmation() {
+  const toggleConfirmation = () => {
     form.clearError();
-    setId((current) => current === Screens.LOG_EDITOR ? Screens.REMOVE_LOG_ENTRY : Screens.LOG_EDITOR);
-  }
+    setId((current) =>
+      current === Constants.Screens.LOG_EDITOR
+        ? Constants.Screens.REMOVE_LOG_ENTRY
+        : Constants.Screens.LOG_EDITOR,
+    );
+  };
 
   return (
     <ScreenBody tabbed scrollRef={scroll}>
@@ -51,20 +57,21 @@ export function DailyLog({ children }: { children: ReactNode }) {
             <BottomSheet
               id={id}
               screenProps={{ form, toggleConfirmation }}
-              title={id === Screens.REMOVE_LOG_ENTRY ? log.editor.confirmRemoval : log.kinds[editor.kind]}
+              title={
+                id === Constants.Screens.REMOVE_LOG_ENTRY
+                  ? log.editor.confirmRemoval
+                  : log.kinds[editor.kind]
+              }
               dismissDisabled={form.busy}
               onDismiss={() => setDialog(undefined)}
             />
           )}
         </LogViewContext.Provider>
       ) : (
-        <ActivityIndicator
-          accessibilityLabel={log.loading}
-          color={Colors.TINT}
-        />
+        <ActivityIndicator accessibilityLabel={log.loading} color={colors.accent} />
       )}
     </ScreenBody>
   );
-}
+};
 
 export * from "./Sections";

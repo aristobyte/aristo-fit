@@ -1,9 +1,9 @@
 import { BudgetSection, DailyLog } from "@/components";
 
-export function GoalsScreen() {
+export const GoalsScreen = () => {
   return (
     <DailyLog>
       <BudgetSection heading="goal" />
     </DailyLog>
   );
-}
+};

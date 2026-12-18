@@ -1,11 +1,14 @@
+import { Constants } from "@/services";
+import { createThemedStyles } from "@/hooks";
 import { StyleSheet } from "react-native";
-import { Colors } from "@/config";
 
-export const styles = StyleSheet.create({
-  box: {
-    backgroundColor: Colors.PRIMARY_BRIGHT,
-    borderRadius: 8,
-    padding: 18,
-    gap: 12,
-  },
-});
+export const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    box: {
+      backgroundColor: colors.surface,
+      borderRadius: Constants.CONTROL_RADIUS,
+      padding: Constants.CARD_PADDING,
+      gap: 12,
+    },
+  }),
+);

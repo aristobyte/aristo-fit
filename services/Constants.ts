@@ -1,0 +1,139 @@
+import type { IConstants } from "./interfaces";
+
+enum Screens {
+  ADD = "add",
+  DASHBOARD = "dashboard",
+  DISCOVER = "discover",
+  LOG = "log",
+  GOALS = "goals",
+  SETTINGS = "settings",
+  USER = "user",
+  LOG_EDITOR = "log-editor",
+  REMOVE_LOG_ENTRY = "remove-log-entry",
+}
+
+enum PlanIds {
+  FAT_LOSS = "fatLoss",
+  MUSCLE_GAIN = "muscleGain",
+  RECOMPOSITION = "recomposition",
+  MAINTENANCE = "maintenance",
+  ENDURANCE = "endurance",
+}
+
+enum MetricKinds {
+  BUDGET = "budget",
+  WEIGHT = "weight",
+  WATER = "water",
+}
+
+enum EntryKinds {
+  EXERCISE = "exercise",
+  BREAKFAST = "breakfast",
+  MORNING_SNACK = "morningSnack",
+  LUNCH = "lunch",
+  AFTERNOON_SNACK = "afternoonSnack",
+  DINNER = "dinner",
+}
+
+enum Nutrients {
+  PROTEIN = "protein",
+  CARBS = "carbs",
+  FAT = "fat",
+  FIBRE = "fibre",
+}
+
+enum Themes {
+  DARK = "dark",
+  LIGHT = "light",
+}
+
+enum Colors {
+  TRANSPARENT = "transparent",
+  BLACK = "#000000",
+  CHARCOAL = "#231f20",
+  WHITE = "#ffffff",
+
+  CRIMSON = "#ed2236",
+  SCARLET = "#ee412c",
+  VERMILION = "#ee472a",
+  FLAME = "#f05927",
+  PERSIMMON = "#f37522",
+  TANGERINE = "#f37723",
+  ORANGE = "#f68c22",
+  AMBER = "#f59320",
+  GOLD = "#fbd30b",
+  MINT = "#75dcbc",
+  SKY = "#79caff",
+}
+
+enum Locales {
+  EN_GB = "en-gb",
+}
+
+enum Fonts {
+  REGULAR = "SF-Regular",
+  SEMIBOLD = "SF-Semibold",
+  THIN = "SF-Thin",
+}
+
+export type Locale = Locales;
+
+export const Constants = class Constants {
+  static readonly Screens = Screens;
+  static readonly PlanIds = PlanIds;
+  static readonly MetricKinds = MetricKinds;
+  static readonly EntryKinds = EntryKinds;
+  static readonly Nutrients = Nutrients;
+  static readonly Themes = Themes;
+  static readonly Colors = Colors;
+  static readonly Locales = Locales;
+  static readonly Fonts = Fonts;
+
+  static readonly LOCAL_USER_ID = "local";
+  static readonly LOCAL_PROFILE_ID = 1;
+  static readonly DEFAULT_THEME = Themes.DARK;
+  static readonly DATABASE_NAME = "aristo-fit-log.db";
+  static readonly DAY_CHECK_INTERVAL = 30_000;
+
+  static readonly MIN_TOUCH_SIZE = 44;
+  static readonly CONTROL_HEIGHT = 48;
+  static readonly CONTROL_RADIUS = 8;
+  static readonly SCREEN_PADDING = 20;
+  static readonly SECTION_GAP = 24;
+  static readonly CARD_PADDING = 18;
+
+  static readonly HEADER_HEIGHT = 60;
+  static readonly HEADER_ICON_SIZE = 24;
+  static readonly HEADER_SIDE_PADDING = 10;
+  static readonly HEADER_Z_INDEX = 999;
+  static readonly BOTTOM_NAVIGATION_HEIGHT = 90;
+  static readonly BOTTOM_NAVIGATION_PADDING = 20;
+  static readonly BOTTOM_NAVIGATION_ICON_SIZE = 30;
+  static readonly BOTTOM_NAVIGATION_Z_INDEX = 998;
+
+  static readonly SHEET_SNAP_POINTS = ["52%", "92%"];
+  static readonly SHEET_OPEN_INDEX = 0;
+  static readonly SHEET_CLOSED_INDEX = -1;
+  static readonly SHEET_BACKDROP_OPACITY = 0.56;
+  static readonly SHEET_CORNER_RADIUS = 24;
+  static readonly SHEET_MIN_BOTTOM_PADDING = 16;
+
+  static readonly PICKER_MAX_HEIGHT = "78%";
+  static readonly PICKER_ROW_HEIGHT = 52;
+  static readonly PICKER_ROWS_ABOVE_SELECTION = 2;
+  static readonly PICKER_VERTICAL_PADDING = 8;
+  static readonly PICKER_OPEN_MS = 260;
+  static readonly PICKER_CLOSE_MS = 200;
+
+  static readonly ONBOARDING_SIDE_PADDING = 22;
+  static readonly ONBOARDING_SLIDE_DISTANCE = 90;
+  static readonly ONBOARDING_SLIDE_MS = 210;
+  static readonly SWIPE_ACTIVATION_DISTANCE = 16;
+  static readonly SWIPE_HORIZONTAL_RATIO = 2;
+  static readonly SWIPE_PAGE_DISTANCE = 45;
+
+  static readonly DISPLAY_NAME_MAX_LENGTH = 60;
+  static readonly LOG_NAME_MAX_LENGTH = 100;
+  static readonly LOG_VALUE_MAX_LENGTH = 10;
+  static readonly NUTRIENT_MAX_LENGTH = 7;
+} satisfies IConstants;

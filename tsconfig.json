@@ -3,24 +3,21 @@
   "compilerOptions": {
     "strict": true,
     "paths": {
-      "@/assets/*": ["./assets/*"],
+      "@/app": ["./app/index.tsx"],
+      "@/assets": ["./assets/index.ts"],
       "@/components": ["./components/index.ts"],
-      "@/components/ui": ["./components/ui/index.ts"],
-      "@/config": ["./config/index.ts"],
+      "@/constants": ["./services/Constants.ts"],
+      "@/content": ["./content/index.ts"],
       "@/context": ["./context/index.ts"],
       "@/data": ["./data/index.ts"],
-      "@/data/*": ["./data/*"],
       "@/hooks": ["./hooks/index.ts"],
       "@/icons": ["./icons/index.ts"],
+      "@/illustrations": ["./illustrations/index.ts"],
       "@/models": ["./models/index.ts"],
+      "@/screens": ["./screens/index.ts"],
       "@/services": ["./services/index.ts"],
-      "@/screens": ["./screens/index.ts"]
+      "@/types": ["./types/index.ts"]
     }
   },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx",
-    "@/typings/index.d.ts",
-    "@/typings/global.d.ts"
-  ]
+  "include": ["**/*.ts", "**/*.tsx"]
 }

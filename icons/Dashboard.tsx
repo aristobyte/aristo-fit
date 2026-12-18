@@ -1,10 +1,7 @@
 import { type IconPropsType } from "./types";
 import Svg, { Rect } from "react-native-svg";
 
-export function Dashboard({
-  size = 24,
-  color = "currentColor",
-}: IconPropsType) {
+export const Dashboard = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
     <Svg
       width={size}
@@ -22,4 +19,4 @@ export function Dashboard({
       <Rect width="7" height="5" x="3" y="16" rx="1" />
     </Svg>
   );
-}
+};

@@ -5,3 +5,6 @@ export * from "./useContent";
 export * from "./useDailyLog";
 export * from "./useLogEditor";
 export * from "./useRecentFoods";
+export * from "./useConfig";
+export * from "./useRecipes";
+export * from "./useTheme";

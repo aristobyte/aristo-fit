@@ -1,0 +1,171 @@
+import type { LogKind } from "@/types";
+import { questions, units } from "./onboarding";
+import { plans, guidance } from "./plans";
+import { ingredients, categories, recipes } from "./recipes";
+import { onboarding, plan, nutrition, library } from "./features";
+
+const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
+const date = new Intl.DateTimeFormat("en-GB", {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+});
+
+export const EN_GB = {
+  ...questions,
+  units,
+  plans,
+  guidance,
+  ingredients,
+  categories,
+  recipes,
+  onboarding,
+  plan,
+  nutrition,
+  library,
+  appName: "Aristo Fit",
+  router: {
+    dashboard: "Dashboard",
+    log: "Log",
+    add: "Add",
+    goals: "Goals",
+    discover: "Discover",
+    settings: "Settings",
+    user: "User",
+    plan: "My plan",
+  } as Record<string, string>,
+  common: {
+    cancel: "Cancel",
+    save: "Save",
+    retry: "Try again",
+    noValue: "—",
+  },
+  navigation: { settings: "Settings", back: "Go back", profile: "Profile" },
+  sheet: { close: "Close sheet", dismissBackdrop: "Dismiss sheet backdrop" },
+  log: {
+    sections: {
+      today: "Today",
+      budget: "Budget",
+      goal: "Calorie goal",
+      measurements: "Measurements",
+      activity: "Activity",
+      meals: "Meals",
+      addFood: "Add food",
+      recentFoods: "Recent foods",
+    },
+    kinds: {
+      budget: "Daily calorie target",
+      weight: "Weight",
+      water: "Water",
+      exercise: "Exercise",
+      breakfast: "Breakfast",
+      morningSnack: "Morning snacks",
+      lunch: "Lunch",
+      afternoonSnack: "Afternoon snacks",
+      dinner: "Dinner",
+    } satisfies Record<LogKind, string>,
+    loadError: "Could not load today’s log.",
+    loading: "Loading daily log",
+    foodsLoadError: "Could not load recent foods.",
+    foodsLoading: "Loading recent foods…",
+    foodsEmpty: "Foods you log will appear here for quick reuse.",
+    addAgain: "Add again",
+    noActivity: "No activity logged",
+    noFood: "No food logged",
+    addExercise: "Add exercise",
+    addToMeal(meal: string) {
+      return `Add to ${meal.toLocaleLowerCase("en-GB")}`;
+    },
+    editEntry(name: string, value: number) {
+      return `Edit ${name}, ${number.format(value)} calories`;
+    },
+    burned(value: number) {
+      return `${number.format(value)} kcal burned`;
+    },
+    calories(value: number) {
+      return `${number.format(value)} kcal`;
+    },
+    water(value: number) {
+      return `${number.format(value)} mL`;
+    },
+    weight(value: number) {
+      return `${number.format(value)} kg`;
+    },
+    foodDetails(value: number, kind: string) {
+      return `${number.format(value)} kcal · ${kind}`;
+    },
+    number(value: number) {
+      return number.format(value);
+    },
+    date(value: Date) {
+      return date.format(value);
+    },
+    noWeight: "No weigh-in today",
+    logWeight: "Log weight",
+    editWeight: "Edit weight",
+    setWater: "Set water total",
+    budget: {
+      calories: "Calories",
+      target: "Target",
+      eaten: "Eaten",
+      over: "Over budget",
+      remaining: "Remaining",
+      progress: "Calorie target used",
+      empty: "Set a target to see your remaining calories.",
+      detail: "Food calories only. Exercise is logged separately.",
+      setTarget: "Set calorie target",
+      editTarget: "Edit calorie target",
+    },
+    editor: {
+      name: "Name",
+      weight: "Weight (kg)",
+      water: "Daily water total (mL)",
+      burned: "Calories burned (kcal)",
+      calories: "Calories (kcal)",
+      nameRequired: "Enter a name.",
+      invalidWeight: "Enter a weight greater than zero, with up to two decimal places.",
+      requiredPositive: "Enter a whole number greater than zero.",
+      requiredNonNegative: "Enter zero or a positive whole number.",
+      saveError: "Could not save this entry. Try again.",
+      removeError: "Could not remove this entry. Try again.",
+      working: "Working…",
+      removeEntry: "Remove entry",
+      confirmRemoval: "Remove entry?",
+      removeDetail: "This will update today’s totals.",
+      keepEntry: "Keep entry",
+      removing: "Removing…",
+      remove: "Remove",
+    },
+  },
+  profile: {
+    title: "Profile",
+    untitled: "Your profile",
+    local: "Stored on this device",
+    loadError: "Could not load your profile.",
+    invalidName: "Enter a display name.",
+    saveError: "Could not save your profile. Try again.",
+    edit: "Edit profile",
+    displayName: "Display name",
+    saving: "Saving…",
+    save: "Save name",
+  },
+  settings: {
+    theme: "Theme",
+    themes: { dark: "Dark", light: "Light" },
+    themeError: "Couldn’t save your theme. Please try again.",
+    personalise: "Personalise",
+    profileDisplay(name: string) {
+      return `Profile · ${name}`;
+    },
+    openProfile: "Open profile",
+    openGoals: "Open goals",
+    dataAndUnits: "Data and units",
+    storedLocally: "Your log and profile are stored on this device.",
+    units: "Weight uses kg, water uses mL, and energy uses kcal.",
+  },
+  notFound: {
+    title: "Page not found",
+    description: "This link does not match an Aristo Fit screen.",
+    goHome: "Go to Dashboard",
+  },
+};

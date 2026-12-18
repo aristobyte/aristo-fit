@@ -1,10 +1,9 @@
-import { SettingsPanel } from "@/components";
-import { ScreenBody } from "@/components/ui";
+import { SettingsPanel, ScreenBody } from "@/components";
 
-export function SettingsScreen() {
+export const SettingsScreen = () => {
   return (
     <ScreenBody>
       <SettingsPanel />
     </ScreenBody>
   );
-}
+};

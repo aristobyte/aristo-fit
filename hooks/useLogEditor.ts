@@ -1,7 +1,8 @@
+import { Constants, Utils } from "@/services";
+import type { Nutrient, Nutrition, LogEntry, Editor } from "@/types";
 import { useRef, useState } from "react";
 
-import { nutrientKeys, type Nutrient, type Nutrition, type LogEntry } from "../models/logEntry";
-import type { Editor } from "@/config";
+import { useConfig } from "./useConfig";
 
 import { useContent } from "./useContent";
 
@@ -12,45 +13,53 @@ type LogEditorProps = {
 };
 
 export function useLogEditor({ editor, save, remove }: LogEditorProps) {
+  const { nutrientKeys } = useConfig();
   const {
+    nutrition: nutritionCopy,
     log: { editor: content },
   } = useContent();
   const [grams, setGrams] = useState<Partial<Record<Nutrient, string>>>({});
   const [name, setName] = useState("");
   const [value, setValue] = useState("");
-  const [error, setError] = useState("");
+  const [errorKey, setError] = useState<keyof typeof content | "invalid">();
   const [busy, setBusy] = useState(false);
   const pending = useRef<symbol | null>(null);
   const removableId = editor?.named ? editor.entry?.id : undefined;
-  const isWeight = editor?.kind === "weight";
+  const isWeight = editor?.kind === Constants.MetricKinds.WEIGHT;
   const label = isWeight
     ? content.weight
-    : editor?.kind === "water"
+    : editor?.kind === Constants.MetricKinds.WATER
       ? content.water
-      : editor?.kind === "exercise"
+      : editor?.kind === Constants.EntryKinds.EXERCISE
         ? content.burned
         : content.calories;
 
   function reset(nextEditor: Editor) {
     const initial = nextEditor.entry ?? nextEditor.defaults;
     pending.current = null;
-    setGrams(Object.fromEntries(nutrientKeys.map(key => [key, String(initial?.[key] ?? "")])));
+    setGrams(
+      Object.fromEntries(
+        nutrientKeys.map(function (key) {
+          return [key, String(initial?.[key] ?? "")];
+        }),
+      ),
+    );
     setName(initial?.name ?? "");
     setValue(initial ? String(initial.value) : "");
-    setError("");
+    setError(undefined);
     setBusy(false);
   }
 
   async function submit(
     action: () => Promise<void>,
-    errorMessage: string,
+    errorMessage: keyof typeof content,
     dismiss: () => void,
   ) {
     if (pending.current) return;
     const request = Symbol();
     pending.current = request;
     setBusy(true);
-    setError("");
+    setError(undefined);
     try {
       await action();
       if (pending.current === request) dismiss();
@@ -64,46 +73,37 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
 
   function saveEntry(dismiss: () => void) {
     if (!editor) return;
-    const raw = value.trim().replace(",", ".");
-    const amount = Number(raw);
-    const valid = isWeight
-      ? /^\d+(?:\.\d{1,2})?$/.test(raw) && Number.isFinite(amount)
-      : /^\d+$/.test(raw) && Number.isSafeInteger(amount);
-    const positive = isWeight || editor.kind === "budget";
+    const amount = Utils.parseLogNumber(value, isWeight);
+    const positive = isWeight || editor.kind === Constants.MetricKinds.BUDGET;
 
     if (editor.named && !name.trim()) {
-      setError(content.nameRequired);
+      setError("nameRequired");
       return;
     }
-    if (!valid || (positive && amount <= 0)) {
-      setError(
-        isWeight
-          ? content.invalidWeight
-          : positive
-            ? content.requiredPositive
-            : content.requiredNonNegative,
-      );
+    if (amount === undefined || (positive && amount <= 0)) {
+      setError(isWeight ? "invalidWeight" : positive ? "requiredPositive" : "requiredNonNegative");
       return;
     }
 
     const nutrition: Nutrition = {};
-    if (editor.named && editor.kind !== "exercise") {
+    if (editor.named && editor.kind !== Constants.EntryKinds.EXERCISE) {
       for (const key of nutrientKeys) {
-        const input = grams[key]?.trim().replace(",", ".");
+        const input = grams[key]?.trim();
         if (!input) {
           if (editor.entry?.[key] != null) nutrition[key] = null;
           continue;
         }
-        if (!/^\d+(?:\.\d{1,2})?$/.test(input)) {
-          setError("Enter grams as positive numbers or leave blank.");
+        const gramsValue = Utils.parseLogNumber(input, true);
+        if (gramsValue === undefined) {
+          setError("invalid");
           return;
         }
-        nutrition[key] = Number(input);
+        nutrition[key] = gramsValue;
       }
     }
     void submit(
-      () =>
-        save(
+      function () {
+        return save(
           {
             kind: editor.kind,
             name: editor.named ? name.trim() : null,
@@ -111,26 +111,33 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
             ...nutrition,
           },
           editor.entry?.id,
-        ),
-      content.saveError,
+        );
+      },
+      "saveError",
       dismiss,
     );
   }
 
   function removeEntry(dismiss: () => void) {
     if (removableId !== undefined) {
-      void submit(() => remove(removableId), content.removeError, dismiss);
+      void submit(
+        function () {
+          return remove(removableId);
+        },
+        "removeError",
+        dismiss,
+      );
     }
   }
 
   function clearError() {
-    setError("");
+    setError(undefined);
   }
 
   return {
     grams,
     setGrams,
-    food: editor?.named && editor.kind !== "exercise",
+    food: editor?.named && editor.kind !== Constants.EntryKinds.EXERCISE,
     named: editor?.named ?? false,
     reset,
     name,
@@ -139,7 +146,7 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
     setValue,
     label,
     isWeight,
-    error,
+    error: errorKey === "invalid" ? nutritionCopy.invalid : errorKey ? content[errorKey] : "",
     clearError,
     busy,
     canRemove: removableId !== undefined,

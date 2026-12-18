@@ -1,7 +1,8 @@
+import { createThemedStyles } from "@/hooks";
 import { StyleSheet } from "react-native";
 
-import { Colors } from "@/config";
-
-export const styles = StyleSheet.create({
-  date: { color: Colors.GREY, fontSize: 14, marginBottom: 2 },
-});
+export const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    date: { color: colors.secondaryText, fontSize: 14, marginBottom: 2 },
+  }),
+);

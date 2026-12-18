@@ -1,10 +1,11 @@
 import { useRouter } from "expo-router";
 import { useContent, useUserData } from "@/hooks";
 
+import { ThemePicker } from "./ThemePicker";
 import { Box } from "../Box";
 import { Button, CustomText, Section } from "../ui";
 
-export function SettingsPanel() {
+export const SettingsPanel = () => {
   const { settings, profile, log } = useContent();
   const router = useRouter();
   const { userData } = useUserData();
@@ -14,9 +15,7 @@ export function SettingsPanel() {
       <Section title={settings.personalise}>
         <Box>
           <CustomText>
-            {userData.displayName
-              ? settings.profileDisplay(userData.displayName)
-              : profile.title}
+            {userData.displayName ? settings.profileDisplay(userData.displayName) : profile.title}
           </CustomText>
           <Button appearance="outline" onPress={() => router.push("/user")}>
             {settings.openProfile}
@@ -24,24 +23,18 @@ export function SettingsPanel() {
         </Box>
         <Box>
           <CustomText>{log.kinds.budget}</CustomText>
-          <Button
-            appearance="outline"
-            onPress={() => router.navigate("/goals")}
-          >
+          <Button appearance="outline" onPress={() => router.navigate("/goals")}>
             {settings.openGoals}
           </Button>
         </Box>
       </Section>
+      <ThemePicker />
       <Section title={settings.dataAndUnits}>
         <Box>
-          <CustomText>
-            {settings.storedLocally}
-          </CustomText>
-          <CustomText>
-            {settings.units}
-          </CustomText>
+          <CustomText>{settings.storedLocally}</CustomText>
+          <CustomText>{settings.units}</CustomText>
         </Box>
       </Section>
     </>
   );
-}
+};

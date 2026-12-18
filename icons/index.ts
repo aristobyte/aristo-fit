@@ -3,6 +3,11 @@ import { ArrowLeft } from "./ArrowLeft";
 import { ArrowRight } from "./ArrowRight";
 import { Burger } from "./Burger";
 import { CirclePlus } from "./CirclePlus";
+import { Check } from "./Check";
+import { ChevronDown } from "./ChevronDown";
+import { Plus } from "./Plus";
+import { Minus } from "./Minus";
+import { Circle } from "./Circle";
 import { Crown } from "./Crown";
 import { Dashboard } from "./Dashboard";
 import { Fire } from "./Fire";
@@ -19,6 +24,11 @@ export const Icons = {
   ArrowRight,
   Burger,
   CirclePlus,
+  Check,
+  ChevronDown,
+  Plus,
+  Minus,
+  Circle,
   Crown,
   Dashboard,
   Fire,

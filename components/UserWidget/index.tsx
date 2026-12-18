@@ -1,37 +1,38 @@
 import { useState } from "react";
 import { Image, View } from "react-native";
 
-import { Utils } from "@/config";
+import { Constants, Utils } from "@/services";
 import { useContent, useUserData } from "@/hooks";
 
 import { Box } from "../Box";
 import { Button, CustomInput, CustomText, Section } from "../ui";
-import { styles } from "./styles";
+import { useStyles } from "./styles";
 
-export function UserWidget() {
+export const UserWidget = () => {
+  const styles = useStyles();
   const { common, profile } = useContent();
   const { userData, ready, error, reload, updateDisplayName } = useUserData();
   const [draft, setDraft] = useState<string>();
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState("");
+  const [saveError, setSaveError] = useState<"invalidName" | "saveError">();
 
-  async function save() {
+  const save = async () => {
     if (draft === undefined || saving) return;
     if (!draft.trim()) {
-      setSaveError(profile.invalidName);
+      setSaveError("invalidName");
       return;
     }
     setSaving(true);
-    setSaveError("");
+    setSaveError(undefined);
     try {
       await updateDisplayName(draft.trim());
       setDraft(undefined);
     } catch {
-      setSaveError(profile.saveError);
+      setSaveError("saveError");
     } finally {
       setSaving(false);
     }
-  }
+  };
 
   return (
     <Section title={profile.title}>
@@ -48,9 +49,7 @@ export function UserWidget() {
 
         {error && (
           <>
-            <CustomText accessibilityRole="alert">
-              {profile.loadError}
-            </CustomText>
+            <CustomText accessibilityRole="alert">{profile.loadError}</CustomText>
             <Button appearance="outline" onPress={reload}>
               {common.retry}
             </Button>
@@ -58,10 +57,7 @@ export function UserWidget() {
         )}
 
         {ready && draft === undefined && (
-          <Button
-            appearance="outline"
-            onPress={() => setDraft(userData.displayName)}
-          >
+          <Button appearance="outline" onPress={() => setDraft(userData.displayName)}>
             {profile.edit}
           </Button>
         )}
@@ -73,19 +69,17 @@ export function UserWidget() {
               accessibilityLabel={profile.displayName}
               value={draft}
               onChangeText={setDraft}
-              maxLength={60}
+              maxLength={Constants.DISPLAY_NAME_MAX_LENGTH}
               editable={!saving}
             />
-            {saveError !== "" && (
-              <CustomText accessibilityRole="alert">{saveError}</CustomText>
-            )}
+            {saveError && <CustomText accessibilityRole="alert">{profile[saveError]}</CustomText>}
             <View style={styles.actions}>
               <Button
                 appearance="dark"
                 disabled={saving}
                 onPress={() => {
                   setDraft(undefined);
-                  setSaveError("");
+                  setSaveError(undefined);
                 }}
               >
                 {common.cancel}
@@ -99,4 +93,4 @@ export function UserWidget() {
       </Box>
     </Section>
   );
-}
+};

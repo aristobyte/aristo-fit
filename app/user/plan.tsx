@@ -1,17 +1,18 @@
 import { StyleSheet, View } from "react-native";
 
-import { Box } from "../../components/Box";
-import { Button, CustomText, ScreenBody, Section } from "@/components/ui";
-import { Colors } from "@/config";
-import { planTypes } from "@/data/plan";
+import { Box, Button, CustomText, ScreenBody, Section, PlanIllustration } from "@/components";
+import { Constants } from "@/services";
+import { createThemedStyles, useTheme, useContent } from "@/hooks";
 import { Icons } from "@/icons";
-import { PlanIllustration } from "../../components/Nutrition/PlanIllustration";
-import { useJourney, useSelection } from "../../context/JourneyContext";
+import { useJourney, useSelection } from "@/context";
 
 export default function PlanScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { restart } = useJourney();
   const { plan, profile } = useSelection();
-  const goal = profile && planTypes[profile.plan];
+  const { plans, plan: copy } = useContent();
+  const goal = profile && plans[profile.plan];
 
   return (
     <ScreenBody>
@@ -20,36 +21,24 @@ export default function PlanScreen() {
           <PlanIllustration type={profile.plan} />
         ) : (
           <View style={styles.empty}>
-            <Icons.Flag size={54} color="#ff9588" />
+            <Icons.Flag size={54} color={colors.accent} />
           </View>
         )}
         <CustomText accessibilityRole="header" style={styles.title}>
-          {goal?.title ?? "You haven’t chosen a plan yet"}
+          {goal?.title ?? copy.empty}
         </CustomText>
-        <CustomText style={styles.description}>
-          {goal?.description ?? "Pick a goal and personalise your plan in a few steps."}
-        </CustomText>
+        <CustomText style={styles.description}>{goal?.description ?? copy.emptyDetail}</CustomText>
         <Button pressableStyle={styles.button} onPress={restart}>
-          {goal ? "Restart questionnaire" : "Choose a plan"}
+          {goal ? copy.restart : copy.choose}
         </Button>
-        {goal && (
-          <CustomText style={styles.description}>
-            Your plan stays active until you finish a new one.
-          </CustomText>
-        )}
+        {goal && <CustomText style={styles.description}>{copy.restartDetail}</CustomText>}
       </Box>
       {plan && (
-        <Section title="Daily targets">
+        <Section title={copy.daily}>
           <Box>
-            <CustomText>
-              {plan.calories} kcal · {plan.protein} g protein
-            </CustomText>
-            <CustomText>
-              {plan.carbs} g carbohydrates · {plan.fat} g fat
-            </CustomText>
-            <CustomText>
-              {plan.fibre} g fibre · {plan.water} ml water
-            </CustomText>
+            <CustomText>{copy.energy(plan)}</CustomText>
+            <CustomText>{copy.carbs(plan)}</CustomText>
+            <CustomText>{copy.water(plan)}</CustomText>
           </Box>
         </Section>
       )}
@@ -57,23 +46,25 @@ export default function PlanScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  hero: { borderRadius: 20, alignItems: "center", paddingVertical: 28, gap: 16 },
-  empty: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: Colors.PRIMARY,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  title: { fontSize: 26, fontFamily: "SF-Semibold", textAlign: "center" },
-  description: { color: Colors.GREY, textAlign: "center", lineHeight: 22 },
-  button: {
-    minHeight: 48,
-    alignSelf: "stretch",
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 14,
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    hero: { borderRadius: 20, alignItems: "center", paddingVertical: 28, gap: 16 },
+    empty: {
+      width: 96,
+      height: 96,
+      borderRadius: 48,
+      backgroundColor: colors.background,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    title: { fontSize: 26, fontFamily: Constants.Fonts.SEMIBOLD, textAlign: "center" },
+    description: { color: colors.secondaryText, textAlign: "center", lineHeight: 22 },
+    button: {
+      minHeight: Constants.CONTROL_HEIGHT,
+      alignSelf: "stretch",
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: 14,
+    },
+  }),
+);

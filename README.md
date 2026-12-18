@@ -68,9 +68,12 @@ The first build generates the native project for the chosen platform. Use `yarn 
 - [`components/ui/`](components/ui/) contains shared UI primitives.
 - [`components/Box/`](components/Box/) contains the shared card container.
 - [`hooks/`](hooks/) contains custom hooks, and [`context/`](context/) contains React contexts and providers.
-- [`models/`](models/) contains types for persisted data.
-- [`services/`](services/) provides shared SQLite CRUD operations and lookups by ID.
-- [`data/`](data/) contains the `EN_GB` translations and SQLite access.
+- [`models/`](models/) holds SQLite table rows, query results and database helper types.
+- [`types/`](types/) holds shared application types for logs, users, plans, recipes, themes and UI state.
+- [`services/`](services/) contains the service classes. Their TypeScript interfaces live in [`services/interfaces/`](services/interfaces/).
+- [`ConfigService.defaults`](services/ConfigService.ts) defines the questionnaire, meal schedules, recipes and nutrition values. Components read the active configuration through `useConfig()`.
+- [`content/`](content/) contains translations, including `EN_GB` recipe names and cooking instructions.
+- [`data/`](data/) exports the default profile. Metro uses `profile.local.json` only in development when the file exists.
 - [`__tests__/`](__tests__/) contains Jest tests.
 - [`assets/`](assets/) contains app icons and splash assets.
 - [`docs/`](docs/) contains README artwork.
