@@ -1,18 +1,16 @@
+import { EmptyState } from "../EmptyState";
 import { Constants } from "@/services";
 import { useConfig, useContent, useLogView, useRecentFoods } from "@/hooks";
 
 import { Box } from "../Box";
 import { BudgetCard, EntryCard, MeasurementCard, RecentFoodCard } from "../LogCards";
 import { ActionRow, Button, CustomText, Section } from "../ui";
-import { useStyles } from "./styles";
 
 export const BudgetSection = ({ heading = "budget" }: { heading?: "budget" | "today" | "goal" }) => {
-  const styles = useStyles();
   const { log } = useContent();
-  const { date, entries, openEditor } = useLogView();
+  const { entries, openEditor } = useLogView();
   return (
     <Section title={log.sections[heading]}>
-      <CustomText style={styles.date}>{log.date(date)}</CustomText>
       <BudgetCard entries={entries} onEdit={openEditor} />
     </Section>
   );
@@ -94,7 +92,7 @@ export const AddFoodSection = () => {
 };
 
 export const RecentFoodsSection = () => {
-  const { common, log } = useContent();
+  const { common, log, diary } = useContent();
   const { openEditor } = useLogView();
   const { foods, failed, reload } = useRecentFoods();
 
@@ -113,10 +111,10 @@ export const RecentFoodsSection = () => {
             onEdit={openEditor}
           />
         ))
+      ) : foods ? (
+        <EmptyState scene="food" title={diary.recent} detail={log.foodsEmpty} />
       ) : (
-        <Box>
-          <CustomText>{foods ? log.foodsEmpty : log.foodsLoading}</CustomText>
-        </Box>
+        <CustomText>{log.foodsLoading}</CustomText>
       )}
     </Section>
   );

@@ -7,3 +7,4 @@ export * from "./JourneyContext";
 
 export * from "./PreferencesContext";
 export * from "./AchievementContext";
+export * from "./CalendarContext";

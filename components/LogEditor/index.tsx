@@ -4,6 +4,7 @@ import { Constants, Utils } from "@/services";
 import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import { View } from "react-native";
 
+import { useCalendar } from "@/context";
 import { useTheme, useContent, useConfig, type useLogEditor } from "@/hooks";
 
 import { Box } from "../Box";
@@ -21,7 +22,9 @@ export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
   const styles = useStyles();
   const { nutrientKeys, nutrientColors } = useConfig();
   const { colors } = useTheme();
-  const { training } = useContent();
+  const { training, diary } = useContent();
+  const { date } = useCalendar();
+  const day = date && diary.full(date);
   const { tone } = form.style;
   const locked = form.busy || form.stored || form.logged;
   const ValueIcon = form.kind === "water" ? Icons.Drop : form.isWeight ? Icons.Scale : Icons.Fire;
@@ -68,6 +71,7 @@ export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
           keyboardType={form.isWeight ? "decimal-pad" : "number-pad"}
         />
       </View>
+      {form.kind === "budget" && <CustomText style={styles.detail}>{diary.carry}</CustomText>}
       {form.food && (
         <View style={styles.row}>
           {nutrientKeys.map((key) => (
@@ -148,7 +152,13 @@ export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
             disabled={form.busy || form.logged}
             onPress={() => form.saveEntry(dismiss, true)}
           >
-            {form.logged ? training.logged : training.log}
+            {form.logged
+              ? day
+                ? diary.loggedOn(day)
+                : training.logged
+              : day
+                ? diary.log(day)
+                : training.log}
           </Button>
           <Button appearance="quiet" disabled={form.busy} onPress={dismiss}>
             {form.logged || form.stored ? training.done : common.cancel}

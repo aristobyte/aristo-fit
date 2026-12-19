@@ -1,3 +1,4 @@
+import { EmptyState } from "./EmptyState";
 import { Icons } from "@/icons";
 import { useCallback, useMemo, useState, useRef } from "react";
 import { useFocusEffect } from "expo-router";
@@ -11,7 +12,7 @@ import { Box } from "./Box";
 import { Button, CustomText, CustomPressable, Section } from "./ui";
 
 export const AchievementsSection = ({ preview = false }: { preview?: boolean }) => {
-  const { extras: copy } = useContent();
+  const { extras: copy, diary } = useContent();
   const { earned: unlocked } = useAchievements();
   const { options } = usePreferences();
   const { profile, plan } = useSelection();
@@ -121,7 +122,14 @@ export const AchievementsSection = ({ preview = false }: { preview?: boolean }) 
             </Button>
           ))}
         </View>
-        {visible.length === 0 && <CustomText>{copy.nothing}</CustomText>}
+        {visible.length === 0 && (
+          <EmptyState
+            scene="badge"
+            title={diary.badges}
+            detail={copy.nothing}
+            action={{ label: copy.showAll, onPress: () => setFilter("showAll") }}
+          />
+        )}
         <View style={styles.grid}>
           {visible.map((item) => (
             <CustomPressable

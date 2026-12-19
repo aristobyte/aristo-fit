@@ -8,6 +8,30 @@ export const ConfigService = class ConfigService {
   private static readonly weights = Utils.range(30, 300);
 
   static readonly defaults: AppConfig = {
+    equipment: {
+      curl: "dumbbell",
+      overhead: "dumbbell",
+      row: "dumbbell",
+      raise: "dumbbell",
+      chest: "dumbbell",
+      goblet: "dumbbell",
+      dbHinge: "dumbbell",
+      dbLunge: "dumbbell",
+      barHinge: "bar",
+      barRow: "bar",
+      barCurl: "bar",
+      barPress: "bar",
+      pulldown: "machine",
+      legPress: "machine",
+      extension: "machine",
+      legCurl: "machine",
+      chestMachine: "machine",
+      triceps: "cable",
+      cableRow: "cable",
+      treadmill: "cardio",
+      bike: "cardio",
+      erg: "cardio",
+    },
     metricStyles: {
       water: { icon: "Drop", tone: "sky" },
       weight: { icon: "Scale", tone: "accent" },

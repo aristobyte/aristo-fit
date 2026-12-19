@@ -375,3 +375,55 @@ test("finds a workout, saves it and opens the prefilled exercise editor", async 
   fireEvent.press(screen.getByText(EN_GB.training.logWorkout));
   expect(screen.getByLabelText("Name")).toHaveDisplayValue("Bird dog");
 });
+
+test("fills a missing day from Dashboard without changing today's log and blocks future days", async () => {
+  jest.mocked(Utils.localDayKey).mockRestore();
+  jest.spyOn(Utils, "today").mockReturnValue({ date: new Date(2026, 11, 16, 14), key: "2026-12-16" });
+  jest
+    .mocked(LogService.readLog)
+    .mockImplementation(async (key) =>
+      key === "2026-12-16"
+        ? [{ id: 1, kind: "water", name: null, value: 400 }]
+        : [{ id: 2, kind: "budget", name: null, value: 2100 }],
+    );
+  jest.mocked(LogService.saveLog).mockImplementation(async (_, entry) => ({ ...entry, id: 3 }));
+  renderLog(<DashboardScreen />);
+  const { diary, log } = EN_GB;
+  expect(await screen.findByText("400 mL")).toBeVisible();
+  expect(screen.getByLabelText("17 Dec 2026, Upcoming")).toBeDisabled();
+  fireEvent.press(screen.getByLabelText("15 Dec 2026, No entries"));
+  expect(await screen.findByText(diary.emptyDay)).toBeVisible();
+  fireEvent.press(screen.getByLabelText(log.waterAction));
+  fireEvent.press(screen.getByText(EN_GB.training.addWater(250)));
+  fireEvent.press(screen.getByText("Save"));
+  await waitFor(() => expect(screen.queryByLabelText("Close sheet")).toBeNull());
+  expect(LogService.saveLog).toHaveBeenCalledWith(
+    "2026-12-15",
+    { kind: "water", value: 250, name: null },
+    undefined,
+  );
+  expect(screen.getByLabelText("15 Dec 2026, Logged")).toBeVisible();
+  fireEvent.press(screen.getByText("Today"));
+  expect(await screen.findByText("400 mL")).toBeVisible();
+  expect(LogService.readLog).toHaveBeenLastCalledWith("2026-12-16");
+  fireEvent.press(screen.getByText("16 Dec 2026"));
+  fireEvent.press(screen.getByLabelText(diary.previousMonth));
+  fireEvent.press(screen.getByLabelText("30 Nov 2026, No entries"));
+  await screen.findByText(diary.emptyDay);
+  expect(LogService.readLog).toHaveBeenLastCalledWith("2026-11-30");
+});
+test("filters the gym by equipment, clears an empty search and logs a machine exercise", async () => {
+  jest.mocked(LogService.readLog).mockResolvedValue([]);
+  renderLog(<WorkoutScreen />);
+  const { training: t, diary } = EN_GB;
+  fireEvent.press(await screen.findByText(t.gym));
+  fireEvent.press(screen.getByText(t.equipment.bar));
+  expect(screen.getByLabelText("Barbell Romanian deadlift")).toBeVisible();
+  fireEvent.changeText(screen.getByLabelText(t.search), "nothing exists");
+  expect(screen.getByText(diary.search)).toBeVisible();
+  fireEvent.press(screen.getByText(diary.reset));
+  fireEvent.press(screen.getByText(t.equipment.machine));
+  fireEvent.press(screen.getByLabelText("Seated leg press"));
+  fireEvent.press(screen.getByText(t.logWorkout));
+  expect(screen.getByLabelText("Name")).toHaveDisplayValue("Seated leg press");
+});

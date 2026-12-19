@@ -1,3 +1,4 @@
+import { EmptyState } from "./EmptyState";
 import { Alert, View } from "react-native";
 import { usePreferences } from "@/context";
 import { useTheme, useConfig, useContent, useLogView } from "@/hooks";
@@ -95,13 +96,13 @@ export const CreateWorkout = () => {
 
 export const MyTemplates = () => {
   const { options } = usePreferences();
-  const { training } = useContent();
+  const { training, diary } = useContent();
   return (
     <Section title={training.personal}>
       {options.templates.length ? (
         <Templates items={options.templates} />
       ) : (
-        <CustomText>{training.hint}</CustomText>
+        <EmptyState scene="create" title={diary.personal} detail={training.hint} />
       )}
     </Section>
   );

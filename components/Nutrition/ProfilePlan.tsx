@@ -1,3 +1,4 @@
+import { EmptyState } from "../EmptyState";
 import type { PlanType } from "@/types";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -65,7 +66,6 @@ export const PlanCard = ({ selection }: { selection: { type: PlanType; calories?
 };
 
 export const ProfilePlan = () => {
-  const { colors } = useTheme();
   const styles = useStyles();
   const [weekend, setWeekend] = useState([0, 6].includes(new Date().getDay()));
   const { profile, plan, answers, sex, guidance } = useProfileDetails();
@@ -73,14 +73,12 @@ export const ProfilePlan = () => {
   if (!profile)
     return (
       <Section title={titles.plan}>
-        <CustomPressable style={styles.card} onPress={() => router.push("/user/plan")}>
-          <Icons.Flag color={colors.accent} size={40} />
-          <View style={styles.summary}>
-            <CustomText style={styles.title}>{copy.choose}</CustomText>
-            <CustomText style={styles.detail}>{copy.empty}</CustomText>
-          </View>
-          <Icons.ArrowRight color={colors.secondaryText} size={20} />
-        </CustomPressable>
+        <EmptyState
+          scene="plan"
+          title={copy.empty}
+          detail={copy.emptyDetail}
+          action={{ label: copy.choose, onPress: () => router.push("/user/plan") }}
+        />{" "}
       </Section>
     );
   return (

@@ -1,3 +1,5 @@
+import { EmptyState } from "./EmptyState";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Share, StyleSheet, View } from "react-native";
 import { usePreferences } from "@/context";
@@ -8,7 +10,8 @@ import { Button, CustomText, CustomPressable, Section } from "./ui";
 import { Box } from "./Box";
 export const ShoppingList = () => {
   const { options, update, saving, error, toggle } = usePreferences();
-  const { extras: copy, nutrition, common } = useContent();
+  const router = useRouter();
+  const { extras: copy, nutrition, common, diary, library } = useContent();
   const { colors } = useTheme();
   const meals = useRecipes().filter((meal) => options.shopping.includes(meal.id));
   const [checked, mark] = useState<string[]>([]);
@@ -33,7 +36,18 @@ export const ShoppingList = () => {
   }
   return (
     <Section title={copy.shopping}>
-      <CustomText>{copy.listHint}</CustomText>
+      {meals.length ? (
+        <CustomText>{copy.listHint}</CustomText>
+      ) : (
+        !saving && (
+          <EmptyState
+            scene="basket"
+            title={diary.shopping}
+            detail={copy.listHint}
+            action={{ label: library.title, onPress: () => router.push("/discover") }}
+          />
+        )
+      )}
       {error && <CustomText accessibilityRole="alert">{copy.error}</CustomText>}
       {meals.length > 0 && (
         <>

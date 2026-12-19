@@ -1,8 +1,9 @@
+import { EmptyState } from "../EmptyState";
 import { useState } from "react";
 import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import { useContent, useExercises } from "@/hooks";
 import { Constants } from "@/services";
-import { ActionRow, CustomInput, Button, CustomText } from "../ui";
+import { ActionRow, CustomInput, Button } from "../ui";
 export const ExercisePicker = ({
   notes,
   onChange,
@@ -12,11 +13,14 @@ export const ExercisePicker = ({
 }) => {
   const [expanded, show] = useState(false);
   const [query, search] = useState("");
-  const { training, extras } = useContent();
+  const { training, extras, diary } = useContent();
   const exercises = useExercises();
   const results = exercises.filter(
     (item) =>
-      item.name.toLowerCase().includes(query.trim().toLowerCase()) &&
+      [item.name, item.equipment && training.equipment[item.equipment]]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()) &&
       notes.length + item.name.length + 1 <= Constants.NOTES_MAX_LENGTH,
   );
   return (
@@ -37,7 +41,15 @@ export const ExercisePicker = ({
             value={query}
             onChangeText={search}
           />
-          {!results.length && <CustomText>{extras.noMatches}</CustomText>}
+          {!results.length && (
+            <EmptyState
+              compact
+              scene="search"
+              title={diary.search}
+              detail={extras.noMatches}
+              action={{ label: diary.reset, onPress: () => search("") }}
+            />
+          )}
           {results.slice(0, 5).map(({ name, id }) => (
             <ActionRow
               key={id}

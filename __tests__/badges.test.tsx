@@ -65,6 +65,7 @@ it("queues simultaneous achievements once and keeps them after the entry is remo
     first.result.current.refresh();
   });
   await waitFor(() => expect(first.result.current.pending).toEqual(["days0", "breakfast0"]));
+  expect(first.result.current.loggedDays.has("2026-03-08")).toBe(true);
   expect(first.result.current.blocked).toBe(true);
   act(() => {
     first.result.current.block(false);
@@ -76,27 +77,26 @@ it("queues simultaneous achievements once and keeps them after the entry is remo
   history.mockResolvedValue([]);
   const next = mount();
   await waitFor(() => expect(next.result.current.earned).toEqual(["days0", "breakfast0"]));
+  expect(next.result.current.loggedDays.size).toBe(0);
   expect(next.result.current.pending).toEqual([]);
   expect(databaseService.execute).toHaveBeenCalledTimes(2);
 });
 it("shows congratulations, a badge description and the next earned tier in sequence", async () => {
   jest.spyOn(ProfileService, "readSelection").mockResolvedValue(null);
   jest.spyOn(databaseService, "queryOne").mockResolvedValue({ value: "[]" });
-  jest
-    .spyOn(databaseService, "readAll")
-    .mockResolvedValue([
-      {
-        id: 1,
-        day: "2026-03-08",
-        kind: "breakfast",
-        name: "Eggs",
-        value: 150,
-        protein: null,
-        carbs: null,
-        fibre: null,
-        fat: null,
-      },
-    ]);
+  jest.spyOn(databaseService, "readAll").mockResolvedValue([
+    {
+      id: 1,
+      day: "2026-03-08",
+      kind: "breakfast",
+      name: "Eggs",
+      value: 150,
+      protein: null,
+      carbs: null,
+      fibre: null,
+      fat: null,
+    },
+  ]);
   jest.spyOn(databaseService, "execute").mockResolvedValue({ changes: 1, lastInsertRowId: 0 });
   render(
     <JourneyProvider>

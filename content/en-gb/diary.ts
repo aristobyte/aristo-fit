@@ -1,0 +1,28 @@
+const month = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
+const full = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+export const diary = {
+  month: (date: Date) => month.format(date),
+  full: (date: Date) => full.format(date),
+  previousWeek: "Previous week",
+  nextWeek: "Next week",
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
+  weekdays: ["M", "T", "W", "T", "F", "S", "S"],
+  logged: "Logged",
+  missing: "No entries",
+  future: "Upcoming",
+  reset: "Clear filters",
+  search: "Nothing found",
+  shopping: "Your list is empty",
+  recipes: "No saved recipes",
+  recent: "No recent meals",
+  personal: "Your collection starts here",
+  badges: "No badges here",
+  logging: (day: string) => "Logging for " + day,
+  log: (day: string) => "Log for " + day,
+  loggedOn: (day: string) => "Logged for " + day,
+  workouts: "No saved workouts",
+  emptyDay: "No entries for this day",
+  dayHint: "Use the sections below to log meals, measurements or exercise.",
+  carry: "Applies from this date until the next target change.",
+};

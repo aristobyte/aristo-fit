@@ -1,17 +1,33 @@
-import { useAchievements } from "@/context";
+import { useCalendar, useAchievements } from "@/context";
 import type { LogEntry, LogDay } from "@/types";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo, useEffect, useState } from "react";
 
 import { Constants, LogService, Utils } from "@/services";
 
 export function useDailyLog() {
   const achievements = useAchievements();
-  const [day, setDay] = useState(Utils.today);
+  const [today, setToday] = useState(Utils.today);
+  const { date, select } = useCalendar();
+  const day = useMemo(
+    function () {
+      return date && Utils.localDayKey(date) < today.key
+        ? { date, key: Utils.localDayKey(date) }
+        : today;
+    },
+    [date, today],
+  );
+  function selectDay(next: Date) {
+    const key = Utils.localDayKey(next);
+    if (key > today.key || key === day.key) return;
+    setResult(undefined);
+    setFailedDay(undefined);
+    select(key === today.key ? undefined : next);
+  }
   const [result, setResult] = useState<{ day: LogDay; entries: LogEntry[] }>();
   const [failedDay, setFailedDay] = useState<LogDay>();
   const refresh = useCallback(function () {
-    setDay(Utils.today());
+    setToday(Utils.today());
   }, []);
 
   useFocusEffect(
@@ -20,7 +36,7 @@ export function useDailyLog() {
         refresh();
         const timer = setInterval(function () {
           const current = Utils.today();
-          setDay(function (previous) {
+          setToday(function (previous) {
             return previous.key === current.key ? previous : current;
           });
         }, Constants.DAY_CHECK_INTERVAL);
@@ -78,5 +94,5 @@ export function useDailyLog() {
     });
   }
 
-  return { date: day.date, entries, failed: failedDay === day, refresh, save, remove };
+  return { today, selectDay, date: day.date, entries, failed: failedDay === day, refresh, save, remove };
 }

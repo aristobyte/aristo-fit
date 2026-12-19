@@ -30,10 +30,13 @@ export interface IUtils {
   ): Record<BadgeKey, number>;
   range(from: number, to: number, step?: number): string[];
   localDayKey(date: Date): string;
+  shiftDate(date: Date, days: number): Date;
+  weekStart(date: Date): Date;
   today(): LogDay;
   localUser(displayName: string): UserModel;
   parseLogNumber(input: string, allowDecimals: boolean): number | undefined;
   upsertLogEntry(entries: readonly LogEntry[], saved: LogEntry): LogEntry[];
+  isLoggedEntry(entry: Pick<LogEntry, "kind" | "value">): boolean;
   isFoodEntry(entry: LogEntry): boolean;
   sumEntries(entries: readonly LogEntry[], key?: Nutrient | "value"): number;
   totalFood(entries: readonly LogEntry[]): number;

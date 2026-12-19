@@ -1,3 +1,4 @@
+import { diary } from "./diary";
 import { training } from "./training";
 import { extras } from "./extras";
 import type { LogKind } from "@/types";
@@ -17,6 +18,7 @@ export const EN_GB = {
   ...questions,
   extras,
   training,
+  diary,
   units,
   plans,
   guidance,
@@ -70,7 +72,7 @@ export const EN_GB = {
       afternoonSnack: "Afternoon snacks",
       dinner: "Dinner",
     } satisfies Record<LogKind, string>,
-    loadError: "Could not load today’s log.",
+    loadError: "Could not load this day’s log.",
     loading: "Loading daily log",
     foodsLoadError: "Could not load recent foods.",
     foodsLoading: "Loading recent foods…",
@@ -111,7 +113,7 @@ export const EN_GB = {
     date(value: Date) {
       return date.format(value);
     },
-    noWeight: "No weigh-in today",
+    noWeight: "No weigh-in recorded",
     weightAction: "Log weight",
     waterAction: "Set water total",
     logWeight: "Log",
@@ -144,7 +146,7 @@ export const EN_GB = {
       working: "Working…",
       removeEntry: "Remove entry",
       confirmRemoval: "Remove entry?",
-      removeDetail: "This will update today’s totals.",
+      removeDetail: "This will update the totals for this date.",
       keepEntry: "Keep entry",
       removing: "Removing…",
       remove: "Remove",

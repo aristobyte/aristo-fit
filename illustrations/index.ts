@@ -1,3 +1,5 @@
+import { EmptyScene } from "./EmptyScene";
+
 import { ExercisePose } from "./ExercisePose";
 import { Badge } from "./Badge";
 import { Dumbbell } from "./Dumbbell";
@@ -13,7 +15,9 @@ import { Recomposition } from "./Recomposition";
 import { Maintenance } from "./Maintenance";
 import { Endurance } from "./Endurance";
 
+export type { Scene } from "./EmptyScene";
 export const Illustrations = {
+  EmptyScene,
   ExercisePose,
   Badge,
   AristoFit,

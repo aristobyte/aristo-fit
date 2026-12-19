@@ -70,7 +70,7 @@ export const Utils = class Utils {
       weekend: 0,
       weekday: 0,
       balance: 0,
-      saved: options.favourites.length + options.templates.filter(t => t.kind !== "exercise").length,
+      saved: options.favourites.length + options.templates.filter((t) => t.kind !== "exercise").length,
       pair: 0,
       weeks: 0,
       months: 0,
@@ -162,6 +162,12 @@ export const Utils = class Utils {
     return `${date.getFullYear()}-${month}-${day}`;
   }
 
+  static shiftDate(date: Date, days: number) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days, 12);
+  }
+  static weekStart(date: Date) {
+    return Utils.shiftDate(date, -((date.getDay() + 6) % 7));
+  }
   static today(): LogDay {
     const date = new Date();
     return { date, key: Utils.localDayKey(date) };
@@ -190,6 +196,12 @@ export const Utils = class Utils {
     return next;
   }
 
+  static isLoggedEntry(entry: Pick<LogEntry, "kind" | "value">) {
+    return (
+      entry.kind !== Constants.MetricKinds.BUDGET &&
+      (entry.kind !== Constants.MetricKinds.WATER || entry.value > 0)
+    );
+  }
   static isFoodEntry(entry: LogEntry) {
     return entry.name !== null && entry.kind !== Constants.EntryKinds.EXERCISE;
   }

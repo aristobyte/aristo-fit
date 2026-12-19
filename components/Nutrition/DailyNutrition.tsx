@@ -63,7 +63,7 @@ export const DailyNutrition = () => {
   const { options } = usePreferences();
   const divisor = options.litres ? 1000 : 1;
   const { plan } = useSelection();
-  const { entries, date, openEditor } = useLogView();
+  const { entries, openEditor } = useLogView();
   const budget = entries.find((entry) => entry.kind === Constants.MetricKinds.BUDGET);
   const target = budget?.value ?? plan?.calories;
   const remaining = target === undefined ? undefined : target - Utils.totalFood(entries);
@@ -102,12 +102,19 @@ export const DailyNutrition = () => {
         </View>
         <View style={styles.budget}>
           <View style={styles.balance}>
-            <CustomText style={styles.date}>{log.date(date)}</CustomText>
-            <CustomText style={styles.label}>
+            <CustomText style={styles.date}>{log.sections.budget}</CustomText>
+            <CustomText
+              style={[
+                styles.label,
+                { color: remaining != null && remaining < 0 ? colors.rose : colors.text },
+              ]}
+            >
               {remaining == null ? log.budget.empty : extras.balance(Math.abs(remaining), remaining < 0)}
             </CustomText>
           </View>
           <Button
+            icon="Flag"
+            pressableStyle={{ marginLeft: "auto" }}
             appearance={target ? "secondary" : "solid"}
             accessibilityLabel={target ? log.budget.editTarget : log.budget.setTarget}
             onPress={() =>

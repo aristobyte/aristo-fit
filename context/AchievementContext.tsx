@@ -6,6 +6,7 @@ import { useSelection } from "./JourneyContext";
 import { ConfigContext } from "./ConfigContext";
 
 const AchievementContext = createContext({
+  loggedDays: new Set<string>(),
   earned: [] as string[],
   pending: [] as string[],
   blocked: false,
@@ -22,6 +23,7 @@ export function AchievementProvider({ children }: { children: ReactNode }) {
   const { profile, plan } = useSelection();
   const { badges } = useContext(ConfigContext);
   const [revision, reload] = useState(0);
+  const [loggedDays, setLoggedDays] = useState(new Set<string>());
   const [earned, setEarned] = useState<string[]>([]);
   const [pending, queue] = useState<string[]>([]);
   const [sheets, setSheets] = useState(0);
@@ -42,6 +44,7 @@ export function AchievementProvider({ children }: { children: ReactNode }) {
             databaseService.readAll("daily_log"),
           ]);
           if (!active) return;
+          setLoggedDays(new Set(rows.filter(Utils.isLoggedEntry).map((row) => row.day)));
           const previous: string[] = record ? JSON.parse(record.value) : [];
           const progress = Utils.badgeProgress(rows, options, profile, plan);
           const fresh = badges.flatMap(({ key, goals }) =>
@@ -72,6 +75,7 @@ export function AchievementProvider({ children }: { children: ReactNode }) {
   return (
     <AchievementContext.Provider
       value={{
+        loggedDays,
         earned,
         pending,
         refresh,

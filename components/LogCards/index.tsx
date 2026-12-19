@@ -141,7 +141,7 @@ export const EntryCard = ({
 
 export const BudgetCard = ({ entries, onEdit }: { entries: LogEntry[]; onEdit: Edit }) => {
   const styles = useStyles();
-  const { common, log } = useContent();
+  const { log, extras, units } = useContent();
   const { budget } = log;
   const budgetEntry = entries.find(({ kind }) => kind === Constants.MetricKinds.BUDGET);
   const { plan } = useSelection();
@@ -149,55 +149,79 @@ export const BudgetCard = ({ entries, onEdit }: { entries: LogEntry[]; onEdit: E
   const eaten = Utils.totalFood(entries);
   const remaining = target === undefined ? undefined : target - eaten;
   const progress = Utils.progress(eaten, target) * 100;
-  const totals = [
-    { label: budget.target, value: target },
-    { label: budget.eaten, value: eaten },
-    {
-      label: remaining !== undefined && remaining < 0 ? budget.over : budget.remaining,
-      value: remaining === undefined ? undefined : Math.abs(remaining),
-    },
-  ];
+  const { colors } = useTheme();
 
+  const over = remaining !== undefined && remaining < 0;
+  const tint = over ? colors.rose : colors.accent;
   return (
     <Box>
-      <CustomText style={styles.cardTitle}>{budget.calories}</CustomText>
-      <View style={styles.totals}>
-        {totals.map(({ label, value }) => (
-          <View key={label} style={styles.total}>
-            <CustomText style={styles.detail}>{label}</CustomText>
-            <CustomText style={styles.value}>
-              {value === undefined ? common.noValue : log.number(value)}
+      <View style={styles.row}>
+        <View style={styles.summary}>
+          <View style={styles.heading}>
+            <Icons.Fire size={19} color={tint} />
+            <CustomText style={[styles.detail, { color: tint, fontWeight: "600" }]}>
+              {remaining === undefined ? budget.eaten : over ? budget.over : budget.remaining}
             </CustomText>
           </View>
-        ))}
+          <View style={[styles.heading, { alignItems: "baseline" }]}>
+            <CustomText
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={{ fontWeight: "700", fontSize: 34, flexShrink: 1 }}
+            >
+              {log.number(remaining === undefined ? eaten : Math.abs(remaining))}
+            </CustomText>
+            <CustomText style={styles.detail}>{units.calories}</CustomText>
+          </View>
+        </View>
+        <Button
+          icon="Flag"
+          appearance={target ? "secondary" : "solid"}
+          accessibilityLabel={target ? budget.editTarget : budget.setTarget}
+          pressableStyle={styles.trailing}
+          onPress={() =>
+            onEdit({
+              kind: Constants.MetricKinds.BUDGET,
+              named: false,
+              entry: budgetEntry,
+              defaults: target ? { name: null, value: target } : undefined,
+            })
+          }
+        >
+          {target ? extras.editGoal : extras.setGoal}
+        </Button>
       </View>
       {target !== undefined && (
-        <View
-          accessibilityRole="progressbar"
-          accessibilityLabel={budget.progress}
-          accessibilityValue={{ min: 0, max: 100, now: Math.round(progress) }}
-          style={styles.track}
-        >
-          <View style={[styles.fill, { width: `${progress}%` }]} />
-        </View>
+        <>
+          <View
+            accessibilityRole="progressbar"
+            accessibilityLabel={budget.progress}
+            accessibilityValue={{ min: 0, max: 100, now: Math.round(progress) }}
+            style={[
+              styles.track,
+              { height: 10, borderRadius: 6, backgroundColor: Utils.mix(colors.surface, tint, 0.15) },
+            ]}
+          >
+            <View
+              style={[styles.fill, { width: `${progress}%`, backgroundColor: tint, borderRadius: 6 }]}
+            />
+          </View>
+          <View style={styles.row}>
+            <View style={styles.heading}>
+              <Icons.Cloche size={17} color={colors.mint} />
+              <CustomText style={styles.detail}>{budget.eaten}</CustomText>
+              <CustomText style={{ fontWeight: "600" }}>{log.number(eaten)}</CustomText>
+            </View>
+            <View style={[styles.heading, styles.trailing]}>
+              <CustomText style={styles.detail}>{budget.target}</CustomText>
+              <CustomText style={{ fontWeight: "600" }}>{log.number(target)}</CustomText>
+            </View>
+          </View>
+        </>
       )}
       <CustomText style={styles.detail}>
         {target === undefined ? budget.empty : budget.detail}
       </CustomText>
-      <Button
-        appearance={target === undefined ? "solid" : "secondary"}
-        pressableStyle={target === undefined ? undefined : styles.action}
-        onPress={() =>
-          onEdit({
-            kind: Constants.MetricKinds.BUDGET,
-            named: false,
-            entry: budgetEntry,
-            defaults: target ? { name: null, value: target } : undefined,
-          })
-        }
-      >
-        {target === undefined ? budget.setTarget : budget.editTarget}
-      </Button>
     </Box>
   );
 };

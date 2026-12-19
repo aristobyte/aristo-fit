@@ -15,8 +15,7 @@ export const useStyles = createThemedStyles((colors) =>
       flexWrap: "wrap",
       gap: 8,
     },
-    totals: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-    total: { flexGrow: 1, minWidth: 75, gap: 3 },
+
     track: { height: 6, backgroundColor: colors.background, borderRadius: 3, overflow: "hidden" },
     fill: { height: "100%", backgroundColor: colors.accent },
     entry: {
@@ -35,7 +34,7 @@ export const useStyles = createThemedStyles((colors) =>
     entryCopy: { flex: 1, gap: 4 },
     pressed: { opacity: 0.72 },
     entryName: { flexShrink: 1, color: colors.text, fontSize: 15 },
-    action: { alignSelf: "flex-end" },
+
     summary: { flexGrow: 1, flexBasis: 124, gap: 5 },
     trailing: { marginLeft: "auto" },
   }),

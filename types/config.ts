@@ -34,6 +34,9 @@ export type BadgeKey = keyof Content["extras"]["badgesCopy"];
 export type BadgeGroup = { key: BadgeKey; icon: keyof typeof Icons; goals: readonly number[] };
 type SectionStyle = { icon: keyof typeof Icons; tone: AccentTone };
 export interface AppConfig {
+  readonly equipment: Partial<
+    Record<Content["training"]["movements"][number][0], keyof Content["training"]["equipment"]>
+  >;
   readonly metricStyles: Readonly<Record<MetricKind, SectionStyle>>;
   readonly entryStyles: Readonly<Record<EntryKind, SectionStyle>>;
   readonly profileStats: readonly (SectionStyle & { key: "days" | "meals" | "workouts" | "streak" })[];

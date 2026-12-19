@@ -1,3 +1,4 @@
+import { EmptyState } from "../EmptyState";
 import { useRouter } from "expo-router";
 import { OriginLabel, Templates } from "../Templates";
 import { usePreferences } from "@/context";
@@ -13,8 +14,12 @@ import { Button, CustomInput, CustomPressable, CustomText, Section } from "../ui
 
 export const RecipeDetails = ({ id }: { id: string }) => {
   const meal = useRecipes().find((item) => item.id === id);
-  const { extras } = useContent();
-  return meal ? <RecipeContent key={id} meal={meal} /> : <CustomText>{extras.noMatches}</CustomText>;
+  const { extras, diary } = useContent();
+  return meal ? (
+    <RecipeContent key={id} meal={meal} />
+  ) : (
+    <EmptyState scene="search" title={diary.search} detail={extras.noMatches} />
+  );
 };
 const RecipeContent = ({ meal }: { meal: Recipe }) => {
   const { colors } = useTheme();
@@ -135,7 +140,7 @@ export const RecipeBrowser = ({ savedOnly = false }: { savedOnly?: boolean }) =>
   const styles = useStyles();
   const { colors } = useTheme();
   const router = useRouter();
-  const { library, categories, plan } = useContent();
+  const { library, categories, plan, diary } = useContent();
   const recipes = useRecipes();
   const [category, choose] = useState<Recipe["kind"]>(Constants.EntryKinds.BREAKFAST);
   const [query, search] = useState("");
@@ -247,11 +252,41 @@ export const RecipeBrowser = ({ savedOnly = false }: { savedOnly?: boolean }) =>
             </View>
           </CustomPressable>
         ))}
-        {!matches.length && !own.length && (
-          <CustomText>
-            {saved && !options.favourites.length && !mine.length ? copy.noFavourites : copy.noMatches}
-          </CustomText>
-        )}
+        {!matches.length &&
+          !own.length &&
+          (saved && !options.favourites.length && !mine.length ? (
+            <EmptyState
+              scene="food"
+              title={diary.recipes}
+              detail={copy.noFavourites}
+              action={{
+                label: library.title,
+                onPress: () => {
+                  if (savedOnly) router.push("/discover");
+                  else {
+                    showSaved(false);
+                    search("");
+                    setQuick(false);
+                    reset();
+                  }
+                },
+              }}
+            />
+          ) : (
+            <EmptyState
+              scene="search"
+              title={diary.search}
+              detail={copy.noMatches}
+              action={{
+                label: diary.reset,
+                onPress: () => {
+                  search("");
+                  setQuick(false);
+                  reset();
+                },
+              }}
+            />
+          ))}
       </View>
       {limit < matches.length && (
         <Button appearance="secondary" onPress={() => setLimit(limit + Constants.RECIPE_PAGE_SIZE)}>

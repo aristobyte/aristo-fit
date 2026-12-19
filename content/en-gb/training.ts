@@ -32,6 +32,16 @@ export const training = {
   next: "Next badge",
   safety: "Use a comfortable range and a stable surface. Stop if you feel pain.",
   groups: { legs: "Legs", upper: "Upper body", core: "Core", cardio: "Cardio", mobility: "Mobility" },
+  gym: "Gym",
+  equipment: {
+    dumbbell: "Dumbbells",
+    bar: "Barbells",
+    machine: "Machines",
+    cable: "Cables",
+    cardio: "Cardio machines",
+  },
+  gymHint:
+    "Start light. Adjust the seat, supports and safety stops to fit you before loading a machine.",
   movements: [
     [
       "squat",
@@ -347,6 +357,167 @@ export const training = {
         ["Double skater tap", "Tap twice behind each foot before changing sides."],
         ["Wide skater walk", "Travel further sideways with two short steps before the tap."],
       ],
+    ],
+
+    [
+      "goblet",
+      "legs",
+      "Cup a dumbbell upright at chest height with both hands. Set your feet a comfortable distance apart.",
+      "Bend knees and hips while keeping the weight close. Drive through both feet to stand.",
+      [
+        ["Dumbbell goblet squat", "Keep the elbows close to the ribs."],
+        ["Dumbbell sumo squat", "Use a wider stance and turn your toes out slightly."],
+        ["Paused goblet squat", "Pause for a breath at a comfortable depth."],
+      ],
+    ],
+    [
+      "dbHinge",
+      "legs",
+      "Stand with a light dumbbell in each hand against the thighs.",
+      "Soften the knees and push the hips back. Slide the weights close to the legs until you feel a stretch, then stand tall.",
+      [
+        ["Dumbbell Romanian deadlift", "Keep your neck aligned with your spine."],
+        ["Staggered dumbbell deadlift", "Place one foot slightly behind as a kickstand. Switch sides."],
+      ],
+    ],
+    [
+      "dbLunge",
+      "legs",
+      "Hold a dumbbell in each hand at your sides. Keep the feet on separate tracks.",
+      "Step back, bend both knees and push through the front foot to stand.",
+      [
+        ["Dumbbell reverse lunge", "Return the rear foot beside the front before switching sides."],
+        ["Dumbbell split squat", "Keep the split stance between repetitions, then change sides."],
+      ],
+    ],
+    [
+      "barHinge",
+      "legs",
+      "Take a light bar from a rack at thigh height with an overhand grip. Stand tall with knees soft.",
+      "Push your hips back and keep the bar close. Stop before your back rounds, then extend your hips to stand.",
+      [
+        ["Barbell Romanian deadlift", "Keep the bar above the middle of your feet."],
+        ["Paused barbell hinge", "Pause just above the knee on the way down."],
+      ],
+    ],
+    [
+      "barRow",
+      "upper",
+      "With a light bar in both hands, hinge forward with soft knees and a neutral spine.",
+      "Pull towards your lower ribs. Keep the torso steady while lowering the bar.",
+      [
+        ["Barbell bent-over row", "Lead with the elbows and avoid jerking."],
+        ["Underhand barbell row", "Use a palms-forward grip and keep elbows close."],
+      ],
+    ],
+    [
+      "barCurl",
+      "upper",
+      "Stand with a light bar in front of your thighs. Use a shoulder-width grip.",
+      "Keep the upper arms still and curl towards your shoulders. Straighten the elbows under control.",
+      [
+        ["Barbell curl", "Use a palms-up grip and keep the wrists straight."],
+        ["EZ-bar curl", "Hold the angled grips in a comfortable semi-supinated position."],
+        ["Reverse barbell curl", "Use a lighter bar with palms facing down."],
+      ],
+    ],
+    [
+      "barPress",
+      "upper",
+      "Start with a light bar at shoulder height, hands just outside your shoulders and wrists over elbows.",
+      "Move your chin back slightly to clear the bar. Press up without leaning back, then lower under control.",
+      [
+        ["Standing barbell press", "Keep the bar close and finish above the mid-foot."],
+        ["Paused overhead barbell press", "Reset briefly at the shoulders before pressing again."],
+      ],
+    ],
+    [
+      "pulldown",
+      "upper",
+      "Adjust the thigh pad and sit facing the weight stack. Hold the overhead bar just outside shoulder width.",
+      "Guide the elbows down to your sides and bring the bar towards the upper chest. Return slowly.",
+      [
+        ["Lat pulldown", "Keep the bar in front of your head and avoid swinging."],
+        ["Neutral-grip pulldown", "Use parallel handles with palms facing one another."],
+      ],
+    ],
+    [
+      "cableRow",
+      "upper",
+      "Sit at a low pulley with feet braced and knees soft. Hold the handle with arms long.",
+      "Bring the handle towards your lower ribs. Let your arms extend again without rocking.",
+      [
+        ["Seated cable row", "Use a close handle and keep elbows near your sides."],
+        ["Wide cable row", "Use a wider bar and draw your elbows out slightly."],
+      ],
+    ],
+    [
+      "triceps",
+      "upper",
+      "Face a high pulley with your elbows at your sides and a light resistance selected.",
+      "Straighten the elbows to move the attachment down. Return slowly with your upper arms still.",
+      [
+        ["Cable rope pushdown", "Separate the ends of the rope near the bottom."],
+        ["Straight-bar pushdown", "Use an overhand grip without bending the wrists."],
+      ],
+    ],
+    [
+      "legPress",
+      "legs",
+      "Adjust the seat on a horizontal leg press. Plant your feet on the plate and keep your pelvis supported.",
+      "Push the plate away without locking your knees. Bend your knees only as far as your back stays supported.",
+      [
+        ["Seated leg press", "Keep the knees tracking over the toes."],
+        ["Tempo leg press", "Take three counts on the return."],
+      ],
+    ],
+    [
+      "extension",
+      "legs",
+      "Align your knees with the machine pivot and position the roller just above your ankles.",
+      "Extend both knees smoothly. Lower slowly without letting the stack drop.",
+      [["Leg extension", "Keep your hips against the seat throughout."]],
+    ],
+    [
+      "legCurl",
+      "legs",
+      "Sit with knees aligned to the pivot. Place the roller behind the lower legs and secure the thigh pad.",
+      "Curl your heels down and back, then return slowly.",
+      [["Seated leg curl", "Keep your hips still against the seat."]],
+    ],
+    [
+      "chestMachine",
+      "upper",
+      "Set the seat so the handles are at mid-chest height. Support the back and plant both feet.",
+      "Press forwards smoothly, keeping a soft bend at the elbows. Return only as far as comfortable.",
+      [["Machine chest press", "Keep your shoulders down and wrists straight."]],
+    ],
+    [
+      "treadmill",
+      "cardio",
+      "Attach the safety clip and start the belt at a slow walking speed.",
+      "Look ahead and take even steps in the middle of the belt. Slow down before stepping off.",
+      [
+        ["Treadmill walk", "Keep a natural arm swing."],
+        ["Incline treadmill walk", "Increase the incline gradually while maintaining a steady stride."],
+      ],
+    ],
+    [
+      "bike",
+      "cardio",
+      "Adjust the saddle so the knee stays slightly bent at the bottom of the pedal stroke. Secure your feet.",
+      "Pedal smoothly at light resistance, keeping the hips steady.",
+      [
+        ["Stationary bike", "Keep your grip relaxed."],
+        ["Bike intervals", "Alternate short faster sections with easy pedalling."],
+      ],
+    ],
+    [
+      "erg",
+      "cardio",
+      "Secure your feet on the rowing machine. Start with arms straight, knees bent and shins near vertical.",
+      "Drive with the legs, open the hips slightly, then pull to the lower ribs. Reverse that sequence to return.",
+      [["Rowing machine", "Allow more time for the return than the drive."]],
     ],
   ] as const,
 };

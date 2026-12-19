@@ -78,7 +78,285 @@ const curl: Pose = [
   [56, 57],
   [53, 76],
 ];
+const seated: Pose = [
+  [45, 37],
+  [45, 52],
+  [45, 83],
+  [73, 83],
+  [73, 112],
+  [40, 70],
+  [52, 87],
+];
+const extended: Pose = [
+  [45, 37],
+  [45, 52],
+  [45, 83],
+  [73, 83],
+  [102, 83],
+  [40, 70],
+  [52, 87],
+];
 const poses: Record<Move, [Pose, Pose]> = {
+  goblet: [
+    [
+      [72, 24],
+      [72, 39],
+      [72, 70],
+      [80, 91],
+      [82, 113],
+      [93, 56],
+      [88, 38],
+      [64, 91],
+      [62, 113],
+    ],
+    [
+      [90, 43],
+      [81, 56],
+      [54, 86],
+      [88, 91],
+      [80, 113],
+      [100, 72],
+      [99, 53],
+      [76, 91],
+      [68, 113],
+    ],
+  ],
+  dbHinge: [curl, hinge],
+  dbLunge: [
+    curl,
+    [
+      [76, 39],
+      [76, 54],
+      [70, 85],
+      [99, 86],
+      [99, 113],
+      [86, 72],
+      [84, 92],
+      [53, 108],
+      [29, 112],
+      [60, 72],
+      [59, 92],
+    ],
+  ],
+  barHinge: [curl, hinge],
+  barRow: [
+    hinge,
+    [
+      [101, 49],
+      [89, 56],
+      [56, 72],
+      [70, 92],
+      [65, 113],
+      [66, 47],
+      [71, 66],
+    ],
+  ],
+  barCurl: [
+    curl,
+    [
+      [72, 24],
+      [72, 39],
+      [72, 70],
+      [80, 91],
+      [82, 113],
+      [89, 58],
+      [96, 38],
+      [64, 91],
+      [62, 113],
+      [55, 58],
+      [48, 38],
+    ],
+  ],
+  barPress: [
+    [
+      [72, 34],
+      [72, 49],
+      [72, 78],
+      [80, 95],
+      [82, 113],
+      [97, 55],
+      [97, 40],
+      [64, 95],
+      [62, 113],
+      [47, 55],
+      [47, 40],
+    ],
+    [
+      [72, 34],
+      [72, 49],
+      [72, 78],
+      [80, 95],
+      [82, 113],
+      [94, 30],
+      [95, 12],
+      [64, 95],
+      [62, 113],
+      [50, 30],
+      [49, 12],
+    ],
+  ],
+  pulldown: [
+    [
+      [65, 36],
+      [65, 51],
+      [65, 82],
+      [93, 82],
+      [93, 111],
+      [80, 32],
+      [86, 10],
+    ],
+    [
+      [61, 36],
+      [62, 51],
+      [65, 82],
+      [93, 82],
+      [93, 111],
+      [63, 71],
+      [81, 51],
+    ],
+  ],
+  cableRow: [
+    [
+      [40, 52],
+      [40, 67],
+      [40, 98],
+      [70, 92],
+      [97, 106],
+      [61, 67],
+      [82, 67],
+    ],
+    [
+      [40, 52],
+      [40, 67],
+      [40, 98],
+      [70, 92],
+      [97, 106],
+      [26, 84],
+      [50, 80],
+    ],
+  ],
+  triceps: [
+    [
+      [57, 24],
+      [57, 39],
+      [57, 70],
+      [65, 91],
+      [67, 113],
+      [66, 58],
+      [86, 51],
+    ],
+    [
+      [57, 24],
+      [57, 39],
+      [57, 70],
+      [65, 91],
+      [67, 113],
+      [66, 58],
+      [71, 78],
+    ],
+  ],
+  legPress: [
+    [
+      [35, 39],
+      [41, 54],
+      [49, 85],
+      [64, 60],
+      [88, 77],
+      [41, 72],
+      [57, 89],
+    ],
+    [
+      [35, 39],
+      [41, 54],
+      [49, 85],
+      [78, 76],
+      [105, 77],
+      [41, 72],
+      [57, 89],
+    ],
+  ],
+  extension: [seated, extended],
+  legCurl: [extended, seated],
+  chestMachine: [
+    [
+      [43, 37],
+      [43, 52],
+      [43, 83],
+      [71, 83],
+      [71, 112],
+      [27, 64],
+      [52, 57],
+    ],
+    [
+      [43, 37],
+      [43, 52],
+      [43, 83],
+      [71, 83],
+      [71, 112],
+      [65, 54],
+      [88, 57],
+    ],
+  ],
+  treadmill: [
+    stand,
+    [
+      [72, 24],
+      [72, 39],
+      [72, 70],
+      [91, 89],
+      [107, 107],
+      [88, 53],
+      [100, 40],
+      [57, 91],
+      [37, 103],
+      [52, 55],
+      [60, 72],
+    ],
+  ],
+  bike: [
+    [
+      [81, 32],
+      [71, 47],
+      [46, 72],
+      [74, 68],
+      [75, 96],
+      [89, 62],
+      [109, 59],
+      [63, 92],
+      [49, 111],
+    ],
+    [
+      [81, 32],
+      [71, 47],
+      [46, 72],
+      [63, 92],
+      [49, 111],
+      [89, 62],
+      [109, 59],
+      [74, 68],
+      [75, 96],
+    ],
+  ],
+  erg: [
+    [
+      [77, 53],
+      [70, 67],
+      [55, 95],
+      [84, 76],
+      [95, 105],
+      [89, 70],
+      [110, 74],
+    ],
+    [
+      [15, 51],
+      [21, 66],
+      [34, 95],
+      [65, 99],
+      [95, 105],
+      [9, 85],
+      [33, 80],
+    ],
+  ],
   wall: [
     [
       [50, 24],
@@ -519,7 +797,9 @@ export const ExercisePose = ({
   const [head, shoulder, hip, knee, foot, elbow, hand, farKnee, farFoot, farElbow, farHand] =
     poses[move][start ? 0 : 1];
   const tint = shirts[group];
-  const weight = ["chest", "raise", "curl", "overhead", "row"].includes(move);
+  const weight = ["dbHinge", "dbLunge", "goblet", "chest", "raise", "curl", "overhead", "row"].includes(
+    move,
+  );
   const limb = (from: Point, joint: Point, to: Point, leg: boolean, far: boolean) => (
     <G strokeLinecap="round" strokeLinejoin="round" fill="none">
       <Path
@@ -545,6 +825,33 @@ export const ExercisePose = ({
       <Circle cx={72} cy={64} r={58} fill={tint} opacity={0.14} />
       {move === "wall" && <Rect x={31} y={14} width={8} height={103} rx={4} fill={SKY} />}
       <Ellipse cx={72} cy={116} rx={60} ry={5} fill={tint} opacity={0.3} />
+      <G stroke={SKY} strokeWidth={6} strokeLinecap="round" fill="none">
+        {["extension", "legCurl", "legPress", "chestMachine", "pulldown", "cableRow", "erg"].includes(
+          move,
+        ) && <Path d={`M${hip[0] - 15} ${hip[1] + 6}h32m-16 0V115m-23 0h46`} />}
+        {["pulldown", "cableRow", "triceps", "chestMachine", "erg"].includes(move) && (
+          <>
+            <Path d="M125 114V10H86" />
+            <Path
+              d={`M${move === "pulldown" ? "86 10" : move === "triceps" ? "125 10" : "125 78"}L${hand}`}
+              strokeWidth={2}
+            />
+            <Rect x={115} y={65} width={19} height={43} rx={4} fill={VIOLET} />
+          </>
+        )}
+        {move === "legPress" && <Path d={`M${foot[0] + 8} 56v40l18 19H26L12 48`} />}
+        {(move === "extension" || move === "legCurl") && (
+          <Path d={`M${knee}L${foot}`} strokeWidth={14} />
+        )}
+        {move === "treadmill" && <Path d="M16 119H126V42H99" />}
+        {move === "bike" && (
+          <>
+            <Circle cx={68} cy={97} r={19} fill={VIOLET} />
+            <Path d="M24 118H120M68 97L46 78H35M68 97L110 59V115" />
+          </>
+        )}
+        {move === "erg" && <Path d="M19 110H123" />}
+      </G>
       <G opacity={0.78}>
         {farKnee && farFoot && limb(hip, farKnee, farFoot, true, true)}
         {farElbow && farHand && limb(shoulder, farElbow, farHand, false, true)}
@@ -553,6 +860,24 @@ export const ExercisePose = ({
       <Path d={`M${shoulder} L${hip}`} stroke={tint} strokeWidth={21} strokeLinecap="round" />
       {limb(hip, knee, foot, true, false)}
       {limb(shoulder, elbow, hand, false, false)}
+      {move.startsWith("bar") && (
+        <G>
+          <Path d={`M${hand[0] - 55} ${hand[1]}h77`} stroke={SKY} strokeWidth={5} />
+          {[-53, 14].map((dx) => (
+            <Rect
+              key={dx}
+              x={hand[0] + dx}
+              y={hand[1] - 11}
+              width={9}
+              height={22}
+              rx={3}
+              fill={AMBER}
+              stroke={INK}
+              strokeWidth={2}
+            />
+          ))}
+        </G>
+      )}
       <Circle cx={head[0]} cy={head[1]} r={10} fill={BRONZE} />
       <Path d={`M${head[0] - 10} ${head[1] + 3} q-5 -18 13 -14 l8 6 -13 3 -4 7Z`} fill={INK} />
       <Circle cx={head[0] + 4} cy={head[1]} r={1.6} fill={WHITE} />
