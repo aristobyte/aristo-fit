@@ -4,3 +4,5 @@ export * from "./LogViewContext";
 export * from "./ConfigContext";
 export * from "./ThemeContext";
 export * from "./JourneyContext";
+
+export * from "./PreferencesContext";

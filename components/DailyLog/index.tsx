@@ -14,15 +14,16 @@ export const DailyLog = ({ children }: { children: ReactNode }) => {
   const scroll = useRef<ScrollView>(null);
   const { common, log } = useContent();
   const { date, entries, failed, refresh, save, remove } = useDailyLog();
-  const [dialog, setDialog] = useState<{ editor: Editor; date: Date }>();
+  const [dialog, setDialog] = useState<{ editor: Editor; date: Date; directRemoval: boolean }>();
   const [id, setId] = useState<SheetScreenId>(Constants.Screens.LOG_EDITOR);
   const editor = dialog?.date === date ? dialog.editor : undefined;
   const form = useLogEditor({ editor, save, remove });
 
-  const openEditor = (nextEditor: Editor) => {
+  const openEditor = (nextEditor: Editor, action?: "remove") => {
     form.reset(nextEditor);
-    setId(Constants.Screens.LOG_EDITOR);
-    setDialog({ editor: nextEditor, date });
+    const directRemoval = action === "remove" && nextEditor.entry !== undefined && nextEditor.named;
+    setId(directRemoval ? Constants.Screens.REMOVE_LOG_ENTRY : Constants.Screens.LOG_EDITOR);
+    setDialog({ editor: nextEditor, date, directRemoval });
   };
 
   const toggleConfirmation = () => {
@@ -51,10 +52,10 @@ export const DailyLog = ({ children }: { children: ReactNode }) => {
           }}
         >
           {children}
-          {editor && (
+          {editor && dialog && (
             <BottomSheet
               id={id}
-              screenProps={{ form, toggleConfirmation }}
+              screenProps={{ form, toggleConfirmation, directRemoval: dialog.directRemoval }}
               title={
                 id === Constants.Screens.REMOVE_LOG_ENTRY
                   ? log.editor.confirmRemoval

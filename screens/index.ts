@@ -7,3 +7,4 @@ export * from "./SettingsScreen";
 export * from "./UserScreen";
 export * from "./NotFoundScreen";
 export * from "./OnboardingScreen";
+export * from "./HelpArticlesScreen";

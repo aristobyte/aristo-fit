@@ -149,6 +149,7 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
     error: errorKey === "invalid" ? nutritionCopy.invalid : errorKey ? content[errorKey] : "",
     clearError,
     busy,
+    entryName: editor?.entry?.name,
     canRemove: removableId !== undefined,
     saveEntry,
     removeEntry,

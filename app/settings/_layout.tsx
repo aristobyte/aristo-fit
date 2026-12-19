@@ -8,6 +8,10 @@ export default function UserLayout() {
         name="index"
         options={{ headerShown: false, animation: "ios_from_left" }}
       />
+      <Stack.Screen
+        name="help-articles"
+        options={{ headerShown: false, animation: "ios_from_left" }}
+      />
     </Stack>
   );
 }

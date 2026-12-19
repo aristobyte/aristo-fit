@@ -1,9 +1,8 @@
-import type { ReactElement } from "react";
-import type { ImageSourcePropType } from "react-native";
-import type { SQLiteBindValue } from "expo-sqlite";
-import type { images } from "@/assets";
-import type { IconPropsType } from "@/icons";
+import type { DailyLogRow } from "@/models";
 import type {
+  BadgeKey,
+  Preferences,
+  Profile,
   PlanType,
   LogEntry,
   LogDay,
@@ -16,8 +15,19 @@ import type {
   UserModel,
   ThemeMode,
 } from "@/types";
+import type { ReactElement } from "react";
+import type { ImageSourcePropType } from "react-native";
+import type { SQLiteBindValue } from "expo-sqlite";
+import type { images } from "@/assets";
+import type { IconPropsType } from "@/icons";
 
 export interface IUtils {
+  badgeProgress(
+    rows: readonly DailyLogRow[],
+    options: Preferences,
+    profile?: Profile,
+    plan?: DailyTargets,
+  ): Record<BadgeKey, number>;
   range(from: number, to: number, step?: number): string[];
   localDayKey(date: Date): string;
   today(): LogDay;
@@ -34,6 +44,7 @@ export interface IUtils {
     ingredients: Recipe["ingredients"],
     foods: FoodTable,
   ): Omit<Recipe["defaults"], "name">;
+  shoppingList(recipes: readonly Recipe[]): Recipe["ingredients"];
   filterRecipes(recipes: readonly Recipe[], category: Recipe["kind"], query: string): Recipe[];
   quoteIdentifier(name: string): string;
   bindFields(record: Record<string, unknown>): [string, SQLiteBindValue][];

@@ -34,6 +34,7 @@ export interface IConstants {
   readonly BOTTOM_NAVIGATION_Z_INDEX: number;
 
   readonly SHEET_SNAP_POINTS: readonly string[];
+  readonly SHEET_MAX_INDEX: number;
   readonly SHEET_OPEN_INDEX: number;
   readonly SHEET_CLOSED_INDEX: number;
   readonly SHEET_BACKDROP_OPACITY: number;
@@ -55,6 +56,7 @@ export interface IConstants {
   readonly SWIPE_PAGE_DISTANCE: number;
 
   readonly DISPLAY_NAME_MAX_LENGTH: number;
+  readonly RECIPE_PAGE_SIZE: number;
   readonly LOG_NAME_MAX_LENGTH: number;
   readonly LOG_VALUE_MAX_LENGTH: number;
   readonly NUTRIENT_MAX_LENGTH: number;

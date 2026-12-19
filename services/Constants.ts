@@ -50,6 +50,9 @@ enum Themes {
 enum Colors {
   TRANSPARENT = "transparent",
   BLACK = "#000000",
+  BRONZE = "#c77740",
+  SILVER = "#9caec2",
+  PLATINUM = "#52bec9",
   INK = "#101318",
   CHARCOAL = "#231f20",
   WHITE = "#ffffff",
@@ -65,6 +68,8 @@ enum Colors {
   GOLD = "#fbd30b",
   MINT = "#75dcbc",
   SKY = "#79caff",
+  ROSE = "#ff94b5",
+  VIOLET = "#bea5ff",
 }
 
 enum Locales {
@@ -108,12 +113,13 @@ export const Constants = class Constants {
   static readonly HEADER_ICON_SIZE = 24;
   static readonly HEADER_SIDE_PADDING = 10;
   static readonly HEADER_Z_INDEX = 999;
-  static readonly BOTTOM_NAVIGATION_HEIGHT = 90;
-  static readonly BOTTOM_NAVIGATION_PADDING = 20;
-  static readonly BOTTOM_NAVIGATION_ICON_SIZE = 30;
+  static readonly BOTTOM_NAVIGATION_HEIGHT = 54;
+  static readonly BOTTOM_NAVIGATION_PADDING = 4;
+  static readonly BOTTOM_NAVIGATION_ICON_SIZE = 23;
   static readonly BOTTOM_NAVIGATION_Z_INDEX = 998;
 
   static readonly SHEET_SNAP_POINTS = ["52%", "92%"];
+  static readonly SHEET_MAX_INDEX = Constants.SHEET_SNAP_POINTS.length - 1;
   static readonly SHEET_OPEN_INDEX = 0;
   static readonly SHEET_CLOSED_INDEX = -1;
   static readonly SHEET_BACKDROP_OPACITY = 0.56;
@@ -135,6 +141,7 @@ export const Constants = class Constants {
   static readonly SWIPE_PAGE_DISTANCE = 45;
 
   static readonly DISPLAY_NAME_MAX_LENGTH = 60;
+  static readonly RECIPE_PAGE_SIZE = 16;
   static readonly LOG_NAME_MAX_LENGTH = 100;
   static readonly LOG_VALUE_MAX_LENGTH = 10;
   static readonly NUTRIENT_MAX_LENGTH = 7;

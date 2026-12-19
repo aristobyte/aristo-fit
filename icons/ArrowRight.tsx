@@ -4,6 +4,7 @@ import Svg, { Path } from "react-native-svg";
 export const ArrowRight = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
     <Svg
+      accessible={false}
       width={size}
       height={size}
       viewBox="0 0 24 24"

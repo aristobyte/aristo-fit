@@ -15,6 +15,7 @@ export const ThemeService = class ThemeService {
     const text = dark ? Utils.lighten(INK, 0.97) : CHARCOAL;
     const surface = dark ? Utils.lighten(INK, 0.055) : WHITE;
     const accent = dark ? Utils.lighten(TANGERINE, 0.16) : Utils.darken(FLAME, 0.32);
+    const crimson = dark ? Utils.lighten(CRIMSON, 0.39) : Utils.darken(CRIMSON, 0.21);
     return {
       background,
       surface,
@@ -29,11 +30,14 @@ export const ThemeService = class ThemeService {
       shadow: Constants.Colors.BLACK,
       backdrop: Constants.Colors.BLACK + "99",
       transparent: Constants.Colors.TRANSPARENT,
-      crimson: dark ? Utils.lighten(CRIMSON, 0.27) : Utils.darken(CRIMSON, 0.13),
+      crimson,
+      dangerSurface: Utils.mix(surface, crimson, 0.12),
       flame: dark ? Utils.lighten(FLAME, 0.14) : Utils.darken(FLAME, 0.28),
       tangerine: dark ? TANGERINE : Utils.darken(TANGERINE, 0.38),
       gold: dark ? GOLD : Utils.darken(GOLD, 0.5),
       mint: Utils.themeTone(mode, Constants.Colors.MINT),
+      rose: dark ? Constants.Colors.ROSE : Utils.darken(Constants.Colors.ROSE, 0.41),
+      violet: dark ? Constants.Colors.VIOLET : Utils.darken(Constants.Colors.VIOLET, 0.42),
       sky: Utils.themeTone(mode, Constants.Colors.SKY),
     };
   }

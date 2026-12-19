@@ -6,7 +6,7 @@ import { Utils } from "./Utils";
 
 export const RecipeService = class RecipeService {
   static localize(
-    { id, kind, amounts, safety }: RecipeDefinition,
+    { id, kind, amounts, safety, minutes }: RecipeDefinition,
     content: Content,
     foods = ConfigService.defaults.foods,
   ) {
@@ -19,6 +19,7 @@ export const RecipeService = class RecipeService {
     return {
       id,
       kind,
+      minutes,
       ...copy,
       images: [Utils.getImage(id)],
       ingredients,

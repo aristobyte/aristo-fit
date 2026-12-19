@@ -8,7 +8,13 @@ import { useEffect, type ReactNode } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { ConfigProvider, ContentProvider, ThemeProvider, UserDataProvider } from "@/context";
+import {
+  PreferencesProvider,
+  ConfigProvider,
+  ContentProvider,
+  ThemeProvider,
+  UserDataProvider,
+} from "@/context";
 
 export const AppProviders = ({ children }: { children: ReactNode }) => (
   <ThemeProvider>
@@ -36,7 +42,7 @@ const ReadyApp = ({ children }: { children: ReactNode }) => {
           <UserDataProvider>
             <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
               <StatusBar style={mode === Constants.Themes.DARK ? "light" : "dark"} />
-              {children}
+              <PreferencesProvider>{children}</PreferencesProvider>
             </GestureHandlerRootView>
           </UserDataProvider>
         </ConfigProvider>

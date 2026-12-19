@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react-nativ
 import { ThemePicker, CustomText } from "@/components";
 import { ThemeProvider } from "@/context";
 import { useTheme } from "@/hooks";
-import { databaseService, Queries, ThemeService, Utils } from "@/services";
+import { ConfigService, databaseService, Queries, ThemeService, Utils } from "@/services";
 
 jest.mock("@gorhom/bottom-sheet", () => ({}));
 
@@ -71,8 +71,12 @@ function luminance(hex: string) {
 
 test.each(["dark", "light"] as const)("%s palette maintains readable text contrast", (mode) => {
   const colors = ThemeService.palettes[mode];
-  for (const bg of ["selected", "onAccent"] as const) {
-    const a = luminance(colors.accent);
+  for (const [fg, bg] of [
+    ["accent", "selected"],
+    ["accent", "onAccent"],
+    ["crimson", "dangerSurface"],
+  ] as const) {
+    const a = luminance(colors[fg]);
     const b = luminance(colors[bg]);
     expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
   }
@@ -93,6 +97,20 @@ test.each(["dark", "light"] as const)("%s palette maintains readable text contra
         b = luminance(colors[bg]);
       const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
       if (ratio < 4.5) throw Error(`${key} on ${bg}: ${ratio}`);
+    }
+  }
+});
+
+test.each(["dark", "light"] as const)("%s log actions have distinct and readable colours", (mode) => {
+  const colors = ThemeService.palettes[mode];
+  const entries = Object.values(ConfigService.defaults.entryStyles);
+  const tones = entries.map(({ tone }) => colors[tone]);
+  expect(new Set(tones).size).toBe(entries.length);
+  for (const tint of tones) {
+    const a = luminance(tint);
+    for (const background of [colors.onAccent, colors.surface, Utils.mix(colors.surface, tint, 0.11)]) {
+      const b = luminance(background);
+      expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toBeGreaterThanOrEqual(4.5);
     }
   }
 });

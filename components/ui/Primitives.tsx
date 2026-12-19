@@ -1,3 +1,4 @@
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createThemedStyles, useTheme } from "@/hooks";
 
 import type { ComponentType, ReactNode } from "react";
@@ -53,11 +54,18 @@ export const ScreenBody = ({
   scrollRef?: React.Ref<ScrollView>;
 }) => {
   const styles = useStyles();
+  const { bottom } = useSafeAreaInsets();
   return (
     <View style={styles.screen}>
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={[styles.content, tabbed && styles.tabbed]}
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingBottom:
+              bottom + Constants.SCREEN_PADDING + (tabbed ? Constants.BOTTOM_NAVIGATION_HEIGHT : 0),
+          },
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         {children}
@@ -83,7 +91,6 @@ const useStyles = createThemedStyles((colors) =>
     text: { color: colors.text, fontSize: 16 },
     screen: { flex: 1, backgroundColor: colors.background },
     content: { padding: Constants.SCREEN_PADDING, gap: Constants.SECTION_GAP },
-    tabbed: { paddingBottom: Constants.BOTTOM_NAVIGATION_HEIGHT + Constants.SCREEN_PADDING },
     section: { gap: 10 },
     heading: {
       color: colors.text,

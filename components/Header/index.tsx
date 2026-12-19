@@ -24,6 +24,12 @@ export const Header = () => {
   const router = useRouter();
   const pathname = usePathname();
   const content = useContent();
+  const detailTitle: Record<string, string> = {
+    "/settings/saved": content.extras.favourites,
+    "/settings/shopping": content.extras.shopping,
+    "/settings/faq": content.settings.FAQ,
+    "/settings/help-articles": content.extras.help,
+  };
   const { top } = useSafeAreaInsets();
 
   const isTab = tabPaths.has(pathname);
@@ -51,7 +57,7 @@ export const Header = () => {
       <View style={styles.heading}>
         {screen === Constants.Screens.DASHBOARD && <Illustrations.AristoFit width={40} />}
         <CustomText accessibilityRole="header" style={styles.title}>
-          {content.router[screen] ?? content.appName}
+          {detailTitle[pathname] ?? content.router[screen] ?? content.appName}
         </CustomText>
       </View>
       {isTab ? (

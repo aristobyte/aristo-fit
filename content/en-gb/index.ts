@@ -1,3 +1,4 @@
+import {extras} from "./extras";
 import type { LogKind } from "@/types";
 import { questions, units } from "./onboarding";
 import { plans, guidance } from "./plans";
@@ -13,6 +14,7 @@ const date = new Intl.DateTimeFormat("en-GB", {
 
 export const EN_GB = {
   ...questions,
+  extras,
   units,
   plans,
   guidance,
@@ -45,6 +47,7 @@ export const EN_GB = {
   sheet: { close: "Close sheet", dismissBackdrop: "Dismiss sheet backdrop" },
   log: {
     sections: {
+      achievements: "Achievements",
       today: "Today",
       budget: "Budget",
       goal: "Calorie goal",
@@ -79,6 +82,9 @@ export const EN_GB = {
     addToMeal(meal: string) {
       return `Add to ${meal.toLocaleLowerCase("en-GB")}`;
     },
+    removeNamedEntry(name: string) {
+      return `Remove ${name}`;
+    },
     editEntry(name: string, value: number) {
       return `Edit ${name}, ${number.format(value)} calories`;
     },
@@ -104,6 +110,8 @@ export const EN_GB = {
       return date.format(value);
     },
     noWeight: "No weigh-in today",
+    weightAction: "Log weight",
+    waterAction: "Set water total",
     logWeight: "Log",
     editWeight: "Edit weight",
     setWater: "Set",
@@ -164,8 +172,15 @@ export const EN_GB = {
     openProfile: "Open profile",
     openGoals: "Open goals",
     dataAndUnits: "Data and units",
+    support: "Support",
     storedLocally: "Your log and profile are stored on this device.",
     units: "Weight uses kg, water uses mL, and energy uses kcal.",
+    contactSupportAgent: "Contact a support agent",
+    contactSupportAgentDetails: "Send us an e-mail (info@aristobyte.com).",
+    browseHelpArticles: "Browse help articles",
+    browseHelpArticlesDetails: "Find information that might help you.",
+    FAQ: "FAQ",
+    FAQDetails: "Find answers to common questions",
   },
   notFound: {
     title: "Page not found",

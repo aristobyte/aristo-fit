@@ -9,6 +9,7 @@ export type SheetScreenId =
 export interface LogSheetScreenProps {
   form: ReturnType<typeof useLogEditor>;
   dismiss: () => void;
+  directRemoval: boolean;
   toggleConfirmation: () => void;
 }
 

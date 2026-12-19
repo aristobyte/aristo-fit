@@ -1,3 +1,5 @@
+import { usePreferences } from "@/context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as React from "react";
 import { View } from "react-native";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
@@ -13,6 +15,8 @@ export const BottomTabBar = ({ state, descriptors, navigation }: BottomTabBarPro
   const { colors } = useTheme();
   const styles = useStyles();
   const content = useContent();
+  const { options: preferences } = usePreferences();
+  const { bottom } = useSafeAreaInsets();
 
   const onPress = React.useCallback(
     (target: string, routeName: string, isActive?: boolean) => {
@@ -30,7 +34,15 @@ export const BottomTabBar = ({ state, descriptors, navigation }: BottomTabBarPro
   );
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          height: Constants.BOTTOM_NAVIGATION_HEIGHT + bottom,
+          paddingBottom: bottom + Constants.BOTTOM_NAVIGATION_PADDING,
+        },
+      ]}
+    >
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
         const isActive = state.index === index;
@@ -44,19 +56,21 @@ export const BottomTabBar = ({ state, descriptors, navigation }: BottomTabBarPro
             onPress={() => onPress(route.key, route.name, isActive)}
             style={[styles.pressable, { flex: 1 }]}
           >
-            <View style={styles.linkContainer}>
+            <View style={[styles.linkContainer, !preferences.tabLabels && isActive && styles.highlight]}>
               {Utils.renderIcon(route.name, {
                 size: Constants.BOTTOM_NAVIGATION_ICON_SIZE,
                 color: isActive ? colors.accent : colors.secondaryText,
               })}
-              <CustomText
-                style={{
-                  ...styles.text,
-                  color: isActive ? colors.accent : colors.secondaryText,
-                }}
-              >
-                {content.router[route.name]}
-              </CustomText>
+              {preferences.tabLabels && (
+                <CustomText
+                  style={{
+                    ...styles.text,
+                    color: isActive ? colors.accent : colors.secondaryText,
+                  }}
+                >
+                  {content.router[route.name]}
+                </CustomText>
+              )}
             </View>
           </CustomPressable>
         );

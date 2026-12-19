@@ -7,3 +7,5 @@ export type * from "./profile";
 export type * from "./recipe";
 export type * from "./theme";
 export type * from "./user";
+
+export type * from "./preferences";

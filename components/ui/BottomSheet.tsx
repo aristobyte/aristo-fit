@@ -63,7 +63,11 @@ export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled
       <GestureHandlerRootView style={styles.root}>
         <ExternalBottomSheet
           ref={sheet}
-          index={Constants.SHEET_OPEN_INDEX}
+          index={
+            id === Constants.Screens.LOG_EDITOR && screenProps.form.named
+              ? Constants.SHEET_MAX_INDEX
+              : Constants.SHEET_OPEN_INDEX
+          }
           snapPoints={Constants.SHEET_SNAP_POINTS}
           enableDynamicSizing={false}
           enablePanDownToClose={!dismissDisabled}
@@ -85,6 +89,9 @@ export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled
             keyboardShouldPersistTaps="handled"
           >
             <View style={styles.header}>
+              <CustomText accessibilityRole="header" style={styles.title}>
+                {title}
+              </CustomText>
               <CustomPressable
                 accessibilityLabel={content.close}
                 disabled={dismissDisabled}
@@ -94,9 +101,6 @@ export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled
                 <Icons.Times size={22} color={colors.text} />
               </CustomPressable>
             </View>
-            <CustomText accessibilityRole="header" style={styles.title}>
-              {title}
-            </CustomText>
             <SheetContent {...screenProps} dismiss={dismiss} />
           </BottomSheetScrollView>
         </ExternalBottomSheet>
@@ -120,11 +124,12 @@ const useStyles = createThemedStyles((colors) =>
     close: {
       alignItems: "center",
       justifyContent: "center",
+      width: Constants.MIN_TOUCH_SIZE,
+      height: Constants.MIN_TOUCH_SIZE,
       borderRadius: 22,
       marginLeft: "auto",
-      marginRight: Constants.SCREEN_PADDING,
+      marginRight: 6,
     },
-    closeText: { fontSize: 26 },
     disabled: { opacity: 0.5 },
   }),
 );

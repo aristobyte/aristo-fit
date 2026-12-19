@@ -18,16 +18,18 @@ export const BudgetSection = ({ heading = "budget" }: { heading?: "budget" | "to
   );
 };
 
-export const MeasurementsSection = () => {
+export const MeasurementsSection = ({ hideWeight = false }: { hideWeight?: boolean }) => {
   const { log } = useContent();
   const { entries, openEditor } = useLogView();
   return (
     <Section title={log.sections.measurements}>
-      <MeasurementCard
-        kind={Constants.MetricKinds.WEIGHT}
-        entry={entries.find(({ kind }) => kind === Constants.MetricKinds.WEIGHT)}
-        onEdit={openEditor}
-      />
+      {!hideWeight && (
+        <MeasurementCard
+          kind={Constants.MetricKinds.WEIGHT}
+          entry={entries.find(({ kind }) => kind === Constants.MetricKinds.WEIGHT)}
+          onEdit={openEditor}
+        />
+      )}
       <MeasurementCard
         kind={Constants.MetricKinds.WATER}
         entry={entries.find(({ kind }) => kind === Constants.MetricKinds.WATER)}
@@ -70,7 +72,7 @@ export const MealsSection = () => {
 };
 
 export const AddFoodSection = () => {
-  const { logMeals } = useConfig();
+  const { logMeals, entryStyles } = useConfig();
   const { log } = useContent();
   const { openEditor } = useLogView();
   return (
@@ -79,6 +81,7 @@ export const AddFoodSection = () => {
         {logMeals.map((meal, index) => (
           <ActionRow
             key={meal}
+            {...entryStyles[meal]}
             add
             divider={index > 0}
             label={log.kinds[meal]}

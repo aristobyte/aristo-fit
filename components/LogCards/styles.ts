@@ -4,7 +4,8 @@ import { StyleSheet } from "react-native";
 
 export const useStyles = createThemedStyles((colors) =>
   StyleSheet.create({
-    cardTitle: { color: colors.text, fontSize: 18, fontWeight: "600" },
+    heading: { flexDirection: "row", alignItems: "center", gap: 8, maxWidth: "100%" },
+    cardTitle: { flexShrink: 1, color: colors.text, fontSize: 18, fontWeight: "600" },
     value: { color: colors.text, fontSize: 23, fontWeight: "700" },
     detail: { color: colors.secondaryText, fontSize: 14 },
     row: {
@@ -22,8 +23,17 @@ export const useStyles = createThemedStyles((colors) =>
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.border,
       paddingTop: 10,
+    },
+    entryRow: {
+      backgroundColor: colors.surface,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
       minHeight: Constants.MIN_TOUCH_SIZE,
     },
+    trash: { justifyContent: "center", paddingRight: 12 },
+    entryCopy: { flex: 1, gap: 4 },
+    pressed: { opacity: 0.72 },
     entryName: { flexShrink: 1, color: colors.text, fontSize: 15 },
     action: { alignSelf: "flex-end" },
     summary: { flexGrow: 1, flexBasis: 124, gap: 5 },

@@ -106,7 +106,8 @@ export const RemoveEntryPanel = ({
   } = useContent();
   return (
     <Box>
-      <CustomText>{content.removeDetail}</CustomText>
+      <CustomText>{form.entryName}</CustomText>
+      <CustomText style={styles.detail}>{content.removeDetail}</CustomText>
       {form.error !== "" && <CustomText accessibilityRole="alert">{form.error}</CustomText>}
       <View style={styles.actions}>
         <Button appearance="quiet" disabled={form.busy} onPress={cancel}>
@@ -115,6 +116,7 @@ export const RemoveEntryPanel = ({
         <Button
           pressableStyle={styles.confirm}
           disabled={form.busy}
+          appearance="danger"
           onPress={() => form.removeEntry(dismiss)}
         >
           {form.busy ? content.removing : content.remove}

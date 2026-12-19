@@ -11,6 +11,7 @@ export type FoodValues = readonly [
 ];
 export type FoodTable = Readonly<Record<Food, FoodValues>>;
 export interface RecipeDefinition {
+  minutes: number;
   id: keyof Content["recipes"];
   kind: keyof Content["categories"];
   amounts: Partial<Record<Food, number>>;
@@ -22,6 +23,7 @@ export interface Recipe {
   kind: RecipeDefinition["kind"];
   name: string;
   duration: string;
+  minutes: number;
   steps: readonly string[];
   images: readonly ImageSourcePropType[];
   ingredients: readonly { key: Food; label: string; grams: number }[];

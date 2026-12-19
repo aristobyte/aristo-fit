@@ -1,0 +1,237 @@
+import { Icons } from "@/icons";
+import { useCallback, useMemo, useState, useRef } from "react";
+import { useFocusEffect } from "expo-router";
+import { Modal, ScrollView, StyleSheet, View } from "react-native";
+import type { DailyLogRow } from "@/models";
+import { usePreferences, useSelection } from "@/context";
+import { createThemedStyles, useConfig, useContent, useTheme } from "@/hooks";
+import { databaseService, Utils, Constants } from "@/services";
+import { Illustrations } from "@/illustrations";
+import { Box } from "./Box";
+import { Button, CustomText, CustomPressable, Section } from "./ui";
+
+export const AchievementsSection = ({ preview = false }: { preview?: boolean }) => {
+  const { extras: copy } = useContent();
+  const { options } = usePreferences();
+  const { profile, plan } = useSelection();
+  const { badges, profileStats } = useConfig();
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const [rows, setRows] = useState<DailyLogRow[]>();
+  const [failed, setFailed] = useState(false);
+  const [expanded, setExpanded] = useState(!preview);
+  const [filter, setFilter] = useState<"showAll" | "earned" | "locked">("showAll");
+  const [selected, select] = useState<string>();
+
+  const request = useRef(0);
+  const readHistory = useCallback(function () {
+    const id = ++request.current;
+    async function load() {
+      setFailed(false);
+      try {
+        const data = await databaseService.readAll("daily_log");
+        if (id === request.current) setRows(data);
+      } catch {
+        if (id === request.current) setFailed(true);
+      }
+    }
+    void load();
+    return function () {
+      request.current++;
+    };
+  }, []);
+  useFocusEffect(readHistory);
+  const progress = useMemo(
+    () => Utils.badgeProgress(rows ?? [], options, profile, plan),
+    [rows, options, profile, plan],
+  );
+  const items = badges.flatMap(({ key, goals, icon }) =>
+    goals.map((goal, tier) => {
+      const value = progress[key];
+      const earned = value >= goal;
+      const { name, detail } = copy.badgesCopy[key];
+      return {
+        key,
+        id: key + tier,
+        goal,
+        tier,
+        icon,
+        earned,
+        value,
+        name,
+        detail,
+        rank: goals.length > 1 ? copy.tiers[tier] : "",
+      };
+    }),
+  );
+  const earned = items.filter((item) => item.earned);
+  const visible = expanded
+    ? items.filter((item) => filter === "showAll" || item.earned === (filter === "earned"))
+    : [...items]
+        .sort((a, b) => Number(b.earned) - Number(a.earned) || b.value / b.goal - a.value / a.goal)
+        .slice(0, 3);
+  const current = visible.find((item) => item.id === selected);
+  if (failed)
+    return (
+      <Box>
+        <CustomText>{copy.loadFailed}</CustomText>
+        <Button onPress={() => readHistory()}>{copy.retry}</Button>
+      </Box>
+    );
+  if (!rows) return <CustomText>{copy.loading}</CustomText>;
+  return (
+    <Section title={copy.badges}>
+      {preview && (
+        <Box>
+          <View style={styles.stats}>
+            {profileStats.map(({ key, icon, tone }) => {
+              const Icon = Icons[icon];
+              return (
+                <View key={key} style={styles.stat}>
+                  <Icon size={20} color={colors[tone]} />
+                  <CustomText style={[styles.value, { color: colors[tone] }]}>
+                    {progress[key]}
+                  </CustomText>
+                  <CustomText style={styles.meta}>{copy[key]}</CustomText>
+                </View>
+              );
+            })}
+          </View>
+        </Box>
+      )}
+      <Box>
+        <CustomText style={styles.subtitle}>{copy.count(earned.length, items.length)}</CustomText>
+        <View style={styles.track}>
+          <View style={[styles.fill, { width: `${(100 * earned.length) / items.length}%` }]} />
+        </View>
+        {expanded && (
+          <>
+            <CustomText style={styles.meta}>{copy.rules}</CustomText>
+            <View style={styles.filters}>
+              {(["showAll", "earned", "locked"] as const).map((key) => (
+                <Button
+                  key={key}
+                  appearance={filter === key ? "solid" : "quiet"}
+                  onPress={() => {
+                    setFilter(key);
+                    select(undefined);
+                  }}
+                >
+                  {copy[key]}
+                </Button>
+              ))}
+            </View>
+          </>
+        )}
+        {visible.length === 0 && <CustomText>{copy.nothing}</CustomText>}
+        <View style={styles.grid}>
+          {visible.map((item) => (
+            <CustomPressable
+              key={item.id}
+              accessibilityState={{ selected: current === item }}
+              accessibilityLabel={[
+                item.name,
+                item.rank,
+                item.earned ? copy.earned : copy.locked,
+                copy.progress(item.value, item.goal),
+                item.detail,
+              ].join(". ")}
+              onPress={() => select(selected === item.id ? undefined : item.id)}
+              style={[styles.tile, current === item && styles.selected]}
+            >
+              <Illustrations.Badge
+                group={item.key}
+                icon={item.icon}
+                tier={item.tier}
+                earned={item.earned}
+              />
+              <CustomText style={styles.name}>{item.name}</CustomText>
+              {!!item.rank && <CustomText style={styles.meta}>{item.rank}</CustomText>}
+              <CustomText style={styles.meta}>
+                {item.earned ? copy.earned : copy.progress(item.value, item.goal)}
+              </CustomText>
+            </CustomPressable>
+          ))}
+        </View>
+        {current && (
+          <Modal transparent animationType="fade" onRequestClose={() => select(undefined)}>
+            <View style={styles.overlay}>
+              <CustomPressable
+                style={StyleSheet.absoluteFill}
+                onPress={() => select(undefined)}
+                accessibilityLabel={copy.close}
+              />
+              <Box style={styles.modal}>
+                <ScrollView contentContainerStyle={styles.details}>
+                  <Illustrations.Badge
+                    group={current.key}
+                    icon={current.icon}
+                    tier={current.tier}
+                    earned={current.earned}
+                  />
+                  <CustomText style={styles.value}>{current.name}</CustomText>
+                  <CustomText style={styles.meta}>
+                    {[current.rank, current.earned ? copy.earned : copy.locked]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </CustomText>
+                  <CustomText style={styles.explain}>{current.detail}</CustomText>
+                  <CustomText style={styles.subtitle}>
+                    {copy.progress(current.value, current.goal)}
+                  </CustomText>
+                </ScrollView>
+                <Button onPress={() => select(undefined)}>{copy.close}</Button>
+              </Box>
+            </View>
+          </Modal>
+        )}
+        {preview && (
+          <Button
+            appearance="secondary"
+            onPress={() => {
+              setExpanded(!expanded);
+              select(undefined);
+              setFilter("showAll");
+            }}
+          >
+            {expanded ? copy.less : copy.seeAll}
+          </Button>
+        )}
+      </Box>
+    </Section>
+  );
+};
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    stats: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+    stat: { flexBasis: 60, flexGrow: 1, alignItems: "center", gap: 4 },
+    value: { fontSize: 23, fontFamily: Constants.Fonts.SEMIBOLD, color: colors.accent },
+    subtitle: { fontSize: 18, fontFamily: Constants.Fonts.SEMIBOLD },
+    track: { height: 6, borderRadius: 4, overflow: "hidden", backgroundColor: colors.border },
+    fill: { height: 6, backgroundColor: colors.accent },
+    grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-start", rowGap: 14 },
+    tile: {
+      width: "33.33%",
+      minWidth: 80,
+      alignItems: "center",
+      paddingVertical: 6,
+      paddingHorizontal: 3,
+      gap: 3,
+      borderRadius: 14,
+    },
+    selected: { backgroundColor: colors.selected },
+    overlay: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.backdrop,
+      padding: 24,
+    },
+    modal: { width: "100%", maxWidth: 380, maxHeight: "80%" },
+    details: { alignItems: "center", gap: 10, paddingTop: 12 },
+    name: { fontFamily: Constants.Fonts.SEMIBOLD, textAlign: "center", fontSize: 14 },
+    explain: { padding: 8, textAlign: "center", lineHeight: 21 },
+    meta: { color: colors.secondaryText, fontSize: 13, lineHeight: 18, textAlign: "center" },
+    filters: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center" },
+  }),
+);

@@ -1,4 +1,5 @@
 import "react-native-gesture-handler/jestSetup";
+import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import ExternalBottomSheet from "@gorhom/bottom-sheet";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import type { ReactElement } from "react";
@@ -16,6 +17,30 @@ import {
   LogService,
 } from "@/services";
 import { EN_GB } from "@/content";
+
+jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {
+  const { View } = jest.requireActual<typeof import("react-native")>("react-native");
+  return function Swipeable({
+    children,
+    renderLeftActions,
+    onSwipeableClose,
+  }: {
+    children: ReactElement;
+    renderLeftActions: (
+      progress: unknown,
+      translation: unknown,
+      actions: { close: () => void },
+    ) => ReactElement;
+    onSwipeableClose: () => void;
+  }) {
+    return (
+      <View>
+        {renderLeftActions(null, null, { close: onSwipeableClose })}
+        {children}
+      </View>
+    );
+  };
+});
 
 jest.mock("@gorhom/bottom-sheet", () => {
   const React = jest.requireActual<typeof import("react")>("react");
@@ -163,6 +188,7 @@ test("keeps editor values when leaving confirmation and starts fresh after closi
   renderLog();
 
   fireEvent.press(await screen.findByText("Oats"));
+  expect(screen.UNSAFE_getByType(ExternalBottomSheet).props.index).toBe(Constants.SHEET_MAX_INDEX);
   fireEvent.press(screen.getByText("Remove entry"));
   expect(screen.getByRole("header", { name: "Remove entry?" })).toBeVisible();
   fireEvent.press(screen.getByText("Keep entry"));
@@ -175,6 +201,30 @@ test("keeps editor values when leaving confirmation and starts fresh after closi
   expect(screen.getByRole("header", { name: "Lunch" })).toBeVisible();
   expect(screen.getByLabelText("Name")).toHaveDisplayValue("");
   expect(screen.queryByText("Remove entry")).toBeNull();
+});
+
+test("reveals removal from the left, cancels safely and removes only the chosen entry", async () => {
+  jest.mocked(LogService.readLog).mockResolvedValue([
+    { id: 8, kind: "breakfast", name: "Oats", value: 180 },
+    { id: 9, kind: "breakfast", name: "Milk", value: 60 },
+  ]);
+  jest.mocked(LogService.removeLog).mockResolvedValue(undefined);
+  renderLog();
+  await screen.findByText("Milk");
+  expect(screen.queryByRole("button", { name: "Remove Milk" })).toBeNull();
+  const reveal = () => fireEvent(screen.UNSAFE_getAllByType(Swipeable)[1], "swipeableOpen");
+  reveal();
+  fireEvent.press(screen.getByRole("button", { name: "Remove Milk" }));
+  expect(screen.UNSAFE_getByType(ExternalBottomSheet).props.index).toBe(0);
+  fireEvent.press(screen.getByText("Keep entry"));
+  expect(screen.queryByLabelText("Close sheet")).toBeNull();
+  expect(LogService.removeLog).not.toHaveBeenCalled();
+  reveal();
+  fireEvent.press(screen.getByRole("button", { name: "Remove Milk" }));
+  fireEvent.press(screen.getByRole("button", { name: "Remove" }));
+  await waitFor(() => expect(screen.queryByText("Milk")).toBeNull());
+  expect(LogService.removeLog).toHaveBeenCalledWith("2026-12-13", 9);
+  expect(screen.getByText("Oats")).toBeVisible();
 });
 
 test("removes the entry when the confirmation screen is accepted", async () => {
@@ -195,6 +245,7 @@ test("delegates swipe and backdrop dismissal to the sheet library", async () => 
   renderLog();
   fireEvent.press(await screen.findByRole("button", { name: "Add to breakfast" }));
   const sheet = screen.UNSAFE_getByType(ExternalBottomSheet);
+  expect(sheet.props.index).toBe(sheet.props.snapPoints.length - 1);
   expect(sheet.props.enablePanDownToClose).toBe(true);
   expect(sheet.props.snapPoints).toEqual(["52%", "92%"]);
   fireEvent.press(screen.getByLabelText("Dismiss sheet backdrop", { includeHiddenElements: true }));
@@ -202,11 +253,15 @@ test("delegates swipe and backdrop dismissal to the sheet library", async () => 
 });
 
 test("covers every planned meal with weights, instructions and nutritional estimates", () => {
-  expect(new Set(recipes.map((item) => item.name)).size).toBe(44);
+  expect(new Set(recipes.map((item) => item.name)).size).toBe(304);
+  expect(new Set(recipes.map((item) => item.id)).size).toBe(304);
   expect(recomposition.schedule.reduce((sum, slot) => sum + slot[3], 0)).toBe(recomposition.calories);
   expect(recomposition.schedule.reduce((sum, slot) => sum + slot[4], 0)).toBe(recomposition.protein);
   for (const recipe of recipes) {
     expect(recipe.images).toHaveLength(1);
+    expect(recipe.images[0]).toBeDefined();
+    expect(recipe.minutes).toBeGreaterThan(0);
+    expect(recipe.name.length).toBeLessThanOrEqual(Constants.LOG_NAME_MAX_LENGTH);
     expect(recipe.steps.length).toBeGreaterThanOrEqual(2);
     expect(recipe.ingredients.every((item) => item.grams > 0)).toBe(true);
     expect(recipe.defaults.value).toBeGreaterThan(200);

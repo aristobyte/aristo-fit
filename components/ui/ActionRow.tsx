@@ -1,3 +1,4 @@
+import type { AccentTone } from "@/types";
 import { StyleSheet, View } from "react-native";
 import { createThemedStyles, useTheme } from "@/hooks";
 import { Icons } from "@/icons";
@@ -5,12 +6,18 @@ import { Constants } from "@/services";
 import { CustomPressable, CustomText } from "./Primitives";
 
 export const ActionRow = ({
+  tone = "accent",
+  icon,
+  expanded,
   label,
   detail,
   onPress,
   add = false,
   divider = false,
 }: {
+  expanded?: boolean;
+  tone?: AccentTone;
+  icon?: keyof typeof Icons;
   label: string;
   detail?: string;
   onPress: () => void;
@@ -18,22 +25,27 @@ export const ActionRow = ({
   divider?: boolean;
 }) => {
   const styles = useStyles();
+  const Icon = icon && Icons[icon];
   const { colors } = useTheme();
   return (
     <CustomPressable
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
       accessibilityLabel={label}
       accessibilityHint={detail}
       onPress={onPress}
       style={({ pressed }) => [styles.row, divider && styles.divider, pressed && styles.pressed]}
     >
+      {Icon && <Icon size={22} color={colors[tone]} />}
       <View style={styles.copy}>
         <CustomText style={styles.label}>{label}</CustomText>
         {detail && <CustomText style={styles.detail}>{detail}</CustomText>}
       </View>
       {add ? (
-        <View style={styles.plus}>
+        <View style={[styles.plus, { backgroundColor: colors[tone] }]}>
           <Icons.Plus color={colors.onAccent} size={20} />
         </View>
+      ) : expanded ? (
+        <Icons.ChevronDown color={colors.accent} size={20} />
       ) : (
         <Icons.ArrowRight color={colors.secondaryText} size={20} />
       )}
@@ -48,7 +60,6 @@ const useStyles = createThemedStyles((colors) =>
     label: { fontFamily: Constants.Fonts.SEMIBOLD, fontSize: 17 },
     detail: { color: colors.secondaryText, fontSize: 14 },
     plus: {
-      backgroundColor: colors.accent,
       width: 32,
       height: 32,
       borderRadius: 16,

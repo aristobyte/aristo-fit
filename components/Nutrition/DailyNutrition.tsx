@@ -2,10 +2,10 @@ import { StyleSheet, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
 import { Constants, Utils } from "@/services";
-import { useSelection } from "@/context";
+import { useSelection, usePreferences } from "@/context";
 import { createThemedStyles, useTheme, useLogView, useContent, useConfig } from "@/hooks";
 import { Box } from "../Box";
-import { CustomText, Section } from "../ui";
+import { Button, CustomText, Section } from "../ui";
 
 const Ring = ({
   label,
@@ -23,7 +23,7 @@ const Ring = ({
   const { colors } = useTheme();
   const styles = useStyles();
   const ratio = Utils.progress(value, target);
-  const amount = Math.round(value * 10) / 10;
+  const amount = Math.round(value * 1000) / 1000;
   const { nutrition } = useContent();
   const total = target ? nutrition.of(target, unit) : unit;
   return (
@@ -58,10 +58,15 @@ const Ring = ({
 export const DailyNutrition = () => {
   const { colors } = useTheme();
   const styles = useStyles();
-  const { nutrition, units } = useContent();
+  const { nutrition, units, log, extras } = useContent();
   const { nutrientKeys, nutrientColors } = useConfig();
+  const { options } = usePreferences();
+  const divisor = options.litres ? 1000 : 1;
   const { plan } = useSelection();
-  const { entries } = useLogView();
+  const { entries, date, openEditor } = useLogView();
+  const budget = entries.find((entry) => entry.kind === Constants.MetricKinds.BUDGET);
+  const target = budget?.value ?? plan?.calories;
+  const remaining = target === undefined ? undefined : target - Utils.totalFood(entries);
   const meals = entries.filter(Utils.isFoodEntry);
   const partial = meals.some((entry) => nutrientKeys.some((key) => entry[key] == null));
   return (
@@ -73,10 +78,7 @@ export const DailyNutrition = () => {
             value={Utils.sumEntries(meals)}
             unit={units.calories}
             color={colors.flame}
-            target={
-              entries.find((entry) => entry.kind === Constants.MetricKinds.BUDGET)?.value ??
-              plan?.calories
-            }
+            target={target}
           />
           {nutrientKeys.map((key) => (
             <Ring
@@ -90,11 +92,35 @@ export const DailyNutrition = () => {
           ))}
           <Ring
             label={nutrition.water}
-            unit={units.millilitres}
+            unit={options.litres ? extras.litre : units.millilitres}
             color={colors.sky}
-            target={plan?.water}
-            value={entries.find((entry) => entry.kind === Constants.MetricKinds.WATER)?.value ?? 0}
+            target={plan?.water ? plan.water / divisor : undefined}
+            value={
+              (entries.find((entry) => entry.kind === Constants.MetricKinds.WATER)?.value ?? 0) / divisor
+            }
           />
+        </View>
+        <View style={styles.budget}>
+          <View style={styles.balance}>
+            <CustomText style={styles.date}>{log.date(date)}</CustomText>
+            <CustomText style={styles.label}>
+              {remaining == null ? log.budget.empty : extras.balance(Math.abs(remaining), remaining < 0)}
+            </CustomText>
+          </View>
+          <Button
+            appearance={target ? "secondary" : "solid"}
+            accessibilityLabel={target ? log.budget.editTarget : log.budget.setTarget}
+            onPress={() =>
+              openEditor({
+                kind: Constants.MetricKinds.BUDGET,
+                named: false,
+                entry: budget,
+                defaults: target ? { name: null, value: target } : undefined,
+              })
+            }
+          >
+            {target ? extras.editGoal : extras.setGoal}
+          </Button>
         </View>
         {partial && <CustomText style={styles.target}>{nutrition.partial}</CustomText>}
       </Box>
@@ -104,16 +130,27 @@ export const DailyNutrition = () => {
 
 const useStyles = createThemedStyles((colors) =>
   StyleSheet.create({
+    budget: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 10,
+      alignItems: "center",
+      paddingTop: 12,
+      borderTopColor: colors.border,
+      borderTopWidth: StyleSheet.hairlineWidth,
+    },
+    balance: { flexGrow: 1, flexBasis: 145, gap: 4 },
+    date: { fontSize: 13, color: colors.secondaryText },
     grid: {
       flexDirection: "row",
       flexWrap: "wrap",
       justifyContent: "space-around",
-      rowGap: 20,
+      rowGap: 12,
     },
     metric: { width: "33%", minWidth: 75, alignItems: "center", gap: 3 },
     circle: {
-      width: "92%",
-      maxWidth: 114,
+      width: "84%",
+      maxWidth: 92,
       aspectRatio: 1,
       alignItems: "center",
       justifyContent: "center",
@@ -123,7 +160,7 @@ const useStyles = createThemedStyles((colors) =>
       textAlign: "center",
       width: "72%",
       fontFamily: Constants.Fonts.SEMIBOLD,
-      fontSize: 21,
+      fontSize: 18,
     },
     label: { fontFamily: Constants.Fonts.SEMIBOLD, fontSize: 16 },
     target: { fontSize: 13, color: colors.secondaryText, textAlign: "center" },
