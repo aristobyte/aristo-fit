@@ -1,10 +1,20 @@
-import { AchievementsSection, ProfilePlan, UserWidget, ScreenBody, KitchenSection } from "@/components";
+import {
+  AchievementsSection,
+  ProfilePlan,
+  UserWidget,
+  ScreenBody,
+  KitchenSection,
+  Measurements,
+  Answers,
+} from "@/components";
 
 export const UserScreen = () => (
   <ScreenBody>
     <UserWidget />
-    <ProfilePlan />
     <KitchenSection />
+    <ProfilePlan />
+    <Measurements />
     <AchievementsSection preview />
+    <Answers />
   </ScreenBody>
 );

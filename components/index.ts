@@ -14,6 +14,8 @@ export * from "./Nutrition/DailyNutrition";
 export * from "./Nutrition/PlanIllustration";
 export * from "./Nutrition/ProfilePlan";
 export * from "./Nutrition/RecipeBrowser";
+export * from "./Nutrition/Measurements";
+export * from "./Nutrition/Answers";
 
 export * from "./Badges";
 export * from "./ShoppingList";
