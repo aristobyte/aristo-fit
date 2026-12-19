@@ -2,8 +2,8 @@ import * as SplashScreen from "expo-splash-screen";
 import { useTheme } from "@/hooks";
 import { Stack } from "expo-router";
 
-import { Header, AppProviders } from "@/components";
-import { JourneyProvider, useJourney } from "@/context";
+import { BadgeCelebration, Header, AppProviders } from "@/components";
+import { AchievementProvider, JourneyProvider, useJourney } from "@/context";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -25,6 +25,7 @@ function Navigation() {
       <Stack.Protected guard={!active}>
         <Stack.Screen name="index" options={{ headerShown: false, animation: "fade" }} />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="recipe/[id]" />
         <Stack.Screen name="settings" options={{ animation: "ios_from_right" }} />
         <Stack.Screen name="user" options={{ animation: "ios_from_right" }} />
       </Stack.Protected>
@@ -36,7 +37,10 @@ export default function RootLayout() {
   return (
     <AppProviders>
       <JourneyProvider>
-        <Navigation />
+        <AchievementProvider>
+          <Navigation />
+          <BadgeCelebration />
+        </AchievementProvider>
       </JourneyProvider>
     </AppProviders>
   );

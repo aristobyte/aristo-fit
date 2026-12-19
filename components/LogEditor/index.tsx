@@ -1,8 +1,10 @@
-import { Constants } from "@/services";
+import { ExercisePicker } from "./ExercisePicker";
+import { Icons } from "@/icons";
+import { Constants, Utils } from "@/services";
 import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import { View } from "react-native";
 
-import { useContent, useConfig, type useLogEditor } from "@/hooks";
+import { useTheme, useContent, useConfig, type useLogEditor } from "@/hooks";
 
 import { Box } from "../Box";
 import { Button } from "../ui/Button";
@@ -17,7 +19,18 @@ type FormProps = {
 
 export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
   const styles = useStyles();
-  const { nutrientKeys } = useConfig();
+  const { nutrientKeys, nutrientColors } = useConfig();
+  const { colors } = useTheme();
+  const { training } = useContent();
+  const { tone } = form.style;
+  const locked = form.busy || form.stored || form.logged;
+  const ValueIcon = form.kind === "water" ? Icons.Drop : form.isWeight ? Icons.Scale : Icons.Fire;
+  const field = {
+    borderWidth: 1,
+    borderColor: Utils.mix(colors.surface, colors[tone], 0.35),
+    backgroundColor: Utils.mix(colors.surface, colors[tone], 0.06),
+  };
+
   const {
     common,
     nutrition,
@@ -34,19 +47,24 @@ export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
             value={form.name}
             onChangeText={form.setName}
             maxLength={Constants.LOG_NAME_MAX_LENGTH}
-            editable={!form.busy}
+            editable={!locked}
           />
         </View>
       )}
       <View style={styles.field}>
-        <CustomText style={styles.detail}>{form.label}</CustomText>
+        <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
+          <ValueIcon size={17} color={colors[tone]} />
+          <CustomText style={{ color: colors[tone] }}>{form.label}</CustomText>
+        </View>
         <CustomInput
           as={BottomSheetTextInput}
+          style={field}
+          placeholder={form.kind === "exercise" ? training.optionalEnergy : undefined}
           accessibilityLabel={form.label}
           value={form.value}
           onChangeText={form.setValue}
           maxLength={Constants.LOG_VALUE_MAX_LENGTH}
-          editable={!form.busy}
+          editable={!locked}
           keyboardType={form.isWeight ? "decimal-pad" : "number-pad"}
         />
       </View>
@@ -54,14 +72,17 @@ export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
         <View style={styles.row}>
           {nutrientKeys.map((key) => (
             <View key={key} style={{ width: "48%", gap: 6 }}>
-              <CustomText style={styles.detail}>{nutrition.input(nutrition.nutrients[key])}</CustomText>
+              <CustomText style={[styles.detail, { color: colors[nutrientColors[key]] }]}>
+                {nutrition.input(nutrition.nutrients[key])}
+              </CustomText>
               <CustomInput
                 as={BottomSheetTextInput}
                 keyboardType="decimal-pad"
                 accessibilityLabel={nutrition.input(nutrition.nutrients[key])}
+                style={{ backgroundColor: Utils.mix(colors.surface, colors[nutrientColors[key]], 0.08) }}
                 placeholder={nutrition.optional}
                 value={form.grams[key]}
-                editable={!form.busy}
+                editable={!locked}
                 maxLength={Constants.NUTRIENT_MAX_LENGTH}
                 onChangeText={(value) => form.setGrams((old) => ({ ...old, [key]: value }))}
               />
@@ -69,19 +90,86 @@ export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
           ))}
         </View>
       )}
-      {form.error !== "" && <CustomText accessibilityRole="alert">{form.error}</CustomText>}
-      <View style={styles.actions}>
-        <Button appearance="quiet" disabled={form.busy} onPress={dismiss}>
-          {common.cancel}
-        </Button>
-        <Button
-          pressableStyle={styles.confirm}
-          disabled={form.busy}
-          onPress={() => form.saveEntry(dismiss)}
-        >
-          {form.busy ? content.working : common.save}
-        </Button>
-      </View>
+      {form.create ? (
+        <View style={styles.field}>
+          <CustomText style={styles.detail}>
+            {form.food ? training.ingredients : training.routine}
+          </CustomText>
+          <CustomInput
+            as={BottomSheetTextInput}
+            multiline
+            maxLength={Constants.NOTES_MAX_LENGTH}
+            editable={!locked}
+            style={{ minHeight: 80, textAlignVertical: "top" }}
+            value={form.notes}
+            onChangeText={form.setNotes}
+            accessibilityLabel={training.notes}
+            placeholder={training.notes}
+          />
+          {!locked && !form.food && <ExercisePicker notes={form.notes} onChange={form.setNotes} />}
+        </View>
+      ) : form.notes ? (
+        <CustomText>{form.notes}</CustomText>
+      ) : null}
+      {form.kind === "water" && (
+        <View style={styles.row}>
+          {[250, 500, 750].map((ml) => (
+            <Button
+              key={ml}
+              tone={tone}
+              appearance="secondary"
+              disabled={form.busy}
+              onPress={() => form.setValue(String((Utils.parseLogNumber(form.value, false) ?? 0) + ml))}
+            >
+              {training.addWater(ml)}
+            </Button>
+          ))}
+        </View>
+      )}
+      {form.error !== "" && (
+        <CustomText style={{ color: colors.crimson }} accessibilityRole="alert">
+          {form.error}
+        </CustomText>
+      )}
+      {form.create ? (
+        <>
+          <Button
+            icon={form.stored ? "Check" : "Heart"}
+            tone={tone}
+            disabled={form.busy || form.stored}
+            onPress={() => form.saveEntry(dismiss)}
+          >
+            {form.stored ? training.stored : training.save}
+          </Button>
+          <Button
+            icon={form.logged ? "Check" : "CalendarCheck"}
+            tone={tone}
+            appearance="secondary"
+            disabled={form.busy || form.logged}
+            onPress={() => form.saveEntry(dismiss, true)}
+          >
+            {form.logged ? training.logged : training.log}
+          </Button>
+          <Button appearance="quiet" disabled={form.busy} onPress={dismiss}>
+            {form.logged || form.stored ? training.done : common.cancel}
+          </Button>
+        </>
+      ) : (
+        <View style={styles.actions}>
+          <Button appearance="quiet" disabled={form.busy} onPress={dismiss}>
+            {common.cancel}
+          </Button>
+          <Button
+            icon="Check"
+            tone={tone}
+            pressableStyle={styles.confirm}
+            disabled={form.busy}
+            onPress={() => form.saveEntry(dismiss)}
+          >
+            {form.busy ? content.working : common.save}
+          </Button>
+        </View>
+      )}
       {form.canRemove && (
         <Button appearance="danger" disabled={form.busy} onPress={confirmRemoval}>
           {content.removeEntry}

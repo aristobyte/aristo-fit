@@ -11,7 +11,7 @@ export default function Layout() {
       <Tabs.Screen name="dashboard" options={{ headerShown: false }} />
       <Tabs.Screen name="log" options={{ headerShown: false }} />
       <Tabs.Screen name="add" options={{ headerShown: false }} />
-      <Tabs.Screen name="goals" options={{ headerShown: false }} />
+      <Tabs.Screen name="workout" options={{ headerShown: false }} />
       <Tabs.Screen name="discover" options={{ headerShown: false }} />
     </Tabs>
   );

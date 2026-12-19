@@ -1,9 +1,9 @@
 import type { SheetScreenId, Editor } from "@/types";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, type ScrollView } from "react-native";
 
 import { Constants } from "@/services";
-import { LogViewContext } from "@/context";
+import { useAchievements, LogViewContext } from "@/context";
 import { useTheme, useContent, useDailyLog, useLogEditor } from "@/hooks";
 
 import { Box } from "../Box";
@@ -12,11 +12,19 @@ import { BottomSheet, Button, CustomText, ScreenBody } from "../ui";
 export const DailyLog = ({ children }: { children: ReactNode }) => {
   const { colors } = useTheme();
   const scroll = useRef<ScrollView>(null);
-  const { common, log } = useContent();
+  const { common, log, training } = useContent();
   const { date, entries, failed, refresh, save, remove } = useDailyLog();
   const [dialog, setDialog] = useState<{ editor: Editor; date: Date; directRemoval: boolean }>();
   const [id, setId] = useState<SheetScreenId>(Constants.Screens.LOG_EDITOR);
   const editor = dialog?.date === date ? dialog.editor : undefined;
+  const { block } = useAchievements();
+  const opened = !!editor;
+  useEffect(() => {
+    if (opened) {
+      block(true);
+      return () => block(false);
+    }
+  }, [opened, block]);
   const form = useLogEditor({ editor, save, remove });
 
   const openEditor = (nextEditor: Editor, action?: "remove") => {
@@ -59,7 +67,11 @@ export const DailyLog = ({ children }: { children: ReactNode }) => {
               title={
                 id === Constants.Screens.REMOVE_LOG_ENTRY
                   ? log.editor.confirmRemoval
-                  : log.kinds[editor.kind]
+                  : editor.create
+                    ? editor.kind === "exercise"
+                      ? training.createWorkout
+                      : training.newMeal(log.kinds[editor.kind])
+                    : log.kinds[editor.kind]
               }
               dismissDisabled={form.busy}
               onDismiss={() => setDialog(undefined)}

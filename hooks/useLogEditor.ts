@@ -1,3 +1,4 @@
+import { usePreferences } from "@/context";
 import { Constants, Utils } from "@/services";
 import type { Nutrient, Nutrition, LogEntry, Editor } from "@/types";
 import { useRef, useState } from "react";
@@ -13,7 +14,13 @@ type LogEditorProps = {
 };
 
 export function useLogEditor({ editor, save, remove }: LogEditorProps) {
-  const { nutrientKeys } = useConfig();
+  const { nutrientKeys, entryStyles, metricStyles } = useConfig();
+  const { options, update, saving } = usePreferences();
+  const [stored, setStored] = useState(false);
+  const [logged, setLogged] = useState(false);
+  const [notes, setNotes] = useState("");
+  const kind = editor?.kind ?? "budget";
+  const style = { ...entryStyles, ...metricStyles }[kind];
   const {
     nutrition: nutritionCopy,
     log: { editor: content },
@@ -37,6 +44,9 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
   function reset(nextEditor: Editor) {
     const initial = nextEditor.entry ?? nextEditor.defaults;
     pending.current = null;
+    setStored(false);
+    setLogged(false);
+    setNotes(nextEditor.notes ?? "");
     setGrams(
       Object.fromEntries(
         nutrientKeys.map(function (key) {
@@ -71,9 +81,10 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
     }
   }
 
-  function saveEntry(dismiss: () => void) {
+  function saveEntry(dismiss: () => void, logOnly = false) {
     if (!editor) return;
-    const amount = Utils.parseLogNumber(value, isWeight);
+    const amount =
+      editor.kind === "exercise" && !value.trim() ? 0 : Utils.parseLogNumber(value, isWeight);
     const positive = isWeight || editor.kind === Constants.MetricKinds.BUDGET;
 
     if (editor.named && !name.trim()) {
@@ -101,20 +112,36 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
         nutrition[key] = gramsValue;
       }
     }
+    const entry = {
+      kind: editor.kind,
+      name: editor.named ? name.trim() : null,
+      value: amount,
+      ...nutrition,
+    };
+    const store = editor.create && !logOnly;
     void submit(
-      function () {
-        return save(
-          {
-            kind: editor.kind,
-            name: editor.named ? name.trim() : null,
-            value: amount,
-            ...nutrition,
-          },
-          editor.entry?.id,
-        );
+      async function () {
+        if (store) {
+          if (entry.kind === "budget" || entry.kind === "water" || entry.kind === "weight")
+            throw new Error();
+          const template = {
+            ...entry,
+            kind: entry.kind,
+            name: name.trim(),
+            notes: notes.trim(),
+            key: String(Date.now()),
+          };
+          if (!(await update({ templates: [template, ...options.templates] }))) throw new Error();
+        } else await save(entry, editor.entry?.id);
       },
       "saveError",
-      dismiss,
+      function () {
+        if (!editor.create) return dismiss();
+        pending.current = null;
+        setBusy(false);
+        if (store) setStored(true);
+        else setLogged(true);
+      },
     );
   }
 
@@ -148,7 +175,14 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
     isWeight,
     error: errorKey === "invalid" ? nutritionCopy.invalid : errorKey ? content[errorKey] : "",
     clearError,
-    busy,
+    busy: busy || !!(editor?.create && saving),
+    style,
+    kind,
+    create: editor?.create,
+    stored,
+    logged,
+    notes,
+    setNotes,
     entryName: editor?.entry?.name,
     canRemove: removableId !== undefined,
     saveEntry,

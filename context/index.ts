@@ -6,3 +6,4 @@ export * from "./ThemeContext";
 export * from "./JourneyContext";
 
 export * from "./PreferencesContext";
+export * from "./AchievementContext";

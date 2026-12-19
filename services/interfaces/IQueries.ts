@@ -9,6 +9,7 @@ export interface IQueries {
     readonly recentFoods: string;
     readonly upsertMetric: string;
   };
+  readonly achievements: { readonly read: string; readonly save: string };
   readonly options: { readonly read: string; readonly save: string };
   readonly theme: {
     readonly read: string;

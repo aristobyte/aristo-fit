@@ -8,6 +8,11 @@ export const ConfigService = class ConfigService {
   private static readonly weights = Utils.range(30, 300);
 
   static readonly defaults: AppConfig = {
+    metricStyles: {
+      water: { icon: "Drop", tone: "sky" },
+      weight: { icon: "Scale", tone: "accent" },
+      budget: { icon: "Fire", tone: "accent" },
+    },
     entryStyles: {
       breakfast: { icon: "Sunrise", tone: "gold" },
       morningSnack: { icon: "Apple", tone: "rose" },
@@ -63,6 +68,8 @@ export const ConfigService = class ConfigService {
       litres: false,
       compact: false,
       quick: false,
+      templates: [],
+      workouts: [],
       favourites: [],
       shopping: [],
       rating: 0,

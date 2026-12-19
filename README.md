@@ -12,7 +12,7 @@ Aristo Fit is an offline-first fitness tracker for iOS and Android designed to l
 
 ## Status
 
-Log meals, water, weight, and exercise on the device. Set a calorie target in Goals, check progress on Dashboard, and reuse past meal entries in Discover.
+Log meals, water, weight, and exercise on the device. Set a calorie target in Log and browse exercises in Workout, check progress on Dashboard, and reuse past meal entries in Discover.
 
 ## Tech Stack
 

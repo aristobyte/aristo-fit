@@ -2,10 +2,11 @@ import "react-native-gesture-handler/jestSetup";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { PreferencesProvider } from "@/context";
-import { ShoppingList, DailyLog, RecipeBrowser } from "@/components";
+import { ShoppingList, DailyLog, RecipeDetails } from "@/components";
 import { databaseService, LogService, Queries } from "@/services";
 import { EN_GB } from "@/content";
-jest.mock("expo-router", () => ({ useFocusEffect: jest.fn(), useRouter: jest.fn() }));
+const mockPush = jest.fn();
+jest.mock("expo-router", () => ({ useFocusEffect: jest.fn(), useRouter: () => ({ push: mockPush }) }));
 jest.mock("@gorhom/bottom-sheet", () => ({}));
 afterEach(() => {
   jest.restoreAllMocks();
@@ -27,12 +28,12 @@ it("saves a dish and adds its ingredients to a list that survives a remount", as
     <SafeAreaInsetsContext.Provider value={{ top: 0, right: 0, left: 0, bottom: 0 }}>
       <PreferencesProvider>
         <DailyLog>
-          <RecipeBrowser />
+          <RecipeDetails id="meal1" />
         </DailyLog>
       </PreferencesProvider>
     </SafeAreaInsetsContext.Provider>,
   );
-  fireEvent.press(await screen.findByLabelText(EN_GB.recipes.meal1.name));
+  await screen.findByText(EN_GB.recipes.meal1.name);
   fireEvent.press(screen.getByText(EN_GB.extras.save));
   expect(await screen.findByText(EN_GB.extras.unsave)).toBeVisible();
   fireEvent.press(screen.getByText(EN_GB.extras.addList));

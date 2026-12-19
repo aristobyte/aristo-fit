@@ -1,6 +1,6 @@
 import type { Profile } from "@/types";
 import { ThemeContext } from "./ThemeContext";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useMemo, createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { PlanService, ProfileService, ContentService } from "@/services";
@@ -29,7 +29,12 @@ export function useSelection() {
   const context = useContext(JourneyContext);
   const profile = context ? context.profile : localProfile;
   const { meals } = useContext(ConfigContext);
-  const plan = profile && PlanService.resolvePlan(profile, meals);
+  const plan = useMemo(
+    function () {
+      return profile && PlanService.resolvePlan(profile, meals);
+    },
+    [profile, meals],
+  );
   return { profile, plan };
 }
 

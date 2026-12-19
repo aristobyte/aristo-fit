@@ -8,6 +8,7 @@ import { Pressable, type TextStyle, StyleProp, StyleSheet, Text, ViewStyle } fro
 export type ButtonPropsType = {
   children?: React.ReactNode;
   accessibilityLabel?: string;
+  icon?: keyof typeof Icons;
   tone?: AccentTone;
   appearance?: "solid" | "secondary" | "quiet" | "danger";
   onPress?: () => void;
@@ -21,6 +22,7 @@ export const Button = ({
   onPress,
   disabled = false,
   children,
+  icon,
   tone = "accent",
   appearance = "solid",
   pressableStyle,
@@ -28,6 +30,7 @@ export const Button = ({
 }: ButtonPropsType) => {
   const styles = useStyles();
   const { colors } = useTheme();
+  const Icon = icon && Icons[icon];
   const tint = colors[tone];
   return (
     <Pressable
@@ -47,6 +50,18 @@ export const Button = ({
       ]}
       onPress={onPress}
     >
+      {Icon && appearance !== "danger" && (
+        <Icon
+          size={19}
+          color={
+            appearance === "solid"
+              ? colors.onAccent
+              : appearance === "quiet"
+                ? colors.secondaryText
+                : tint
+          }
+        />
+      )}
       {appearance === "danger" && <Icons.Trash size={20} color={colors.crimson} />}
       {children != null && (
         <Text
@@ -67,6 +82,8 @@ export const Button = ({
 const useStyles = createThemedStyles((colors) =>
   StyleSheet.create({
     pressable: {
+      flexDirection: "row",
+      gap: 7,
       minHeight: Constants.MIN_TOUCH_SIZE,
       alignItems: "center",
       justifyContent: "center",

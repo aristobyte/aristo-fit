@@ -1,3 +1,4 @@
+import { useAchievements } from "@/context";
 import type { LogEntry, LogDay } from "@/types";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -5,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Constants, LogService, Utils } from "@/services";
 
 export function useDailyLog() {
+  const achievements = useAchievements();
   const [day, setDay] = useState(Utils.today);
   const [result, setResult] = useState<{ day: LogDay; entries: LogEntry[] }>();
   const [failedDay, setFailedDay] = useState<LogDay>();
@@ -53,6 +55,7 @@ export function useDailyLog() {
 
   async function save(entry: Omit<LogEntry, "id">, id?: number) {
     const saved = await LogService.saveLog(day.key, entry, id);
+    achievements.refresh();
     setResult(function (current) {
       if (current?.day !== day) return current;
 
@@ -62,6 +65,7 @@ export function useDailyLog() {
 
   async function remove(id: number) {
     await LogService.removeLog(day.key, id);
+    achievements.refresh();
     setResult(function (current) {
       return current?.day === day
         ? {

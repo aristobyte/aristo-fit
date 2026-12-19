@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState, useRef } from "react";
 import { useFocusEffect } from "expo-router";
 import { Modal, ScrollView, StyleSheet, View } from "react-native";
 import type { DailyLogRow } from "@/models";
-import { usePreferences, useSelection } from "@/context";
+import { useJourney, useAchievements, usePreferences, useSelection } from "@/context";
 import { createThemedStyles, useConfig, useContent, useTheme } from "@/hooks";
 import { databaseService, Utils, Constants } from "@/services";
 import { Illustrations } from "@/illustrations";
@@ -12,6 +12,7 @@ import { Button, CustomText, CustomPressable, Section } from "./ui";
 
 export const AchievementsSection = ({ preview = false }: { preview?: boolean }) => {
   const { extras: copy } = useContent();
+  const { earned: unlocked } = useAchievements();
   const { options } = usePreferences();
   const { profile, plan } = useSelection();
   const { badges, profileStats } = useConfig();
@@ -48,7 +49,7 @@ export const AchievementsSection = ({ preview = false }: { preview?: boolean }) 
   const items = badges.flatMap(({ key, goals, icon }) =>
     goals.map((goal, tier) => {
       const value = progress[key];
-      const earned = value >= goal;
+      const earned = value >= goal || unlocked.includes(key + tier);
       const { name, detail } = copy.badgesCopy[key];
       return {
         key,
@@ -104,25 +105,22 @@ export const AchievementsSection = ({ preview = false }: { preview?: boolean }) 
         <View style={styles.track}>
           <View style={[styles.fill, { width: `${(100 * earned.length) / items.length}%` }]} />
         </View>
-        {expanded && (
-          <>
-            <CustomText style={styles.meta}>{copy.rules}</CustomText>
-            <View style={styles.filters}>
-              {(["showAll", "earned", "locked"] as const).map((key) => (
-                <Button
-                  key={key}
-                  appearance={filter === key ? "solid" : "quiet"}
-                  onPress={() => {
-                    setFilter(key);
-                    select(undefined);
-                  }}
-                >
-                  {copy[key]}
-                </Button>
-              ))}
-            </View>
-          </>
-        )}
+        <CustomText style={styles.meta}>{copy.rules}</CustomText>
+        <View style={styles.filters}>
+          {(["showAll", "earned", "locked"] as const).map((key) => (
+            <Button
+              key={key}
+              appearance={filter === key ? "solid" : "quiet"}
+              onPress={() => {
+                setExpanded(true);
+                setFilter(key);
+                select(undefined);
+              }}
+            >
+              {copy[key]}
+            </Button>
+          ))}
+        </View>
         {visible.length === 0 && <CustomText>{copy.nothing}</CustomText>}
         <View style={styles.grid}>
           {visible.map((item) => (
@@ -177,7 +175,10 @@ export const AchievementsSection = ({ preview = false }: { preview?: boolean }) 
                   </CustomText>
                   <CustomText style={styles.explain}>{current.detail}</CustomText>
                   <CustomText style={styles.subtitle}>
-                    {copy.progress(current.value, current.goal)}
+                    {copy.progress(
+                      current.earned ? Math.max(current.value, current.goal) : current.value,
+                      current.goal,
+                    )}
                   </CustomText>
                 </ScrollView>
                 <Button onPress={() => select(undefined)}>{copy.close}</Button>
@@ -235,3 +236,42 @@ const useStyles = createThemedStyles((colors) =>
     filters: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center" },
   }),
 );
+
+export const BadgeCelebration = () => {
+  const { pending, blocked, acknowledge } = useAchievements();
+  const { active } = useJourney();
+  const { training, extras } = useContent();
+  const { badges } = useConfig();
+  const styles = useStyles();
+  const badge = badges.find(({ key, goals }) => goals.some((_, tier) => key + tier === pending[0]));
+  if (!badge || blocked || active) return null;
+  const tier = badge.goals.findIndex((_, index) => badge.key + index === pending[0]);
+  const { name, detail } = extras.badgesCopy[badge.key];
+  return (
+    <Modal transparent animationType="fade" onRequestClose={acknowledge}>
+      <View style={styles.overlay}>
+        <Box style={styles.modal}>
+          <ScrollView contentContainerStyle={styles.details}>
+            <CustomText accessibilityRole="header" style={styles.value}>
+              {training.congratulations}
+            </CustomText>
+            <Illustrations.Badge group={badge.key} tier={tier} icon={badge.icon} earned />
+            <CustomText style={styles.subtitle}>{name}</CustomText>
+            <CustomText style={styles.meta}>
+              {[
+                badge.goals.length > 1 ? extras.tiers[tier] : null,
+                extras.progress(badge.goals[tier], badge.goals[tier]),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </CustomText>
+            <CustomText style={styles.explain}>{detail}</CustomText>
+          </ScrollView>
+          <Button icon={pending.length > 1 ? "ArrowRight" : "Check"} onPress={acknowledge}>
+            {pending.length > 1 ? training.next : training.done}
+          </Button>
+        </Box>
+      </View>
+    </Modal>
+  );
+};

@@ -217,15 +217,14 @@ export const MeasurementCard = ({
   const { options } = usePreferences();
   const { extras } = useContent();
   const water = kind === Constants.MetricKinds.WATER;
+  const { metricStyles } = useConfig();
+  const { icon, tone } = metricStyles[kind];
+  const Icon = Icons[icon];
   return (
     <Box style={styles.row}>
       <View style={styles.summary}>
         <View style={styles.heading}>
-          {water ? (
-            <Icons.Drop size={19} color={colors.sky} />
-          ) : (
-            <Icons.Scale size={19} color={colors.accent} />
-          )}
+          <Icon size={19} color={colors[tone]} />
           <CustomText style={styles.cardTitle}>{log.kinds[kind]}</CustomText>
         </View>
         <CustomText style={entry || water ? styles.value : styles.detail}>
@@ -239,7 +238,7 @@ export const MeasurementCard = ({
         </CustomText>
       </View>
       <Button
-        tone={water ? "sky" : "accent"}
+        tone={tone}
         accessibilityLabel={water ? log.waterAction : entry ? log.editWeight : log.weightAction}
         appearance={entry && !water ? "secondary" : "solid"}
         pressableStyle={styles.trailing}

@@ -18,3 +18,5 @@ export * from "./Nutrition/RecipeBrowser";
 export * from "./Badges";
 export * from "./ShoppingList";
 export * from "./KitchenSection";
+export * from "./Templates";
+export * from "./WorkoutBrowser";

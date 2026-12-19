@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CustomPressable, CustomText } from "./Primitives";
 
-import { Constants } from "@/services";
+import { Constants, Utils } from "@/services";
 import { createThemedStyles, useTheme, useContent } from "@/hooks";
 import { LogEditorScreen } from "../LogEditor/LogEditorScreen";
 import { RemoveLogEntryScreen } from "../LogEditor/RemoveLogEntryScreen";
@@ -28,6 +28,10 @@ type Props = {
 export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled = false }: Props) => {
   const { colors } = useTheme();
   const styles = useStyles();
+  const removal = id === Constants.Screens.REMOVE_LOG_ENTRY;
+  const { icon, tone } = screenProps.form.style;
+  const Icon = removal ? Icons.Trash : Icons[icon];
+  const tint = removal ? colors.crimson : colors[tone];
   const SheetContent = id === Constants.Screens.LOG_EDITOR ? LogEditorScreen : RemoveLogEntryScreen;
   const { sheet: content } = useContent();
   const sheet = useRef<ExternalBottomSheet>(null);
@@ -74,7 +78,7 @@ export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled
           topInset={top}
           backdropComponent={renderBackdrop}
           backgroundStyle={styles.background}
-          handleIndicatorStyle={styles.handle}
+          handleIndicatorStyle={[styles.handle, { backgroundColor: tint }]}
           keyboardBehavior="interactive"
           keyboardBlurBehavior="restore"
           android_keyboardInputMode="adjustResize"
@@ -88,7 +92,16 @@ export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled
             ]}
             keyboardShouldPersistTaps="handled"
           >
-            <View style={styles.header}>
+            <View style={[styles.header, { paddingLeft: Constants.CARD_PADDING, paddingVertical: 10 }]}>
+              <View
+                style={{
+                  padding: 12,
+                  borderRadius: 17,
+                  backgroundColor: Utils.mix(colors.surface, tint, 0.13),
+                }}
+              >
+                <Icon size={26} color={tint} />
+              </View>
               <CustomText accessibilityRole="header" style={styles.title}>
                 {title}
               </CustomText>
@@ -120,7 +133,7 @@ const useStyles = createThemedStyles((colors) =>
       alignItems: "center",
       gap: 12,
     },
-    title: { flex: 1, fontSize: 22, fontWeight: "600", paddingHorizontal: Constants.CARD_PADDING },
+    title: { flex: 1, fontSize: 22, fontWeight: "600", paddingHorizontal: 0 },
     close: {
       alignItems: "center",
       justifyContent: "center",

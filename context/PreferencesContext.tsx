@@ -7,8 +7,8 @@ type State = {
   options: Preferences;
   saving: boolean;
   error: boolean;
-  update: (patch: Partial<Preferences>) => Promise<void>;
-  toggle: (list: "favourites" | "shopping", id: string) => void;
+  update: (patch: Partial<Preferences>) => Promise<boolean>;
+  toggle: (list: "workouts" | "favourites" | "shopping", id: string) => void;
 };
 
 const defaults = ConfigService.defaults.preferences;
@@ -16,7 +16,9 @@ const PreferencesContext = createContext<State>({
   options: defaults,
   saving: false,
   error: false,
-  async update() {},
+  async update() {
+    return false;
+  },
   toggle() {},
 });
 
@@ -39,7 +41,19 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         const next = { ...defaults };
         for (const key of Object.keys(defaults) as (keyof Preferences)[]) {
           const value = saved[key];
-          if (key === "favourites" || key === "shopping") {
+          if (key === "templates") {
+            if (Array.isArray(value))
+              next.templates = value.filter(
+                (t) =>
+                  t &&
+                  Object.prototype.hasOwnProperty.call(ConfigService.defaults.entryStyles, t.kind) &&
+                  typeof t.name === "string" &&
+                  typeof t.key === "string" &&
+                  typeof t.notes === "string" &&
+                  Number.isFinite(t.value) &&
+                  t.value >= 0,
+              );
+          } else if (key === "workouts" || key === "favourites" || key === "shopping") {
             if (Array.isArray(value)) next[key] = value.filter((v) => typeof v === "string");
           } else if (key === "rating") {
             if (Number.isInteger(value) && value >= 0 && value <= 5) next.rating = value;
@@ -61,7 +75,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     };
   }, []);
   async function update(patch: Partial<Preferences>) {
-    if (pending.current) return;
+    if (pending.current) return false;
     pending.current = true;
     setSaving(true);
     setError(false);
@@ -69,14 +83,16 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     try {
       await databaseService.execute(Queries.options.save, JSON.stringify(next));
       setOptions(next);
+      return true;
     } catch {
       setError(true);
+      return false;
     } finally {
       pending.current = false;
       setSaving(false);
     }
   }
-  function toggle(list: "favourites" | "shopping", id: string) {
+  function toggle(list: "workouts" | "favourites" | "shopping", id: string) {
     const values = options[list];
     void update({
       [list]: values.includes(id) ? values.filter((value) => value !== id) : [...values, id],

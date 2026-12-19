@@ -73,10 +73,10 @@ export const MealsSection = () => {
 
 export const AddFoodSection = () => {
   const { logMeals, entryStyles } = useConfig();
-  const { log } = useContent();
+  const { log, training } = useContent();
   const { openEditor } = useLogView();
   return (
-    <Section title={log.sections.addFood}>
+    <Section title={training.createMeal}>
       <Box>
         {logMeals.map((meal, index) => (
           <ActionRow
@@ -85,7 +85,7 @@ export const AddFoodSection = () => {
             add
             divider={index > 0}
             label={log.kinds[meal]}
-            onPress={() => openEditor({ kind: meal, named: true })}
+            onPress={() => openEditor({ kind: meal, named: true, create: true })}
           />
         ))}
       </Box>

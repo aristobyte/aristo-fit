@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 
-export default function GoalsLayout() {
+export default function WorkoutLayout() {
   return (
     <Stack screenOptions={{ headerShown: false, headerShadowVisible: false }}>
       <Stack.Screen

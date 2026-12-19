@@ -5,7 +5,7 @@ enum Screens {
   DASHBOARD = "dashboard",
   DISCOVER = "discover",
   LOG = "log",
-  GOALS = "goals",
+  WORKOUT = "workout",
   SETTINGS = "settings",
   USER = "user",
   LOG_EDITOR = "log-editor",
@@ -141,6 +141,8 @@ export const Constants = class Constants {
   static readonly SWIPE_PAGE_DISTANCE = 45;
 
   static readonly DISPLAY_NAME_MAX_LENGTH = 60;
+  static readonly WORKOUT_PAGE_SIZE = 12;
+  static readonly NOTES_MAX_LENGTH = 1500;
   static readonly RECIPE_PAGE_SIZE = 16;
   static readonly LOG_NAME_MAX_LENGTH = 100;
   static readonly LOG_VALUE_MAX_LENGTH = 10;

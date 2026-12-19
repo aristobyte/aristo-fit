@@ -5,9 +5,10 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react-nativ
 import type { ReactElement } from "react";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
-import { DashboardScreen, DiscoverScreen, LogScreen } from "@/screens";
-
+import { PreferencesProvider } from "@/context";
+import { AddScreen, WorkoutScreen, DashboardScreen, DiscoverScreen, LogScreen } from "@/screens";
 import {
+  databaseService,
   Constants,
   ThemeService,
   Utils,
@@ -16,6 +17,8 @@ import {
   PlanService,
   LogService,
 } from "@/services";
+import { DailyLog, RecipeDetails } from "@/components";
+
 import { EN_GB } from "@/content";
 
 jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {
@@ -86,7 +89,8 @@ jest.mock("@gorhom/bottom-sheet", () => {
   };
 });
 
-jest.mock("expo-router", () => ({ useFocusEffect: jest.fn(), useRouter: jest.fn() }));
+const mockPush = jest.fn();
+jest.mock("expo-router", () => ({ useFocusEffect: jest.fn(), useRouter: () => ({ push: mockPush }) }));
 jest.mock("@/services", () => ({
   ...jest.requireActual("@/services"),
   LogService: {
@@ -275,10 +279,17 @@ test("searches across categories and logs the recipe nutrients", async () => {
   const meal = recipes.find((item) => item.name.startsWith("Teriyaki"))!;
   const entry = { ...meal.defaults, kind: meal.kind };
   jest.mocked(LogService.saveLog).mockResolvedValue({ ...entry, id: 21 });
-  renderLog(<DiscoverScreen />);
+  const browser = renderLog(<DiscoverScreen />);
   fireEvent.changeText(await screen.findByLabelText("Search recipes"), "salmon");
   fireEvent.press(screen.getByLabelText(meal.name));
-  expect(screen.getByText("How to cook")).toBeVisible();
+  expect(mockPush).toHaveBeenCalledWith({ pathname: "/recipe/[id]", params: { id: meal.id } });
+  browser.unmount();
+  renderLog(
+    <DailyLog>
+      <RecipeDetails id={meal.id} />
+    </DailyLog>,
+  );
+  expect(await screen.findByText("How to cook")).toBeVisible();
   fireEvent.press(screen.getByText("Salmon fillet"));
   expect(screen.getByRole("checkbox", { checked: true })).toBeVisible();
   fireEvent.press(screen.getByText("Log this meal"));
@@ -300,4 +311,67 @@ test("rings count food only and flag older calorie-only entries", async () => {
   expect(screen.getByLabelText(/Protein, 12.6/)).toBeVisible();
   expect(screen.getByLabelText(/Water, 400/)).toBeVisible();
   expect(screen.getByText(/Partial totals/)).toBeVisible();
+});
+
+test.each([
+  ["Breakfast", "breakfast", "Fruit toast"],
+  [EN_GB.training.createWorkout, "exercise", "Easy gym session"],
+])("creates %s and logs without dismissing or saving twice", async (label, kind, name) => {
+  const { training } = EN_GB;
+  let stored = "{}";
+  jest.mocked(LogService.readLog).mockResolvedValue([]);
+  jest.spyOn(databaseService, "queryOne").mockImplementation(async () => ({ value: stored }));
+  jest.spyOn(databaseService, "execute").mockImplementation(async (_, value) => {
+    stored = String(value);
+    return { changes: 1, lastInsertRowId: 1 };
+  });
+  jest.mocked(LogService.saveLog).mockImplementation(async (_, entry) => ({ ...entry, id: 1 }));
+  const show = () =>
+    renderLog(
+      <PreferencesProvider>
+        <AddScreen />
+      </PreferencesProvider>,
+    );
+  const first = show();
+  fireEvent.press(await screen.findByLabelText(label));
+  fireEvent.changeText(screen.getByLabelText("Name"), name);
+  fireEvent.changeText(
+    screen.getByLabelText(kind === "exercise" ? "Calories burned (kcal)" : "Calories (kcal)"),
+    "180",
+  );
+  fireEvent.changeText(screen.getByLabelText(training.notes), "Make it mine");
+  if (kind === "exercise") {
+    fireEvent.press(screen.getByText(training.select));
+    fireEvent.changeText(screen.getByLabelText(training.search), "bird dog");
+    fireEvent.press(screen.getByLabelText("Bird dog"));
+    expect(screen.getByLabelText(training.notes)).toHaveDisplayValue("Make it mine\nBird dog");
+  }
+  fireEvent.press(screen.getByText(training.save));
+  await screen.findByText(training.stored);
+  expect(LogService.saveLog).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByText(training.log));
+  expect(await screen.findByText(training.logged)).toBeDisabled();
+  expect(screen.getByLabelText("Close sheet")).toBeVisible();
+  expect(LogService.saveLog).toHaveBeenCalledWith("2026-12-13", { name, value: 180, kind }, undefined);
+  expect(databaseService.execute).toHaveBeenCalledTimes(1);
+  first.unmount();
+  show();
+  expect(await screen.findByText(name)).toBeVisible();
+  expect(screen.getByText(/Make it mine/)).toBeVisible();
+});
+test("finds a workout, saves it and opens the prefilled exercise editor", async () => {
+  jest.mocked(LogService.readLog).mockResolvedValue([]);
+  jest.spyOn(databaseService, "queryOne").mockResolvedValue(null);
+  jest.spyOn(databaseService, "execute").mockResolvedValue({ changes: 1, lastInsertRowId: 1 });
+  renderLog(
+    <PreferencesProvider>
+      <WorkoutScreen />
+    </PreferencesProvider>,
+  );
+  fireEvent.changeText(await screen.findByLabelText(EN_GB.training.search), "bird dog");
+  fireEvent.press(screen.getByLabelText("Bird dog"));
+  fireEvent.press(screen.getByText(EN_GB.training.saveWorkout));
+  expect(await screen.findByText(EN_GB.training.unsave)).toBeVisible();
+  fireEvent.press(screen.getByText(EN_GB.training.logWorkout));
+  expect(screen.getByLabelText("Name")).toHaveDisplayValue("Bird dog");
 });

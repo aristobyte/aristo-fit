@@ -1,3 +1,5 @@
+import { useRouter } from "expo-router";
+import { OriginLabel, Templates } from "../Templates";
 import { usePreferences } from "@/context";
 import type { Recipe } from "@/types";
 import { Icons } from "@/icons";
@@ -5,37 +7,23 @@ import { useState } from "react";
 import { Image, ScrollView, StyleSheet, View } from "react-native";
 
 import { Constants, Utils } from "@/services";
-import {
-  createThemedStyles,
-  useTheme,
-  useLogView,
-  useContent,
-  useConfig,
-  useRecipes,
-} from "@/hooks";
+import { createThemedStyles, useTheme, useLogView, useContent, useConfig, useRecipes } from "@/hooks";
 import { Box } from "../Box";
-import {
-  Button,
-  CustomInput,
-  CustomPressable,
-  CustomText,
-  Section,
-} from "../ui";
+import { Button, CustomInput, CustomPressable, CustomText, Section } from "../ui";
 
-const RecipeDetails = ({
-  meal,
-  close,
-}: {
-  meal: Recipe;
-  close: () => void;
-}) => {
+export const RecipeDetails = ({ id }: { id: string }) => {
+  const meal = useRecipes().find((item) => item.id === id);
+  const { extras } = useContent();
+  return meal ? <RecipeContent key={id} meal={meal} /> : <CustomText>{extras.noMatches}</CustomText>;
+};
+const RecipeContent = ({ meal }: { meal: Recipe }) => {
   const { colors } = useTheme();
   const styles = useStyles();
   const { library, nutrition, extras: copy } = useContent();
   const { options, toggle, saving, error } = usePreferences();
   const saved = options.favourites.includes(meal.id);
   const added = options.shopping.includes(meal.id);
-  const { nutrientKeys } = useConfig();
+  const { nutrientKeys, entryStyles } = useConfig();
   const { openEditor } = useLogView();
   const [width, setWidth] = useState(0);
   const [checked, setChecked] = useState<string[]>([]);
@@ -43,10 +31,9 @@ const RecipeDetails = ({
   return (
     <Section title={name}>
       <View style={styles.toolbar}>
-        <Button appearance="quiet" pressableStyle={styles.back} onPress={close}>
-          {library.back}
-        </Button>
+        <OriginLabel />
         <Button
+          icon="Heart"
           appearance={saved ? "secondary" : "solid"}
           disabled={saving}
           onPress={() => toggle("favourites", meal.id)}
@@ -56,11 +43,7 @@ const RecipeDetails = ({
       </View>
       {error && <CustomText accessibilityRole="alert">{copy.error}</CustomText>}
       <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-        <ScrollView
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-        >
+        <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
           {meal.images.map((image, index) => (
             <Image
               key={index}
@@ -72,29 +55,29 @@ const RecipeDetails = ({
         </ScrollView>
       </View>
       <Box>
-        <CustomText style={styles.title}>
-          {library.serving(meal.duration, defaults.value)}
-        </CustomText>
+        <CustomText style={styles.title}>{library.serving(meal.duration, defaults.value)}</CustomText>
         <View style={styles.grid}>
           {nutrientKeys.map((key) => (
             <View key={key}>
-              <CustomText style={styles.meta}>
-                {nutrition.nutrients[key]}
-              </CustomText>
-              <CustomText style={styles.title}>
-                {nutrition.grams(defaults[key])}
-              </CustomText>
+              <CustomText style={styles.meta}>{nutrition.nutrients[key]}</CustomText>
+              <CustomText style={styles.title}>{nutrition.grams(defaults[key])}</CustomText>
             </View>
           ))}
         </View>
         <CustomText style={styles.meta}>{library.estimates}</CustomText>
-        <Button onPress={() => openEditor({ kind, named: true, defaults })}>
+        <Button
+          icon="CirclePlus"
+          tone={entryStyles[kind].tone}
+          onPress={() => openEditor({ kind, named: true, defaults })}
+        >
           {library.log}
         </Button>
       </Box>
       <Section title={library.shopping}>
         <Box>
           <Button
+            icon="CheckList"
+            tone="mint"
             appearance="secondary"
             disabled={saving}
             onPress={() => toggle("shopping", meal.id)}
@@ -111,11 +94,7 @@ const RecipeDetails = ({
                 accessibilityState={{ checked: done }}
                 style={styles.row}
                 onPress={() =>
-                  setChecked(
-                    done
-                      ? checked.filter((item) => item !== key)
-                      : [...checked, key],
-                  )
+                  setChecked(done ? checked.filter((item) => item !== key) : [...checked, key])
                 }
               >
                 {done ? (
@@ -123,9 +102,7 @@ const RecipeDetails = ({
                 ) : (
                   <Icons.Circle color={colors.accent} size={20} />
                 )}
-                <CustomText style={[styles.flex, done && styles.done]}>
-                  {label}
-                </CustomText>
+                <CustomText style={[styles.flex, done && styles.done]}>{label}</CustomText>
                 <CustomText>{nutrition.grams(grams)}</CustomText>
               </CustomPressable>
             );
@@ -140,23 +117,14 @@ const RecipeDetails = ({
               <CustomText style={styles.flex}>{step}</CustomText>
             </View>
           ))}
-          {meal.safety && (
-            <CustomText style={styles.meta}>{meal.safety}</CustomText>
-          )}
+          {meal.safety && <CustomText style={styles.meta}>{meal.safety}</CustomText>}
         </Box>
       </Section>
-      <Button appearance="secondary" onPress={close}>
-        {library.close}
-      </Button>
     </Section>
   );
 };
 
-export const RecipeBrowser = ({
-  savedOnly = false,
-}: {
-  savedOnly?: boolean;
-}) => {
+export const RecipeBrowser = ({ savedOnly = false }: { savedOnly?: boolean }) => {
   const { options } = usePreferences();
   const { extras: copy } = useContent();
   const [saved, showSaved] = useState(savedOnly);
@@ -166,30 +134,18 @@ export const RecipeBrowser = ({
   const reset = () => setLimit(Constants.RECIPE_PAGE_SIZE);
   const styles = useStyles();
   const { colors } = useTheme();
-  const { scrollToTop } = useLogView();
+  const router = useRouter();
   const { library, categories, plan } = useContent();
   const recipes = useRecipes();
-  const [selectedId, setSelected] = useState<Recipe["id"]>();
-  const selected = recipes.find((meal) => meal.id === selectedId);
-  const select = (recipe?: Recipe) => {
-    scrollToTop();
-    setSelected(recipe?.id);
-  };
-  const [category, choose] = useState<Recipe["kind"]>(
-    Constants.EntryKinds.BREAKFAST,
-  );
+  const [category, choose] = useState<Recipe["kind"]>(Constants.EntryKinds.BREAKFAST);
   const [query, search] = useState("");
-  const filtered =
-    saved && !query.trim()
-      ? recipes
-      : Utils.filterRecipes(recipes, category, query);
+  const filtered = saved && !query.trim() ? recipes : Utils.filterRecipes(recipes, category, query);
   const matches = filtered.filter(
-    (meal) =>
-      (!saved || options.favourites.includes(meal.id)) &&
-      (!quick || meal.minutes <= 20),
+    (meal) => (!saved || options.favourites.includes(meal.id)) && (!quick || meal.minutes <= 20),
   );
-  if (selected)
-    return <RecipeDetails meal={selected} close={() => select(undefined)} />;
+  const mine = options.templates.filter((t) => t.kind !== "exercise");
+  const own =
+    saved && !quick ? mine.filter((t) => t.name.toLowerCase().includes(query.trim().toLowerCase())) : [];
   return (
     <Section title={savedOnly ? copy.favourites : library.title}>
       <View style={styles.searchBar}>
@@ -210,11 +166,12 @@ export const RecipeBrowser = ({
           <Button
             appearance={saved ? "solid" : "secondary"}
             onPress={() => {
+              if (!saved) setQuick(false);
               showSaved(!saved);
               reset();
             }}
           >
-            {copy.savedCount(options.favourites.length)}
+            {copy.savedCount(options.favourites.length + mine.length)}
           </Button>
         )}
         <Button
@@ -246,22 +203,19 @@ export const RecipeBrowser = ({
                   search("");
                 }}
               >
-                <CustomText style={active && styles.dark}>
-                  {categories[key]}
-                </CustomText>
+                <CustomText style={active && styles.dark}>{categories[key]}</CustomText>
               </CustomPressable>
             );
           })}
         </ScrollView>
       )}
-      <CustomText style={styles.meta}>
-        {copy.resultCount(matches.length)}
-      </CustomText>
+      <CustomText style={styles.meta}>{copy.resultCount(matches.length + own.length)}</CustomText>
+      <Templates items={own} />
       <View style={styles.grid}>
         {matches.slice(0, limit).map((meal) => (
           <CustomPressable
             key={meal.id}
-            onPress={() => select(meal)}
+            onPress={() => router.push({ pathname: "/recipe/[id]", params: { id: meal.id } })}
             accessibilityLabel={meal.name}
             style={({ pressed }) => [
               styles.card,
@@ -276,10 +230,9 @@ export const RecipeBrowser = ({
               resizeMode="cover"
             />
             <View style={[styles.caption, options.compact && styles.grow]}>
+              <OriginLabel />
               <View style={styles.time}>
-                {options.favourites.includes(meal.id) && (
-                  <Icons.Heart color={colors.accent} size={15} />
-                )}
+                {options.favourites.includes(meal.id) && <Icons.Heart color={colors.accent} size={15} />}
                 <Icons.Clock size={15} color={colors.secondaryText} />
                 <CustomText style={styles.meta} numberOfLines={2}>
                   {meal.duration}
@@ -294,19 +247,14 @@ export const RecipeBrowser = ({
             </View>
           </CustomPressable>
         ))}
-        {!matches.length && (
+        {!matches.length && !own.length && (
           <CustomText>
-            {saved && !options.favourites.length
-              ? copy.noFavourites
-              : copy.noMatches}
+            {saved && !options.favourites.length && !mine.length ? copy.noFavourites : copy.noMatches}
           </CustomText>
         )}
       </View>
       {limit < matches.length && (
-        <Button
-          appearance="secondary"
-          onPress={() => setLimit(limit + Constants.RECIPE_PAGE_SIZE)}
-        >
+        <Button appearance="secondary" onPress={() => setLimit(limit + Constants.RECIPE_PAGE_SIZE)}>
           {copy.more}
         </Button>
       )}
@@ -344,7 +292,7 @@ const useStyles = createThemedStyles((colors) =>
       gap: 5,
       alignItems: "center",
     },
-    back: { alignSelf: "flex-start", paddingHorizontal: 0 },
+
     chips: { gap: 8 },
     chip: {
       paddingHorizontal: 15,
@@ -370,7 +318,7 @@ const useStyles = createThemedStyles((colors) =>
     pressed: { opacity: 0.75 },
     photo: {
       width: "100%",
-      height: "100%",
+
       aspectRatio: 1,
       borderRadius: 12,
     },

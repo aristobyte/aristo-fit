@@ -119,7 +119,7 @@ export const extras = {
   showAll: "All",
   how: "How badges work",
   rules:
-    "Based on your saved log and current plan. Nutrition milestones count days with breakfast, lunch and dinner, complete values and totals within 90–100% of target. Water counts at or above target. Streaks use consecutive calendar days. Weight milestones apply only towards a chosen weight-loss goal.",
+    "Earned badges stay in your collection. Progress uses your saved log and current plan. Nutrition milestones count days with breakfast, lunch and dinner, complete values and totals within 90–100% of target. Water counts at or above target. Streaks use consecutive calendar days. Weight milestones apply only towards a chosen weight-loss goal.",
   nothing: "No badges in this group yet.",
   loading: "Loading your progress…",
   loadFailed: "Couldn’t read your log.",

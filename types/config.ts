@@ -1,7 +1,7 @@
 import type { Icons } from "@/icons";
 import type { Preferences } from "./preferences";
 import type { Content, ContentPath } from "@/content";
-import type { EntryKind, Nutrient } from "./log";
+import type { MetricKind, EntryKind, Nutrient } from "./log";
 import type { AccentTone, Palette } from "./theme";
 import type { DailyTargets, MealSlot, PlanType } from "./plan";
 import type { FoodTable, RecipeDefinition } from "./recipe";
@@ -34,6 +34,7 @@ export type BadgeKey = keyof Content["extras"]["badgesCopy"];
 export type BadgeGroup = { key: BadgeKey; icon: keyof typeof Icons; goals: readonly number[] };
 type SectionStyle = { icon: keyof typeof Icons; tone: AccentTone };
 export interface AppConfig {
+  readonly metricStyles: Readonly<Record<MetricKind, SectionStyle>>;
   readonly entryStyles: Readonly<Record<EntryKind, SectionStyle>>;
   readonly profileStats: readonly (SectionStyle & { key: "days" | "meals" | "workouts" | "streak" })[];
   readonly badges: readonly BadgeGroup[];

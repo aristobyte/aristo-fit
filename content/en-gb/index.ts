@@ -1,4 +1,5 @@
-import {extras} from "./extras";
+import { training } from "./training";
+import { extras } from "./extras";
 import type { LogKind } from "@/types";
 import { questions, units } from "./onboarding";
 import { plans, guidance } from "./plans";
@@ -15,6 +16,7 @@ const date = new Intl.DateTimeFormat("en-GB", {
 export const EN_GB = {
   ...questions,
   extras,
+  training,
   units,
   plans,
   guidance,
@@ -30,7 +32,7 @@ export const EN_GB = {
     dashboard: "Dashboard",
     log: "Log",
     add: "Add",
-    goals: "Goals",
+    workout: "Workout",
     discover: "Discover",
     settings: "Settings",
     user: "User",
@@ -134,8 +136,7 @@ export const EN_GB = {
       burned: "Calories burned (kcal)",
       calories: "Calories (kcal)",
       nameRequired: "Enter a name.",
-      invalidWeight:
-        "Enter a weight greater than zero, with up to two decimal places.",
+      invalidWeight: "Enter a weight greater than zero, with up to two decimal places.",
       requiredPositive: "Enter a whole number greater than zero.",
       requiredNonNegative: "Enter zero or a positive whole number.",
       saveError: "Could not save this entry. Try again.",
@@ -170,7 +171,7 @@ export const EN_GB = {
       return `Profile · ${name}`;
     },
     openProfile: "Open profile",
-    openGoals: "Open goals",
+    openWorkout: "Open workout",
     dataAndUnits: "Data and units",
     support: "Support",
     storedLocally: "Your log and profile are stored on this device.",

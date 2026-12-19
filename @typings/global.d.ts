@@ -4,9 +4,9 @@ declare global {
     dashboard: undefined;
     log: undefined;
     add: undefined;
-    goals: undefined;
+    workout: undefined;
     discover: undefined;
-    "disover/[id]": { postId: string };
+    "recipe/[id]": { id: string };
   };
   type AppNavigationProps = StackNavigationProp<RootStackParamList>;
 }

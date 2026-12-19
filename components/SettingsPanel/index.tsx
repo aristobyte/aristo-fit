@@ -56,10 +56,10 @@ export const SettingsPanel = () => {
           />
           <ActionRow
             divider
-            icon="Crown"
-            label={settings.openGoals}
-            detail={log.kinds.budget}
-            onPress={() => router.navigate("/goals")}
+            icon="Dumbbell"
+            label={settings.openWorkout}
+            detail={log.sections.activity}
+            onPress={() => router.navigate("/workout")}
           />
         </Box>
       </Section>

@@ -18,6 +18,8 @@ export type SheetScreenProps = Omit<LogSheetScreenProps, "dismiss">;
 export interface Editor {
   kind: LogKind;
   named: boolean;
+  create?: boolean;
+  notes?: string;
   entry?: LogEntry;
   defaults?: Omit<LogEntry, "id" | "kind">;
 }

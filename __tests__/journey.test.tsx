@@ -39,6 +39,7 @@ function start() {
     "user/_layout": () => <Slot />,
     "(tabs)/dashboard": Dashboard,
     "user/plan": PlanScreen,
+    "recipe/[id]": () => null,
     settings: () => null,
   });
 }

@@ -56,6 +56,8 @@ export interface IConstants {
   readonly SWIPE_PAGE_DISTANCE: number;
 
   readonly DISPLAY_NAME_MAX_LENGTH: number;
+  readonly NOTES_MAX_LENGTH: number;
+  readonly WORKOUT_PAGE_SIZE: number;
   readonly RECIPE_PAGE_SIZE: number;
   readonly LOG_NAME_MAX_LENGTH: number;
   readonly LOG_VALUE_MAX_LENGTH: number;

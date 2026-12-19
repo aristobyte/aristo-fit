@@ -3,8 +3,8 @@ import { AchievementsSection, ProfilePlan, UserWidget, ScreenBody, KitchenSectio
 export const UserScreen = () => (
   <ScreenBody>
     <UserWidget />
-    <AchievementsSection preview />
     <KitchenSection />
     <ProfilePlan />
+    <AchievementsSection preview />
   </ScreenBody>
 );

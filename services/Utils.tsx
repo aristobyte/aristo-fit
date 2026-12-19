@@ -70,7 +70,7 @@ export const Utils = class Utils {
       weekend: 0,
       weekday: 0,
       balance: 0,
-      saved: options.favourites.length,
+      saved: options.favourites.length + options.templates.filter(t => t.kind !== "exercise").length,
       pair: 0,
       weeks: 0,
       months: 0,
@@ -308,8 +308,8 @@ export const Utils = class Utils {
         return <Icons.Salad {...props} />;
       case Constants.Screens.ADD:
         return <Icons.CirclePlus {...props} />;
-      case Constants.Screens.GOALS:
-        return <Icons.Crown {...props} />;
+      case Constants.Screens.WORKOUT:
+        return <Icons.Dumbbell {...props} />;
       case Constants.Screens.DISCOVER:
         return <Icons.Map {...props} />;
       default:

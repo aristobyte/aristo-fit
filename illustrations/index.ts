@@ -1,3 +1,4 @@
+import { ExercisePose } from "./ExercisePose";
 import { Badge } from "./Badge";
 import { Dumbbell } from "./Dumbbell";
 import { Supper } from "./Supper";
@@ -13,6 +14,7 @@ import { Maintenance } from "./Maintenance";
 import { Endurance } from "./Endurance";
 
 export const Illustrations = {
+  ExercisePose,
   Badge,
   AristoFit,
   Dumbbell,

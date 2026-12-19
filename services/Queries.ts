@@ -47,6 +47,10 @@ export const Queries = class Queries {
        ON CONFLICT(day, kind) WHERE name IS NULL DO UPDATE SET value = excluded.value
        RETURNING id, kind, name, value`,
   } as const;
+  static readonly achievements = {
+    read: "SELECT value FROM preferences WHERE key = 'achievements'",
+    save: "INSERT INTO preferences (key, value) VALUES ('achievements', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+  };
   static readonly options = {
     read: "SELECT value FROM preferences WHERE key = 'options'",
     save: "INSERT INTO preferences (key, value) VALUES ('options', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
