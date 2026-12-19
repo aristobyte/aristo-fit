@@ -1,8 +1,8 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useContent, useTheme } from "@/hooks";
 import { Icons } from "@/icons";
 import { Constants, ThemeService } from "@/services";
-import { CustomText, Section } from "../ui";
+import { CustomPressable as Pressable, CustomText, Section } from "../ui";
 
 export const ThemePicker = () => {
   const { settings } = useContent();
@@ -30,7 +30,12 @@ export const ThemePicker = () => {
               ]}
             >
               <CustomText style={{ color: preview.text }}>{settings.themes[option]}</CustomText>
-              {selected && <Icons.Check color={preview.accent} size={20} />}
+              {selected &&
+                (saving ? (
+                  <ActivityIndicator color={preview.accent} />
+                ) : (
+                  <Icons.Check color={preview.accent} size={20} />
+                ))}
             </Pressable>
           );
         })}

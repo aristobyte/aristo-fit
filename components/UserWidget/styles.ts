@@ -8,7 +8,5 @@ export const useStyles = createThemedStyles((colors) =>
     title: { color: colors.text, fontSize: 22, fontWeight: "600" },
     detail: { color: colors.secondaryText, fontSize: 14 },
     avatar: { width: 68, height: 68, borderRadius: 34, backgroundColor: colors.background },
-    edit: { alignSelf: "flex-end" },
-    actions: { justifyContent: "flex-end", flexDirection: "row", flexWrap: "wrap", gap: 8 },
   }),
 );

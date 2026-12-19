@@ -6,7 +6,7 @@ export const onboarding = {
   goal: "What’s your main goal?",
   intro: "Choose a plan to start. You can change it later in your profile.",
   targetIntro:
-    "Use targets you already know, or simply log meals. You can revisit these choices in My plan.",
+    "Use targets you already know, or simply log meals. You can revisit these choices in Edit profile.",
   noTargets: "Track without targets",
   setTargets: "Set my daily targets",
   missing: "Select all six targets to finish.",
@@ -28,8 +28,8 @@ export const plan = {
   choose: "Choose a plan",
   empty: "You haven’t chosen a plan yet",
   emptyDetail: "Pick a goal and personalise your plan in a few steps.",
-  restart: "Restart questionnaire",
-  restartDetail: "Your plan stays active until you finish a new one.",
+  restart: "Change plan",
+  restartDetail: "Switch goals without re-entering your profile or measurements.",
   daily: "Daily targets",
   schedule: "Meal schedule",
   weekdays: "Weekdays",
@@ -63,12 +63,12 @@ export const nutrition = {
   water: "Water",
   nutrients: { protein: "Protein", carbs: "Carbs", fat: "Fat", fibre: "Fibre" },
   grams: (amount: number) => `${amount} g`,
-  input: (name: string) => `${name} (g)`,
+  input: (name: string, unit = "g") => `${name} (${unit})`,
   of: (amount: number, unit: string) => `of ${amount} ${unit}`,
   progress: (label: string, amount: number, total: string) => `${label}, ${amount} ${total}`,
   partial: "Partial totals · Some foods have missing nutrient values.",
   optional: "Optional",
-  invalid: "Enter grams as positive numbers or leave blank.",
+  invalid: "Enter nutrient amounts as positive numbers or leave blank.",
 };
 
 export const library = {

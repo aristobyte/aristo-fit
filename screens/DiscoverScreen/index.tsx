@@ -1,9 +1,9 @@
 import { RecipeBrowser, RecentFoodsSection, DailyLog } from "@/components";
 
-export const DiscoverScreen = () => {
+export const DiscoverScreen = ({ initialType }: { initialType?: string } = {}) => {
   return (
     <DailyLog>
-      <RecipeBrowser />
+      <RecipeBrowser initialType={initialType} />
       <RecentFoodsSection />
     </DailyLog>
   );

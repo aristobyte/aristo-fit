@@ -48,7 +48,13 @@ export interface IUtils {
     foods: FoodTable,
   ): Omit<Recipe["defaults"], "name">;
   shoppingList(recipes: readonly Recipe[]): Recipe["ingredients"];
-  filterRecipes(recipes: readonly Recipe[], category: Recipe["kind"], query: string): Recipe[];
+  matchesMeal(kind: string, filter: string): boolean;
+  matchesWorkout(
+    item: { group?: string; equipment?: string },
+    type: string,
+    equipment?: string,
+  ): boolean;
+  filterRecipes(recipes: readonly Recipe[], category: Recipe["kind"] | "all", query: string): Recipe[];
   quoteIdentifier(name: string): string;
   bindFields(record: Record<string, unknown>): [string, SQLiteBindValue][];
   matchId(id: number, scope: Record<string, unknown>): { where: string; values: SQLiteBindValue[] };

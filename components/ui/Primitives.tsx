@@ -1,7 +1,9 @@
+import { IconActivation } from "@/icons";
+import { useMotion, useReducedMotion } from "@/context";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createThemedStyles, useTheme } from "@/hooks";
 
-import type { ComponentType, ReactNode } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import {
   Pressable,
   ScrollView,
@@ -21,8 +23,38 @@ export const CustomText = ({ style, ...props }: TextProps) => {
   return <Text {...props} style={[styles.text, style]} />;
 };
 
-export const CustomPressable = (props: PressableProps) => {
-  return <Pressable accessibilityRole="button" {...props} />;
+export const CustomPressable = ({
+  animate,
+  onPress,
+  ...props
+}: PressableProps & { animate?: boolean }) => {
+  const transition = useMotion();
+  const reduced = useReducedMotion();
+  const [pulse, setPulse] = useState(0);
+  const state = props.accessibilityState;
+  const active = state?.selected ?? state?.expanded ?? state?.checked;
+  return (
+    <IconActivation.Provider value={reduced ? false : active === undefined ? pulse : active === true}>
+      <Pressable
+        accessibilityRole="button"
+        {...props}
+        style={(state) => [
+          typeof props.style === "function" ? props.style(state) : props.style,
+          state.pressed && { opacity: 0.76 },
+        ]}
+        onPress={
+          onPress
+            ? (event) => {
+                if (animate ?? (state?.expanded !== undefined || state?.selected !== undefined))
+                  transition();
+                if (!reduced && active === undefined) setPulse((n) => n + 1);
+                onPress(event);
+              }
+            : undefined
+        }
+      />
+    </IconActivation.Provider>
+  );
 };
 
 export const CustomInput = ({

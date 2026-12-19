@@ -130,7 +130,7 @@ export const EntryCard = ({
           accessibilityLabel={exercise ? log.addExercise : log.addToMeal(title)}
           appearance={entries.length ? "secondary" : "solid"}
           pressableStyle={styles.trailing}
-          onPress={() => onEdit({ kind, named: true })}
+          onPress={() => onEdit({ kind, named: true, pick: true })}
         >
           {common.add}
         </Button>

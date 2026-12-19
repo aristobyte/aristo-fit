@@ -1,17 +1,19 @@
-import { useMemo } from "react";
+import { useMemo, useContext } from "react";
 import { RecipeService } from "@/services";
 import { useConfig } from "./useConfig";
-import { useContent } from "./useContent";
+import { ContentContext } from "@/context";
 
-export function useRecipes() {
+export function useRecipes(ids?: readonly string[]) {
   const { recipes, foods } = useConfig();
-  const content = useContent();
+  const content = useContext(ContentContext);
   return useMemo(
     function () {
-      return recipes.map(function (recipe) {
-        return RecipeService.localize(recipe, content, foods);
-      });
+      return (ids ? recipes.filter((recipe) => ids.includes(recipe.id)) : recipes).map(
+        function (recipe) {
+          return RecipeService.localize(recipe, content, foods);
+        },
+      );
     },
-    [recipes, foods, content],
+    [recipes, foods, content, ids],
   );
 }

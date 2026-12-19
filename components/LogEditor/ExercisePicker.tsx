@@ -3,7 +3,7 @@ import { useState } from "react";
 import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import { useContent, useExercises } from "@/hooks";
 import { Constants } from "@/services";
-import { ActionRow, CustomInput, Button } from "../ui";
+import { FilterResults, Reveal, ActionRow, CustomInput, Button } from "../ui";
 export const ExercisePicker = ({
   notes,
   onChange,
@@ -26,21 +26,22 @@ export const ExercisePicker = ({
   return (
     <>
       <Button
+        selected={expanded}
         icon={expanded ? "Times" : "Dumbbell"}
         appearance="secondary"
         onPress={() => show(!expanded)}
       >
         {expanded ? training.clear : training.select}
       </Button>
-      {expanded && (
-        <>
-          <CustomInput
-            as={BottomSheetTextInput}
-            accessibilityLabel={training.search}
-            placeholder={training.search}
-            value={query}
-            onChangeText={search}
-          />
+      <Reveal open={expanded}>
+        <CustomInput
+          as={BottomSheetTextInput}
+          accessibilityLabel={training.search}
+          placeholder={training.search}
+          value={query}
+          onChangeText={search}
+        />
+        <FilterResults criteria={[query]}>
           {!results.length && (
             <EmptyState
               compact
@@ -62,8 +63,8 @@ export const ExercisePicker = ({
               }}
             />
           ))}
-        </>
-      )}
+        </FilterResults>
+      </Reveal>
     </>
   );
 };

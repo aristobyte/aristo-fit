@@ -1,3 +1,4 @@
+import { Spinner } from "./ui/Spinner";
 import { EmptyState } from "./EmptyState";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -9,7 +10,7 @@ import { Utils } from "@/services";
 import { Button, CustomText, CustomPressable, Section } from "./ui";
 import { Box } from "./Box";
 export const ShoppingList = () => {
-  const { options, update, saving, error, toggle } = usePreferences();
+  const { options, loading, update, saving, error, toggle } = usePreferences();
   const router = useRouter();
   const { extras: copy, nutrition, common, diary, library } = useContent();
   const { colors } = useTheme();
@@ -36,7 +37,9 @@ export const ShoppingList = () => {
   }
   return (
     <Section title={copy.shopping}>
-      {meals.length ? (
+      {loading ? (
+        <Spinner />
+      ) : meals.length ? (
         <CustomText>{copy.listHint}</CustomText>
       ) : (
         !saving && (

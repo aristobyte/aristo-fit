@@ -1,3 +1,5 @@
+import { Spinner } from "./ui/Spinner";
+import { FilterResults } from "./ui/Motion";
 import { EmptyState } from "./EmptyState";
 import { Icons } from "@/icons";
 import { useCallback, useMemo, useState, useRef } from "react";
@@ -80,7 +82,7 @@ export const AchievementsSection = ({ preview = false }: { preview?: boolean }) 
         <Button onPress={() => readHistory()}>{copy.retry}</Button>
       </Box>
     );
-  if (!rows) return <CustomText>{copy.loading}</CustomText>;
+  if (!rows) return <Spinner label={copy.loading} />;
   return (
     <Section title={copy.badges}>
       {preview && (
@@ -111,6 +113,7 @@ export const AchievementsSection = ({ preview = false }: { preview?: boolean }) 
           {(["showAll", "earned", "locked"] as const).map((key) => (
             <Button
               key={key}
+              selected={filter === key}
               appearance={filter === key ? "solid" : "quiet"}
               onPress={() => {
                 setExpanded(true);
@@ -122,43 +125,45 @@ export const AchievementsSection = ({ preview = false }: { preview?: boolean }) 
             </Button>
           ))}
         </View>
-        {visible.length === 0 && (
-          <EmptyState
-            scene="badge"
-            title={diary.badges}
-            detail={copy.nothing}
-            action={{ label: copy.showAll, onPress: () => setFilter("showAll") }}
-          />
-        )}
-        <View style={styles.grid}>
-          {visible.map((item) => (
-            <CustomPressable
-              key={item.id}
-              accessibilityState={{ selected: current === item }}
-              accessibilityLabel={[
-                item.name,
-                item.rank,
-                item.earned ? copy.earned : copy.locked,
-                copy.progress(item.value, item.goal),
-                item.detail,
-              ].join(". ")}
-              onPress={() => select(selected === item.id ? undefined : item.id)}
-              style={[styles.tile, current === item && styles.selected]}
-            >
-              <Illustrations.Badge
-                group={item.key}
-                icon={item.icon}
-                tier={item.tier}
-                earned={item.earned}
-              />
-              <CustomText style={styles.name}>{item.name}</CustomText>
-              {!!item.rank && <CustomText style={styles.meta}>{item.rank}</CustomText>}
-              <CustomText style={styles.meta}>
-                {item.earned ? copy.earned : copy.progress(item.value, item.goal)}
-              </CustomText>
-            </CustomPressable>
-          ))}
-        </View>
+        <FilterResults criteria={[filter, expanded]}>
+          {visible.length === 0 && (
+            <EmptyState
+              scene="badge"
+              title={diary.badges}
+              detail={copy.nothing}
+              action={{ label: copy.showAll, onPress: () => setFilter("showAll") }}
+            />
+          )}
+          <View style={styles.grid}>
+            {visible.map((item) => (
+              <CustomPressable
+                key={item.id}
+                accessibilityState={{ selected: current === item }}
+                accessibilityLabel={[
+                  item.name,
+                  item.rank,
+                  item.earned ? copy.earned : copy.locked,
+                  copy.progress(item.value, item.goal),
+                  item.detail,
+                ].join(". ")}
+                onPress={() => select(selected === item.id ? undefined : item.id)}
+                style={[styles.tile, current === item && styles.selected]}
+              >
+                <Illustrations.Badge
+                  group={item.key}
+                  icon={item.icon}
+                  tier={item.tier}
+                  earned={item.earned}
+                />
+                <CustomText style={styles.name}>{item.name}</CustomText>
+                {!!item.rank && <CustomText style={styles.meta}>{item.rank}</CustomText>}
+                <CustomText style={styles.meta}>
+                  {item.earned ? copy.earned : copy.progress(item.value, item.goal)}
+                </CustomText>
+              </CustomPressable>
+            ))}
+          </View>
+        </FilterResults>
         {current && (
           <Modal transparent animationType="fade" onRequestClose={() => select(undefined)}>
             <View style={styles.overlay}>
@@ -196,6 +201,7 @@ export const AchievementsSection = ({ preview = false }: { preview?: boolean }) 
         )}
         {preview && (
           <Button
+            animate
             appearance="secondary"
             onPress={() => {
               setExpanded(!expanded);

@@ -1,9 +1,24 @@
+import type { Choices } from "./config";
+import type { Content } from "@/content";
 import type { RecentFood } from "./log";
-export type Template = RecentFood & { key: string; notes: string };
+export type WorkoutType = keyof Content["training"]["groups"] | "general";
+export type Equipment = keyof Content["training"]["equipment"];
+export type Template = RecentFood & {
+  key: string;
+  notes: string;
+  group?: WorkoutType;
+  equipment?: Equipment;
+};
 export type Preferences = {
   tabLabels: boolean;
   hideWeight: boolean;
   hideActivity: boolean;
+  details: Choices;
+  kilojoules: boolean;
+  proteinMg: boolean;
+  carbsMg: boolean;
+  fatMg: boolean;
+  fibreMg: boolean;
   litres: boolean;
   compact: boolean;
   quick: boolean;

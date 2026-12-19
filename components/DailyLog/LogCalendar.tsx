@@ -5,7 +5,7 @@ import { useTheme, useContent } from "@/hooks";
 import { Utils } from "@/services";
 import { Icons } from "@/icons";
 import type { LogDay, LogEntry } from "@/types";
-import { CustomPressable, CustomText } from "../ui";
+import { FilterResults, CustomPressable, CustomText } from "../ui";
 import { Box } from "../Box";
 
 export const LogCalendar = ({
@@ -77,12 +77,13 @@ export const LogCalendar = ({
           </CustomText>
           <Icons.ChevronDown size={16} color={c.secondaryText} />
         </CustomPressable>
-        <CustomPressable style={styles.action} onPress={() => choose(today.date)}>
+        <CustomPressable animate style={styles.action} onPress={() => choose(today.date)}>
           <CustomText style={{ color: c.accent, fontWeight: "600" }}>{log.sections.today}</CustomText>
         </CustomPressable>
         <CustomPressable
           accessibilityLabel={expanded ? t.previousMonth : t.previousWeek}
           style={styles.action}
+          animate
           onPress={() => move(false)}
         >
           <Icons.ArrowLeft size={18} color={c.text} />
@@ -91,6 +92,7 @@ export const LogCalendar = ({
           accessibilityLabel={expanded ? t.nextMonth : t.nextWeek}
           disabled={!canAdvance}
           style={[styles.action, !canAdvance && { opacity: 0.3 }]}
+          animate
           onPress={() => move(true)}
         >
           <Icons.ArrowRight size={18} color={c.text} />
@@ -106,43 +108,47 @@ export const LogCalendar = ({
           </CustomText>
         ))}
       </View>
-      {Array.from({ length: count / 7 }, (_, week) => (
-        <View key={week} style={styles.row}>
-          {t.weekdays.map((_, i) => {
-            const day = Utils.shiftDate(start, week * 7 + i);
-            if (expanded && day.getMonth() !== first.getMonth())
-              return <View key={i} style={{ flex: 1 }} />;
-            const key = Utils.localDayKey(day),
-              active = key === selected,
-              future = key > today.key;
-            const done = active && entries ? entries.some(Utils.isLoggedEntry) : loggedDays.has(key);
-            const status = future ? t.future : done ? t.logged : t.missing;
-            return (
-              <CustomPressable
-                key={i}
-                accessibilityLabel={t.full(day) + ", " + status}
-                accessibilityState={{ selected: active, disabled: future }}
-                disabled={future}
-                style={[
-                  styles.day,
-                  { backgroundColor: active ? c.accent : c.transparent, opacity: future ? 0.32 : 1 },
-                ]}
-                onPress={() => choose(day)}
-              >
-                <CustomText
-                  style={{
-                    fontWeight: "600",
-                    color: active ? c.onAccent : key === today.key ? c.accent : c.text,
-                  }}
+      <FilterResults
+        criteria={[expanded, anchor.getFullYear(), anchor.getMonth(), !expanded && anchor.getDate()]}
+      >
+        {Array.from({ length: count / 7 }, (_, week) => (
+          <View key={week} style={styles.row}>
+            {t.weekdays.map((_, i) => {
+              const day = Utils.shiftDate(start, week * 7 + i);
+              if (expanded && day.getMonth() !== first.getMonth())
+                return <View key={i} style={{ flex: 1 }} />;
+              const key = Utils.localDayKey(day),
+                active = key === selected,
+                future = key > today.key;
+              const done = active && entries ? entries.some(Utils.isLoggedEntry) : loggedDays.has(key);
+              const status = future ? t.future : done ? t.logged : t.missing;
+              return (
+                <CustomPressable
+                  key={i}
+                  accessibilityLabel={t.full(day) + ", " + status}
+                  accessibilityState={{ selected: active, disabled: future }}
+                  disabled={future}
+                  style={[
+                    styles.day,
+                    { backgroundColor: active ? c.accent : c.transparent, opacity: future ? 0.32 : 1 },
+                  ]}
+                  onPress={() => choose(day)}
                 >
-                  {day.getDate()}
-                </CustomText>
-                {future ? <View style={{ height: 7 }} /> : mark(done, active)}
-              </CustomPressable>
-            );
-          })}
-        </View>
-      ))}
+                  <CustomText
+                    style={{
+                      fontWeight: "600",
+                      color: active ? c.onAccent : key === today.key ? c.accent : c.text,
+                    }}
+                  >
+                    {day.getDate()}
+                  </CustomText>
+                  {future ? <View style={{ height: 7 }} /> : mark(done, active)}
+                </CustomPressable>
+              );
+            })}
+          </View>
+        ))}
+      </FilterResults>
       <View style={[styles.row, { justifyContent: "center", gap: 6, paddingTop: 4 }]}>
         {mark(true)}
         <CustomText style={{ fontSize: 12, color: c.secondaryText, marginRight: 10 }}>

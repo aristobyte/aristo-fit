@@ -1,3 +1,5 @@
+import { Spinner } from "../ui/Spinner";
+import { TypeFilter } from "../ui/TypeFilter";
 import { ExercisePicker } from "./ExercisePicker";
 import { Icons } from "@/icons";
 import { Constants, Utils } from "@/services";
@@ -20,9 +22,10 @@ type FormProps = {
 
 export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
   const styles = useStyles();
-  const { nutrientKeys, nutrientColors } = useConfig();
+  const { logMeals, nutrientKeys, nutrientColors } = useConfig();
   const { colors } = useTheme();
-  const { training, diary } = useContent();
+  const { training, diary, picker, log, common, nutrition } = useContent();
+  const content = log.editor;
   const { date } = useCalendar();
   const day = date && diary.full(date);
   const { tone } = form.style;
@@ -34,13 +37,48 @@ export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
     backgroundColor: Utils.mix(colors.surface, colors[tone], 0.06),
   };
 
-  const {
-    common,
-    nutrition,
-    log: { editor: content },
-  } = useContent();
   return (
     <Box>
+      {form.create &&
+        (form.food ? (
+          <>
+            <CustomText style={styles.detail}>{picker.mealType}</CustomText>
+            <View style={[styles.row, { justifyContent: "flex-start" }]}>
+              {logMeals.map((slot) => (
+                <Button
+                  key={slot}
+                  disabled={locked}
+                  selected={form.kind === slot}
+                  tone={tone}
+                  appearance={form.kind === slot ? "solid" : "secondary"}
+                  onPress={() => form.setMeal(slot)}
+                >
+                  {log.kinds[slot]}
+                </Button>
+              ))}
+            </View>
+          </>
+        ) : (
+          <>
+            <CustomText style={styles.detail}>{picker.type}</CustomText>
+            <TypeFilter
+              wrap
+              options={{ general: picker.general, ...training.groups }}
+              value={form.group}
+              onChange={form.setGroup}
+              disabled={locked}
+            />
+            <CustomText style={styles.detail}>{picker.equipment}</CustomText>
+            <TypeFilter
+              wrap
+              tone="violet"
+              options={{ none: picker.none, ...training.equipment }}
+              value={form.equipment ?? "none"}
+              onChange={(key) => form.setEquipment(key === "none" ? undefined : key)}
+              disabled={locked}
+            />
+          </>
+        ))}
       {form.named && (
         <View style={styles.field}>
           <CustomText style={styles.detail}>{content.name}</CustomText>
@@ -68,7 +106,7 @@ export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
           onChangeText={form.setValue}
           maxLength={Constants.LOG_VALUE_MAX_LENGTH}
           editable={!locked}
-          keyboardType={form.isWeight ? "decimal-pad" : "number-pad"}
+          keyboardType={form.decimal ? "decimal-pad" : "number-pad"}
         />
       </View>
       {form.kind === "budget" && <CustomText style={styles.detail}>{diary.carry}</CustomText>}
@@ -77,12 +115,12 @@ export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
           {nutrientKeys.map((key) => (
             <View key={key} style={{ width: "48%", gap: 6 }}>
               <CustomText style={[styles.detail, { color: colors[nutrientColors[key]] }]}>
-                {nutrition.input(nutrition.nutrients[key])}
+                {nutrition.input(nutrition.nutrients[key], form.unit(key))}
               </CustomText>
               <CustomInput
                 as={BottomSheetTextInput}
                 keyboardType="decimal-pad"
-                accessibilityLabel={nutrition.input(nutrition.nutrients[key])}
+                accessibilityLabel={nutrition.input(nutrition.nutrients[key], form.unit(key))}
                 style={{ backgroundColor: Utils.mix(colors.surface, colors[nutrientColors[key]], 0.08) }}
                 placeholder={nutrition.optional}
                 value={form.grams[key]}
@@ -123,13 +161,14 @@ export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
               tone={tone}
               appearance="secondary"
               disabled={form.busy}
-              onPress={() => form.setValue(String((Utils.parseLogNumber(form.value, false) ?? 0) + ml))}
+              onPress={() => form.addWater(ml)}
             >
               {training.addWater(ml)}
             </Button>
           ))}
         </View>
       )}
+      {form.busy && <Spinner />}
       {form.error !== "" && (
         <CustomText style={{ color: colors.crimson }} accessibilityRole="alert">
           {form.error}
@@ -206,6 +245,7 @@ export const RemoveEntryPanel = ({
     <Box>
       <CustomText>{form.entryName}</CustomText>
       <CustomText style={styles.detail}>{content.removeDetail}</CustomText>
+      {form.busy && <Spinner />}
       {form.error !== "" && <CustomText accessibilityRole="alert">{form.error}</CustomText>}
       <View style={styles.actions}>
         <Button appearance="quiet" disabled={form.busy} onPress={cancel}>

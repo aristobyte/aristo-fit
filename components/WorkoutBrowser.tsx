@@ -1,5 +1,6 @@
+import { Reveal, FilterResults } from "./ui/Motion";
 import { EmptyState } from "./EmptyState";
-import { Constants } from "@/services";
+import { Constants, Utils } from "@/services";
 import { useState } from "react";
 import { ScrollView, View, StyleSheet } from "react-native";
 import { Icons } from "@/icons";
@@ -7,30 +8,47 @@ import { Illustrations } from "@/illustrations";
 import { useContent, useExercises, useLogView, useTheme } from "@/hooks";
 import { usePreferences } from "@/context";
 import { Box } from "./Box";
-import { Button, CustomInput, CustomPressable, CustomText, Section } from "./ui";
+import { DisclosureArrow, Button, CustomInput, CustomPressable, CustomText, Section } from "./ui";
 import { CreateWorkout, OriginLabel, Templates } from "./Templates";
 
-export const WorkoutBrowser = ({ savedOnly = false }: { savedOnly?: boolean }) => {
-  const { training: t, extras, diary } = useContent();
-  const { options, saving, error, toggle } = usePreferences();
+export const WorkoutBrowser = ({
+  savedOnly = false,
+  initialType,
+}: {
+  savedOnly?: boolean;
+  initialType?: string;
+}) => {
+  const { training: t, extras, diary, picker } = useContent();
+  const { options, toggle, saving, error, operation } = usePreferences();
   const { openEditor } = useLogView();
   const { colors } = useTheme();
   const [query, search] = useState("");
   const [equipment, pick] = useState("all");
-  const [category, choose] = useState("all");
+  const [category, choose] = useState(
+    initialType && ["gym", "general", ...Object.keys(t.groups)].includes(initialType)
+      ? initialType
+      : "all",
+  );
   const [saved, filter] = useState(savedOnly);
   const [selected, expand] = useState<string>();
   const [limit, show] = useState<number>(Constants.WORKOUT_PAGE_SIZE);
   const needle = query.trim().toLowerCase();
   const owned = options.templates.filter((t) => t.kind === "exercise");
-  const mine = saved ? owned.filter((t) => t.name.toLowerCase().includes(needle)) : [];
+  const mine = saved
+    ? owned.filter(
+        (item) =>
+          Utils.matchesWorkout(item, category, equipment) &&
+          [item.name, item.equipment && t.equipment[item.equipment]]
+            .join(" ")
+            .toLowerCase()
+            .includes(needle),
+      )
+    : [];
   const gym = category === "gym";
   const items = useExercises().filter(
     (item) =>
       (!saved || options.workouts.includes(item.id)) &&
-      (gym
-        ? !!item.equipment && (equipment === "all" || item.equipment === equipment)
-        : category === "all" || item.group === category) &&
+      Utils.matchesWorkout(item, category, equipment) &&
       [item.name, item.equipment ? t.equipment[item.equipment] : ""]
         .join(" ")
         .toLowerCase()
@@ -56,49 +74,43 @@ export const WorkoutBrowser = ({ savedOnly = false }: { savedOnly?: boolean }) =
           placeholder={t.search}
         />
       </View>
-      {!savedOnly && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          <Button
-            icon="Dumbbell"
-            tone="violet"
-            appearance={gym ? "solid" : "secondary"}
-            onPress={() => {
-              choose("gym");
-              filter(false);
-              pick("all");
-              search("");
-              show(Constants.WORKOUT_PAGE_SIZE);
-            }}
-          >
-            {t.gym}
-          </Button>
-          <Button
-            icon="Heart"
-            tone="rose"
-            appearance={saved ? "solid" : "secondary"}
-            onPress={() => {
-              filter(!saved);
-              choose("all");
-              show(Constants.WORKOUT_PAGE_SIZE);
-            }}
-          >
-            {extras.savedCount(owned.length + options.workouts.length)}
-          </Button>
-          {Object.entries({ all: t.all, ...t.groups }).map(([key, label]) => (
-            <Button
-              key={key}
-              appearance={!saved && category === key ? "solid" : "secondary"}
-              onPress={() => {
-                choose(key);
-                filter(false);
-                show(Constants.WORKOUT_PAGE_SIZE);
-              }}
-            >
-              {label}
-            </Button>
-          ))}
-        </ScrollView>
-      )}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {Object.entries({
+          gym: t.gym,
+          ...(!savedOnly ? { saved: extras.savedCount(owned.length + options.workouts.length) } : {}),
+          all: t.all,
+          ...t.groups,
+          ...(saved ? { general: picker.general } : {}),
+        })
+          .sort(([a], [b]) => Number(b === initialType) - Number(a === initialType))
+          .map(([key, label]) => {
+            const active = key === "saved" ? saved : category === key;
+            return (
+              <Button
+                key={key}
+                icon={key === "gym" ? "Dumbbell" : key === "saved" ? "Heart" : undefined}
+                tone={key === "gym" ? "violet" : key === "saved" ? "rose" : "accent"}
+                selected={active}
+                appearance={active ? "solid" : "secondary"}
+                onPress={() => {
+                  if (key === "saved") {
+                    if (saved && category === "general") choose("all");
+                    filter(!saved);
+                  } else {
+                    choose(key);
+                    if (key === "gym") {
+                      pick("all");
+                      search("");
+                    }
+                  }
+                  show(Constants.WORKOUT_PAGE_SIZE);
+                }}
+              >
+                {label}
+              </Button>
+            );
+          })}
+      </ScrollView>
       {gym && (
         <>
           <CustomText accessibilityRole="header" style={{ fontWeight: "600", fontSize: 21 }}>
@@ -109,6 +121,7 @@ export const WorkoutBrowser = ({ savedOnly = false }: { savedOnly?: boolean }) =
               <Button
                 key={key}
                 tone="violet"
+                selected={equipment === key}
                 appearance={equipment === key ? "solid" : "secondary"}
                 onPress={() => {
                   pick(key);
@@ -123,52 +136,53 @@ export const WorkoutBrowser = ({ savedOnly = false }: { savedOnly?: boolean }) =
         </>
       )}
       {error && <CustomText accessibilityRole="alert">{extras.error}</CustomText>}
-      <Templates items={mine} />
-      {!items.length &&
-        !mine.length &&
-        (saved && !needle ? (
-          <EmptyState scene="gym" title={diary.workouts} detail={t.empty} />
-        ) : (
-          <EmptyState
-            scene="search"
-            title={diary.search}
-            detail={extras.noMatches}
-            action={{
-              label: diary.reset,
-              onPress: () => {
-                search("");
-                if (gym) pick("all");
-                else choose("all");
-                show(Constants.WORKOUT_PAGE_SIZE);
-              },
-            }}
-          />
-        ))}
-      {items.slice(0, limit).map(({ id, group, name, move, setup, motion, cue, equipment: gear }) => {
-        const active = id === selected;
-        const liked = options.workouts.includes(id);
-        const Arrow = active ? Icons.ChevronDown : Icons.ArrowRight;
-        return (
-          <Box key={id}>
-            <CustomPressable
-              accessibilityLabel={name}
-              accessibilityState={{ expanded: active }}
-              style={styles.row}
-              onPress={() => expand(active ? undefined : id)}
-            >
-              {!active && <Illustrations.ExercisePose move={move} group={group} size={84} />}
-              <View style={{ flex: 1, gap: 4 }}>
-                <OriginLabel />
-                <CustomText style={{ fontWeight: "600", fontSize: 18 }}>{name}</CustomText>
-                <CustomText style={{ fontSize: 14, color: colors.secondaryText }}>
-                  {[t.groups[group], gear && t.equipment[gear]].filter(Boolean).join(" · ")}
-                </CustomText>
-              </View>
-              {liked && <Icons.Heart color={colors.rose} size={16} />}
-              <Arrow size={18} color={colors.secondaryText} />
-            </CustomPressable>
-            {active && (
-              <>
+      <FilterResults criteria={[category, saved, equipment, needle]}>
+        <Templates items={mine} />
+        {!items.length &&
+          !mine.length &&
+          (saved && !needle && !options.workouts.length && !owned.length ? (
+            <EmptyState scene="gym" title={diary.workouts} detail={t.empty} />
+          ) : (
+            <EmptyState
+              scene="search"
+              title={diary.search}
+              detail={extras.noMatches}
+              action={{
+                label: diary.reset,
+                onPress: () => {
+                  search("");
+                  pick("all");
+                  if (!gym || saved) choose("all");
+                  show(Constants.WORKOUT_PAGE_SIZE);
+                },
+              }}
+            />
+          ))}
+        {items.slice(0, limit).map(({ id, group, name, move, setup, motion, cue, equipment: gear }) => {
+          const active = id === selected;
+          const liked = options.workouts.includes(id);
+
+          return (
+            <Box key={id}>
+              <CustomPressable
+                accessibilityLabel={name}
+                animate={false}
+                accessibilityState={{ expanded: active }}
+                style={styles.row}
+                onPress={() => expand(active ? undefined : id)}
+              >
+                <Illustrations.ExercisePose move={move} group={group} size={84} />
+                <View style={{ flex: 1, gap: 4 }}>
+                  <OriginLabel />
+                  <CustomText style={{ fontWeight: "600", fontSize: 18 }}>{name}</CustomText>
+                  <CustomText style={{ fontSize: 14, color: colors.secondaryText }}>
+                    {[t.groups[group], gear && t.equipment[gear]].filter(Boolean).join(" · ")}
+                  </CustomText>
+                </View>
+                {liked && <Icons.Heart color={colors.rose} size={16} />}
+                <DisclosureArrow expanded={active} />
+              </CustomPressable>
+              <Reveal open={active}>
                 <View
                   style={[
                     styles.row,
@@ -209,6 +223,8 @@ export const WorkoutBrowser = ({ savedOnly = false }: { savedOnly?: boolean }) =
                 </Button>
                 <Button
                   icon="Heart"
+                  selected={liked}
+                  busy={operation === "workouts"}
                   tone="rose"
                   appearance="secondary"
                   disabled={saving}
@@ -216,23 +232,23 @@ export const WorkoutBrowser = ({ savedOnly = false }: { savedOnly?: boolean }) =
                 >
                   {liked ? t.unsave : t.saveWorkout}
                 </Button>
-              </>
-            )}
-          </Box>
-        );
-      })}
+              </Reveal>
+            </Box>
+          );
+        })}
+      </FilterResults>
       {limit < items.length && (
-        <Button appearance="secondary" onPress={() => show(limit + Constants.WORKOUT_PAGE_SIZE)}>
+        <Button appearance="secondary" animate onPress={() => show(limit + Constants.WORKOUT_PAGE_SIZE)}>
           {extras.more}
         </Button>
       )}
     </Section>
   );
 };
-export const WorkoutLibrary = () => (
+export const WorkoutLibrary = ({ initialType }: { initialType?: string }) => (
   <>
     <CreateWorkout />
-    <WorkoutBrowser />
+    <WorkoutBrowser initialType={initialType} />
   </>
 );
 const styles = StyleSheet.create({ row: { flexDirection: "row", alignItems: "center", gap: 10 } });

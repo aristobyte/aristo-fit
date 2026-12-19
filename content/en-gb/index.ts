@@ -1,3 +1,4 @@
+import { measurements } from "./measurements";
 import { diary } from "./diary";
 import { training } from "./training";
 import { extras } from "./extras";
@@ -7,6 +8,7 @@ import { plans, guidance } from "./plans";
 import { ingredients, categories, recipes } from "./recipes";
 import { onboarding, plan, nutrition, library } from "./features";
 
+const measurement = (amount: number, unit: string) => `${amount} ${unit}`;
 const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
 const date = new Intl.DateTimeFormat("en-GB", {
   weekday: "long",
@@ -16,10 +18,12 @@ const date = new Intl.DateTimeFormat("en-GB", {
 
 export const EN_GB = {
   ...questions,
+  measurements,
   extras,
   training,
   diary,
   units,
+  measurement,
   plans,
   guidance,
   ingredients,
@@ -41,6 +45,7 @@ export const EN_GB = {
     plan: "My plan",
   } as Record<string, string>,
   common: {
+    loading: "Loading",
     add: "Add",
     cancel: "Cancel",
     save: "Save",
@@ -48,6 +53,19 @@ export const EN_GB = {
     noValue: "—",
   },
   navigation: { settings: "Settings", back: "Go back", profile: "Profile" },
+  picker: {
+    browseMeals: "Browse recipes",
+    browseExercises: "Browse exercises",
+    manual: "Enter manually",
+    quick: "Quick picks",
+    mealType: "Meal type",
+    type: "Workout type",
+    equipment: "Equipment",
+    general: "General",
+    none: "No equipment",
+    empty: "Save a favourite or create your own in Add to see it here.",
+    allEquipment: "All equipment",
+  },
   sheet: { close: "Close sheet", dismissBackdrop: "Dismiss sheet backdrop" },
   log: {
     sections: {
@@ -162,7 +180,9 @@ export const EN_GB = {
     edit: "Edit profile",
     displayName: "Display name",
     saving: "Saving…",
-    save: "Save name",
+    save: "Save profile",
+    measurements: "My measurements",
+    addMeasurements: "Add measurements",
   },
   settings: {
     theme: "Theme",
@@ -177,7 +197,14 @@ export const EN_GB = {
     dataAndUnits: "Data and units",
     support: "Support",
     storedLocally: "Your log and profile are stored on this device.",
-    units: "Weight uses kg, water uses mL, and energy uses kcal.",
+    units: "Nutrition units",
+    energy: "Energy",
+    energyBurned: "Energy burned (kJ)",
+    energyInput: "Energy (kJ)",
+    waterInput: "Daily water total (L)",
+    waterError: "Enter litres with up to three decimal places.",
+    energyError: "Enter a positive energy value with up to three decimal places.",
+    energyValue: "Enter zero or a positive energy value with up to three decimal places.",
     contactSupportAgent: "Contact a support agent",
     contactSupportAgentDetails: "Send us an e-mail (info@aristobyte.com).",
     browseHelpArticles: "Browse help articles",

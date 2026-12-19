@@ -1,3 +1,4 @@
+import { Reveal, FilterResults } from "../ui/Motion";
 import { EmptyState } from "../EmptyState";
 import type { PlanType } from "@/types";
 import { router } from "expo-router";
@@ -8,7 +9,7 @@ import { Constants } from "@/services";
 import { Icons } from "@/icons";
 import { PlanIllustration } from "./PlanIllustration";
 import { createThemedStyles, useTheme, useContent } from "@/hooks";
-import { useProfileDetails } from "@/context";
+import { useProfileDetails, usePreferences } from "@/context";
 import { Box } from "../Box";
 import { Button, CustomPressable, CustomText, Section } from "../ui";
 
@@ -20,6 +21,7 @@ const AnswerGroup = ({ title, lines }: { title: string; lines: string[] }) => {
     <Box>
       <CustomPressable
         style={styles.row}
+        animate={false}
         accessibilityState={{ expanded }}
         onPress={() => toggle(!expanded)}
       >
@@ -30,12 +32,13 @@ const AnswerGroup = ({ title, lines }: { title: string; lines: string[] }) => {
           <Icons.Plus color={colors.accent} size={17} />
         )}
       </CustomPressable>
-      {expanded &&
-        lines.map((line) => (
+      <Reveal open={expanded}>
+        {lines.map((line) => (
           <CustomText key={line} style={styles.detail}>
             {line}
           </CustomText>
         ))}
+      </Reveal>
     </Box>
   );
 };
@@ -68,21 +71,25 @@ export const PlanCard = ({ selection }: { selection: { type: PlanType; calories?
 export const ProfilePlan = () => {
   const styles = useStyles();
   const [weekend, setWeekend] = useState([0, 6].includes(new Date().getDay()));
-  const { profile, plan, answers, sex, guidance } = useProfileDetails();
-  const { plan: copy, router: titles, log } = useContent();
+  const { profile, plan, answers, guidance } = useProfileDetails();
+  const { plan: copy, router: titles } = useContent();
   if (!profile)
     return (
-      <Section title={titles.plan}>
-        <EmptyState
-          scene="plan"
-          title={copy.empty}
-          detail={copy.emptyDetail}
-          action={{ label: copy.choose, onPress: () => router.push("/user/plan") }}
-        />{" "}
-      </Section>
+      <>
+        <Measurements />
+        <Section title={titles.plan}>
+          <EmptyState
+            scene="plan"
+            title={copy.empty}
+            detail={copy.emptyDetail}
+            action={{ label: copy.choose, onPress: () => router.push("/user/plan") }}
+          />
+        </Section>
+      </>
     );
   return (
     <>
+      <Measurements />
       <Section title={titles.plan}>
         <PlanCard selection={plan ?? { type: profile.plan }} />
         {plan && (
@@ -92,41 +99,28 @@ export const ProfilePlan = () => {
           </Box>
         )}
       </Section>
-      {profile.weight || profile.goal || profile.height || profile.age || profile.sex ? (
-        <Section title={log.sections.measurements}>
-          <Box>
-            {profile.weight || profile.goal ? (
-              <CustomText style={styles.title}>{copy.weight(profile.weight, profile.goal)}</CustomText>
-            ) : null}
-            {profile.age || profile.sex || profile.height ? (
-              <CustomText>{copy.measurements(profile.age, sex, profile.height)}</CustomText>
-            ) : null}
-            {profile.weight && profile.height ? (
-              <CustomText>{copy.bmi(profile.weight / (profile.height / 100) ** 2)}</CustomText>
-            ) : null}
-          </Box>
-        </Section>
-      ) : null}
       {plan && (
         <Section title={copy.schedule}>
           <Box>
             <View style={styles.row}>
-              <Button appearance={weekend ? "quiet" : "solid"} onPress={() => setWeekend(false)}>
+              <Button animate appearance={weekend ? "quiet" : "solid"} onPress={() => setWeekend(false)}>
                 {copy.weekdays}
               </Button>
-              <Button appearance={weekend ? "solid" : "quiet"} onPress={() => setWeekend(true)}>
+              <Button animate appearance={weekend ? "solid" : "quiet"} onPress={() => setWeekend(true)}>
                 {copy.weekends}
               </Button>
             </View>
-            {plan.schedule.map(([name, weekday, weekendTime, calories, protein]) => (
-              <View key={name} style={styles.slot}>
-                <View style={styles.row}>
-                  <CustomText style={styles.title}>{copy.meals[name]}</CustomText>
-                  <CustomText style={styles.accent}>{weekend ? weekendTime : weekday}</CustomText>
+            <FilterResults criteria={[weekend]}>
+              {plan.schedule.map(([name, weekday, weekendTime, calories, protein]) => (
+                <View key={name} style={styles.slot}>
+                  <View style={styles.row}>
+                    <CustomText style={styles.title}>{copy.meals[name]}</CustomText>
+                    <CustomText style={styles.accent}>{weekend ? weekendTime : weekday}</CustomText>
+                  </View>
+                  <CustomText style={styles.detail}>{copy.meal(calories, protein)}</CustomText>
                 </View>
-                <CustomText style={styles.detail}>{copy.meal(calories, protein)}</CustomText>
-              </View>
-            ))}
+              ))}
+            </FilterResults>
             <CustomText style={styles.detail}>{copy.note}</CustomText>
           </Box>
         </Section>
@@ -180,3 +174,44 @@ const useStyles = createThemedStyles((colors) =>
     slot: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12, gap: 4 },
   }),
 );
+
+const Measurements = () => {
+  const { profile, sex } = useProfileDetails();
+  const { options } = usePreferences();
+  const { profile: copy, plan, about, units } = useContent();
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const choices = profile ? profile.choices : options.details;
+  const age = profile?.age || Number(choices?.age) || undefined;
+  const height = profile?.height || Number(choices?.height) || undefined;
+  const weight = profile?.weight || Number(choices?.weight) || undefined;
+  const goal = profile?.goal || Number(choices?.goal) || undefined;
+  const gender = sex ?? about.sex.options[choices?.sex as keyof typeof about.sex.options];
+  const line = plan.measurements(age, gender, height);
+  return (
+    <Section title={copy.measurements}>
+      <CustomPressable onPress={() => router.push("/user/edit")}>
+        <Box style={styles.row}>
+          <View style={styles.summary}>
+            {weight || goal ? (
+              <CustomText style={styles.title}>{plan.weight(weight, goal)}</CustomText>
+            ) : null}
+            {line ? <CustomText>{line}</CustomText> : null}
+            {choices?.waist ? (
+              <CustomText>
+                {about.waist.label} · {choices.waist} {units.centimetres}
+              </CustomText>
+            ) : null}
+            {weight && height ? (
+              <CustomText style={styles.detail}>{plan.bmi(weight / (height / 100) ** 2)}</CustomText>
+            ) : null}
+            {!line && !weight && !goal && !choices?.waist && (
+              <CustomText style={styles.detail}>{copy.addMeasurements}</CustomText>
+            )}
+          </View>
+          <Icons.ArrowRight color={colors.secondaryText} size={20} />
+        </Box>
+      </CustomPressable>
+    </Section>
+  );
+};

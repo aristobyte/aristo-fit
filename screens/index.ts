@@ -8,3 +8,4 @@ export * from "./UserScreen";
 export * from "./NotFoundScreen";
 export * from "./OnboardingScreen";
 export * from "./HelpArticlesScreen";
+export * from "./UserScreen/EditProfile";

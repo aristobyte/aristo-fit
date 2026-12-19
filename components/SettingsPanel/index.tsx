@@ -1,17 +1,20 @@
+import { useState } from "react";
+import { UnitPicker } from "./UnitPicker";
+
 import { KitchenSection } from "../KitchenSection";
 import { useRouter } from "expo-router";
-import { Alert, Linking, Share, StyleSheet, Switch, View } from "react-native";
+import { ActivityIndicator, Alert, Linking, Share, StyleSheet, Switch, View } from "react-native";
 import { useContent, useUserData, useTheme } from "@/hooks";
 import { usePreferences } from "@/context";
 import { databaseService, Constants } from "@/services";
 import { Icons } from "@/icons";
 import { ThemePicker } from "./ThemePicker";
 import { Box } from "../Box";
-import { ActionRow, Button, CustomPressable, CustomText, Section } from "../ui";
+import { Spinner, ActionRow, Button, CustomPressable, CustomText, Section } from "../ui";
 
 export const SettingsPanel = () => {
   const { settings, profile, log, extras: copy, common } = useContent();
-  const { options, update, saving, error } = usePreferences();
+  const { options, update, saving, error, operation } = usePreferences();
   const { colors } = useTheme();
   const router = useRouter();
   const { userData } = useUserData();
@@ -25,7 +28,10 @@ export const SettingsPanel = () => {
       Alert.alert(copy.mailFail);
     }
   }
+  const [exporting, setExporting] = useState(false);
   async function exportLog() {
+    if (exporting) return;
+    setExporting(true);
     try {
       const rows = await databaseService.readAll("daily_log");
       if (!rows.length) {
@@ -35,6 +41,8 @@ export const SettingsPanel = () => {
       await Share.share({ title: copy.export, message: JSON.stringify(rows, null, 2) });
     } catch {
       Alert.alert(copy.unable);
+    } finally {
+      setExporting(false);
     }
   }
   return (
@@ -64,33 +72,28 @@ export const SettingsPanel = () => {
         </Box>
       </Section>
       <ThemePicker />
+      <UnitPicker />
       <KitchenSection />
       <Section title={copy.preferences}>
         <Box>
-          {(["hideWeight", "hideActivity", "litres", "quick", "compact", "tabLabels"] as const).map(
-            (key) => {
-              const title = key === "quick" ? copy.quickDefault : copy[key];
-              return (
-                <View style={styles.row} key={key}>
-                  <View style={styles.flex}>
-                    <CustomText>{title}</CustomText>
-                    {key === "litres" && (
-                      <CustomText style={[styles.note, { color: colors.secondaryText }]}>
-                        {copy.litresHint}
-                      </CustomText>
-                    )}
-                  </View>
-                  <Switch
-                    accessibilityLabel={title}
-                    disabled={saving}
-                    value={options[key]}
-                    trackColor={{ true: colors.accent, false: colors.border }}
-                    onValueChange={(value) => void update({ [key]: value })}
-                  />
+          {(["hideWeight", "hideActivity", "quick", "compact", "tabLabels"] as const).map((key) => {
+            const title = key === "quick" ? copy.quickDefault : copy[key];
+            return (
+              <View style={styles.row} key={key}>
+                <View style={styles.flex}>
+                  <CustomText>{title}</CustomText>
                 </View>
-              );
-            },
-          )}
+                {operation === key && <ActivityIndicator color={colors.accent} />}
+                <Switch
+                  accessibilityLabel={title}
+                  disabled={saving}
+                  value={options[key]}
+                  trackColor={{ true: colors.accent, false: colors.border }}
+                  onValueChange={(value) => void update({ [key]: value })}
+                />
+              </View>
+            );
+          })}
           {error && <CustomText accessibilityRole="alert">{copy.error}</CustomText>}
         </Box>
       </Section>
@@ -101,7 +104,7 @@ export const SettingsPanel = () => {
             <CustomText style={styles.flex}>{copy.local}</CustomText>
           </View>
           <CustomText style={{ color: colors.secondaryText }}>{copy.localHint}</CustomText>
-          <CustomText style={{ color: colors.secondaryText }}>{settings.units}</CustomText>
+          {exporting && <Spinner />}
           <ActionRow
             divider
             icon="Share"
@@ -158,6 +161,7 @@ export const SettingsPanel = () => {
             ))}
           </View>
           <CustomText style={{ color: colors.secondaryText }}>{copy.ratingHint}</CustomText>
+          {operation === "rating" && <Spinner />}
           {options.rating > 0 && <Button onPress={() => void contact(true)}>{copy.feedback}</Button>}
         </Box>
       </Section>

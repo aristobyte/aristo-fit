@@ -13,3 +13,4 @@ export * from "./RecipeService";
 export { DatabaseConnection } from "./DatabaseConnection";
 
 export type * from "./interfaces";
+export * from "./UnitService";

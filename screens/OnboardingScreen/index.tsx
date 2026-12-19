@@ -1,42 +1,50 @@
 import type { Choices, PlanType } from "@/types";
-import { useRef, useState } from "react";
-import { Animated, PanResponder, Pressable, ScrollView, View } from "react-native";
+import { useContext, useRef, useState } from "react";
+import { ActivityIndicator, Animated, PanResponder, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { CustomText, PlanIllustration } from "@/components";
-import { useContent, useConfig, useTranslation } from "@/hooks";
+import { CustomInput, CustomText, PlanIllustration } from "@/components";
+import { useTheme, useContent, useConfig, useTranslation } from "@/hooks";
 import { Constants, JourneyService } from "@/services";
-import { useJourney } from "@/context";
+import { useJourney, usePreferences, useReducedMotion, UserDataContext } from "@/context";
 import { ChoiceField, Radio } from "./Choices";
 import { useStyles } from "./styles";
 
 export const OnboardingScreen = () => {
   const styles = useStyles();
+  const { colors } = useTheme();
   const { goals, pages, targetFields } = useConfig();
   const { onboarding: copy, plans: planTypes, plan, profile: profileText } = useContent();
   const t = useTranslation();
-  const last = pages.length + 1;
-  const { profile, finish } = useJourney();
+  const { profile, finish, planOnly } = useJourney();
+  const { options, update, loading } = usePreferences();
+  const user = useContext(UserDataContext);
+  const reduced = useReducedMotion();
+  const [name, setName] = useState<string>();
+  const goalStep = planOnly ? 0 : pages.length;
+  const last = planOnly ? 0 : goalStep + 1;
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
   const [goal, setGoal] = useState<PlanType | undefined>(profile?.plan);
   const [values, setValues] = useState<Choices>(() =>
-    JourneyService.initialChoices(profile, targetFields),
+    profile ? JourneyService.initialChoices(profile, targetFields) : options.details,
   );
   const [withTargets, setWithTargets] = useState(!!profile?.targets);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const offset = useRef(new Animated.Value(0)).current;
-  const page = pages[step - 1];
+  const page = pages[step];
   const missing = withTargets && targetFields.some((field) => !values[field.key]);
-  const disabled = busy || !goal || (step === last && missing);
+  const disabled =
+    busy || loading || (step >= goalStep && !goal) || (!planOnly && step === last && missing);
 
   const slide = (direction: number) => {
     const next = step + direction;
-    if (busy || next < 0 || next > last || (direction > 0 && !goal)) return;
+    if (busy || next < 0 || next > last || (direction > 0 && disabled)) return;
     setStep(next);
     setReached(Math.max(reached, next));
     setFailed(false);
+    if (reduced) return;
     offset.setValue(direction * Constants.ONBOARDING_SLIDE_DISTANCE);
     Animated.timing(offset, {
       toValue: 0,
@@ -58,11 +66,30 @@ export const OnboardingScreen = () => {
     if (busy || (!skip && disabled)) return;
     setBusy(true);
     try {
-      await finish(
-        skip || !goal
-          ? null
-          : JourneyService.buildProfile(goal, values, withTargets, profile, targetFields),
-      );
+      if (!planOnly && name?.trim()) await user?.updateDisplayName(name.trim());
+      if (skip || !goal) {
+        if (!planOnly && Object.values(values).some(Boolean) && !(await update({ details: values })))
+          throw new Error();
+        await finish(null);
+      } else if (planOnly) {
+        const targets =
+          profile?.targetsByPlan?.[goal] === undefined ? profile?.targets : profile.targetsByPlan[goal];
+        const initial = profile ? JourneyService.initialChoices(profile, targetFields) : options.details;
+        await finish(
+          JourneyService.buildProfile(
+            goal,
+            {
+              ...initial,
+              ...(targets
+                ? Object.fromEntries(targetFields.map(({ key }) => [key, String(targets[key])]))
+                : {}),
+            },
+            !!targets,
+            profile,
+            targetFields,
+          ),
+        );
+      } else await finish(JourneyService.buildProfile(goal, values, withTargets, profile, targetFields));
     } catch {
       setBusy(false);
       setFailed(true);
@@ -76,11 +103,13 @@ export const OnboardingScreen = () => {
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.bar}>
-        <CustomText style={styles.eyebrow}>{copy.progress(step + 1, last + 1)}</CustomText>
+        <CustomText style={styles.eyebrow}>
+          {planOnly ? plan.choose : copy.progress(step + 1, last + 1)}
+        </CustomText>
         <Pressable
           style={styles.skip}
           accessibilityRole="button"
-          disabled={busy}
+          disabled={busy || loading}
           onPress={() => save(true)}
         >
           <CustomText>{copy.skip}</CustomText>
@@ -91,7 +120,7 @@ export const OnboardingScreen = () => {
         style={[styles.flex, { transform: [{ translateX: offset }] }]}
       >
         <ScrollView key={step} contentContainerStyle={styles.content}>
-          {step === 0 ? (
+          {step === goalStep ? (
             <>
               <CustomText accessibilityRole="header" style={styles.heading}>
                 {copy.goal}
@@ -154,6 +183,18 @@ export const OnboardingScreen = () => {
                 {t(page.title)}
               </CustomText>
               <CustomText style={styles.detail}>{t(page.intro)}</CustomText>
+              {step === 0 && (
+                <>
+                  <CustomText style={styles.title}>{profileText.displayName}</CustomText>
+                  <CustomInput
+                    accessibilityLabel={profileText.displayName}
+                    maxLength={Constants.DISPLAY_NAME_MAX_LENGTH}
+                    value={name ?? user?.userData.displayName ?? ""}
+                    onChangeText={setName}
+                    returnKeyType="done"
+                  />
+                </>
+              )}
               {page.fields.map((field) => (
                 <ChoiceField
                   key={field.key}
@@ -172,14 +213,20 @@ export const OnboardingScreen = () => {
             {copy.saveError}
           </CustomText>
         )}
-        <View accessible accessibilityLabel={copy.position(step + 1, last + 1)} style={styles.dots}>
-          {Array.from({ length: last + 1 }, (_, index) => (
-            <View
-              key={index}
-              style={[styles.dot, index <= reached && styles.visited, step === index && styles.current]}
-            />
-          ))}
-        </View>
+        {!planOnly && (
+          <View accessible accessibilityLabel={copy.position(step + 1, last + 1)} style={styles.dots}>
+            {Array.from({ length: last + 1 }, (_, index) => (
+              <View
+                key={index}
+                style={[
+                  styles.dot,
+                  index <= reached && styles.visited,
+                  step === index && styles.current,
+                ]}
+              />
+            ))}
+          </View>
+        )}
         <View style={styles.actions}>
           {step > 0 && (
             <Pressable
@@ -196,8 +243,9 @@ export const OnboardingScreen = () => {
             accessibilityState={{ disabled }}
             disabled={disabled}
             onPress={() => (step === last ? save(false) : slide(1))}
-            style={[styles.action, disabled && styles.disabled]}
+            style={[styles.action, { flexDirection: "row", gap: 6 }, disabled && styles.disabled]}
           >
+            {busy && <ActivityIndicator color={colors.onAccent} />}
             <CustomText style={[styles.title, styles.actionTitle]}>
               {busy ? profileText.saving : step === last ? copy.finish : copy.next}
             </CustomText>

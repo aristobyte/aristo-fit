@@ -1,5 +1,5 @@
 import { type IconPropsType } from "./types";
-import Svg, { Rect } from "react-native-svg";
+import Svg, { Rect } from "./Vector";
 
 export const Dashboard = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (

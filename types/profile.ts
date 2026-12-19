@@ -3,6 +3,7 @@ import type { DailyTargets, Guidance, PlanType } from "./plan";
 
 export interface Profile {
   plan: PlanType;
+  targetsByPlan?: Partial<Record<PlanType, DailyTargets | null>>;
   targets?: DailyTargets;
   guidance?: Guidance;
   defaultGuidance?: boolean;

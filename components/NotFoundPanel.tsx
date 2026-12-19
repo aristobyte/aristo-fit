@@ -14,7 +14,7 @@ export const NotFoundPanel = () => {
         scene="search"
         title={notFound.description}
         action={{ label: notFound.goHome, onPress: () => router.replace("/dashboard") }}
-      />{" "}
+      />
     </Section>
   );
 };

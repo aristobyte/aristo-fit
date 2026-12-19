@@ -41,6 +41,11 @@ export const JourneyService = class JourneyService {
       for (const { key } of fields) delete choices[key];
     }
     return {
+      targetsByPlan: {
+        ...previous?.targetsByPlan,
+        ...(previous ? { [previous.plan]: previous.targets ?? null } : {}),
+        [type]: targets ?? null,
+      },
       plan: type,
       targets,
       choices,

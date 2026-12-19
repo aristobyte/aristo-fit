@@ -4,6 +4,8 @@ import { ConfigService, databaseService, Queries } from "@/services";
 import type { PreferenceValueRow } from "@/models";
 
 type State = {
+  loading: boolean;
+  operation?: string;
   options: Preferences;
   saving: boolean;
   error: boolean;
@@ -13,6 +15,7 @@ type State = {
 
 const defaults = ConfigService.defaults.preferences;
 const PreferencesContext = createContext<State>({
+  loading: false,
   options: defaults,
   saving: false,
   error: false,
@@ -27,6 +30,8 @@ export function usePreferences() {
 }
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
+  const [operation, setOperation] = useState<string>();
+  const [loading, setLoading] = useState(true);
   const [options, setOptions] = useState(defaults);
   const [saving, setSaving] = useState(true);
   const [error, setError] = useState(false);
@@ -41,7 +46,12 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         const next = { ...defaults };
         for (const key of Object.keys(defaults) as (keyof Preferences)[]) {
           const value = saved[key];
-          if (key === "templates") {
+          if (key === "details") {
+            if (value && typeof value === "object")
+              next.details = Object.fromEntries(
+                Object.entries(value).filter(([, v]) => typeof v === "string"),
+              );
+          } else if (key === "templates") {
             if (Array.isArray(value))
               next.templates = value.filter(
                 (t) =>
@@ -64,6 +74,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         if (active) setError(true);
       } finally {
         if (active) {
+          setLoading(false);
           pending.current = false;
           setSaving(false);
         }
@@ -77,6 +88,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   async function update(patch: Partial<Preferences>) {
     if (pending.current) return false;
     pending.current = true;
+    setOperation(Object.keys(patch)[0]);
     setSaving(true);
     setError(false);
     const next = { ...options, ...patch };
@@ -88,6 +100,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setError(true);
       return false;
     } finally {
+      setOperation(undefined);
       pending.current = false;
       setSaving(false);
     }
@@ -99,7 +112,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     });
   }
   return (
-    <PreferencesContext.Provider value={{ options, saving, error, update, toggle }}>
+    <PreferencesContext.Provider value={{ operation, loading, options, saving, error, update, toggle }}>
       {children}
     </PreferencesContext.Provider>
   );

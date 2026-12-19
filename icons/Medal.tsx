@@ -1,5 +1,5 @@
 import { type IconPropsType } from "./types";
-import Svg, { Circle, Path } from "react-native-svg";
+import Svg, { Circle, Path } from "./Vector";
 
 export const Medal = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (

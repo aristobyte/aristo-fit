@@ -1,98 +1,37 @@
-import { useState } from "react";
+import { router } from "expo-router";
 import { Image, View } from "react-native";
-
-import { Constants, Utils } from "@/services";
-import { useContent, useUserData } from "@/hooks";
-
+import { Utils } from "@/services";
+import { Icons } from "@/icons";
+import { useContent, useUserData, useTheme } from "@/hooks";
 import { Box } from "../Box";
-import { Button, CustomInput, CustomText, Section } from "../ui";
+import { Button, CustomPressable, CustomText, Section, Spinner } from "../ui";
 import { useStyles } from "./styles";
-
 export const UserWidget = () => {
   const styles = useStyles();
+  const { colors } = useTheme();
   const { common, profile } = useContent();
-  const { userData, ready, error, reload, updateDisplayName } = useUserData();
-  const [draft, setDraft] = useState<string>();
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<"invalidName" | "saveError">();
-
-  const save = async () => {
-    if (draft === undefined || saving) return;
-    if (!draft.trim()) {
-      setSaveError("invalidName");
-      return;
-    }
-    setSaving(true);
-    setSaveError(undefined);
-    try {
-      await updateDisplayName(draft.trim());
-      setDraft(undefined);
-    } catch {
-      setSaveError("saveError");
-    } finally {
-      setSaving(false);
-    }
-  };
-
+  const { userData, ready, error, reload } = useUserData();
   return (
     <Section title={profile.title}>
-      <Box>
-        <View style={styles.identity}>
-          <Image style={styles.avatar} source={Utils.getImage("user")} />
-          <View style={styles.identityText}>
-            <CustomText style={styles.title}>
-              {ready ? userData.displayName || profile.untitled : profile.title}
-            </CustomText>
-            <CustomText style={styles.detail}>{profile.local}</CustomText>
-          </View>
-        </View>
-
-        {error && (
-          <>
-            <CustomText accessibilityRole="alert">{profile.loadError}</CustomText>
-            <Button onPress={reload}>{common.retry}</Button>
-          </>
-        )}
-
-        {ready && draft === undefined && (
-          <Button
-            appearance="secondary"
-            pressableStyle={styles.edit}
-            onPress={() => setDraft(userData.displayName)}
-          >
-            {profile.edit}
-          </Button>
-        )}
-
-        {ready && draft !== undefined && (
-          <>
-            <CustomText>{profile.displayName}</CustomText>
-            <CustomInput
-              accessibilityLabel={profile.displayName}
-              value={draft}
-              onChangeText={setDraft}
-              maxLength={Constants.DISPLAY_NAME_MAX_LENGTH}
-              editable={!saving}
-            />
-            {saveError && <CustomText accessibilityRole="alert">{profile[saveError]}</CustomText>}
-            <View style={styles.actions}>
-              <Button
-                appearance="quiet"
-                disabled={saving}
-                onPress={() => {
-                  setDraft(undefined);
-                  setSaveError(undefined);
-                }}
-              >
-                {common.cancel}
-              </Button>
-              <Button disabled={saving} onPress={() => void save()}>
-                {saving ? profile.saving : profile.save}
-              </Button>
+      {error ? (
+        <Box>
+          <CustomText accessibilityRole="alert">{profile.loadError}</CustomText>
+          <Button onPress={reload}>{common.retry}</Button>
+        </Box>
+      ) : !ready ? (
+        <Spinner />
+      ) : (
+        <CustomPressable accessibilityLabel={profile.edit} onPress={() => router.push("/user/edit")}>
+          <Box style={styles.identity}>
+            <Image style={styles.avatar} source={Utils.getImage("user")} />
+            <View style={styles.identityText}>
+              <CustomText style={styles.title}>{userData.displayName || profile.untitled}</CustomText>
+              <CustomText style={styles.detail}>{profile.edit}</CustomText>
             </View>
-          </>
-        )}
-      </Box>
+            <Icons.ArrowRight color={colors.secondaryText} size={20} />
+          </Box>
+        </CustomPressable>
+      )}
     </Section>
   );
 };

@@ -1,10 +1,11 @@
-import type { Field } from "@/types";
+import type { Field, DailyTargets } from "@/types";
+import { useReducedMotion } from "@/context";
 import { Icons } from "@/icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, Easing, FlatList, Modal, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { CustomText } from "@/components";
+import { CustomPressable, CustomText } from "@/components";
 import { Constants, ContentService } from "@/services";
 import { useTheme, useContent, useTranslation } from "@/hooks";
 import { useStyles } from "./styles";
@@ -22,7 +23,7 @@ export const Radio = ({
 }) => {
   const styles = useStyles();
   return (
-    <Pressable
+    <CustomPressable
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ checked: selected }}
@@ -38,7 +39,7 @@ export const Radio = ({
       <View style={[styles.radio, selected && styles.activeRadio]}>
         {selected && <View style={styles.center} />}
       </View>
-    </Pressable>
+    </CustomPressable>
   );
 };
 
@@ -57,7 +58,13 @@ export const ChoiceField = ({
   const content = useContent();
   const t = useTranslation();
   const label = t(field.label);
-  const format = (option: string) => ContentService.option(content, field, option);
+  const format = (option: string) =>
+    field.unit && ["units.calories", "units.millilitres", "units.grams"].includes(field.unit)
+      ? content.quantity(
+          Number(option),
+          field.unit === "units.millilitres" ? "water" : (field.key as keyof DailyTargets),
+        )
+      : ContentService.option(content, field, option);
   if (field.radio)
     return (
       <View style={styles.group} accessibilityRole="radiogroup">
@@ -146,10 +153,15 @@ const PickerSheet = ({
   const [height, setHeight] = useState(0);
   const progress = useRef(new Animated.Value(0)).current;
   const closing = useRef(false);
+  const reduced = useReducedMotion();
   const measured = height > 0;
 
   useEffect(() => {
     if (!measured || closing.current) return;
+    if (reduced) {
+      progress.setValue(1);
+      return;
+    }
     const animation = Animated.timing(progress, {
       toValue: 1,
       duration: Constants.PICKER_OPEN_MS,
@@ -158,11 +170,15 @@ const PickerSheet = ({
     });
     animation.start();
     return () => animation.stop();
-  }, [measured, progress]);
+  }, [measured, progress, reduced]);
 
   const close = () => {
     if (closing.current) return;
     closing.current = true;
+    if (reduced) {
+      onDismiss();
+      return;
+    }
     Animated.timing(progress, {
       toValue: 0,
       duration: Constants.PICKER_CLOSE_MS,

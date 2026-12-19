@@ -1,10 +1,19 @@
-import { useContext } from "react";
+import { useMemo, useContext } from "react";
 import type { ContentPath } from "@/content";
-import { ContentContext } from "@/context";
-import { ContentService } from "@/services";
+import { usePreferences, ContentContext } from "@/context";
+import { UnitService, ContentService } from "@/services";
 
 export function useContent() {
-  return useContext(ContentContext);
+  const content = useContext(ContentContext);
+  const { options } = usePreferences();
+  return useMemo(
+    function () {
+      return content.measurements(content, options, (value, key) =>
+        UnitService.display(options, key, value),
+      );
+    },
+    [content, options],
+  );
 }
 
 export function useTranslation() {

@@ -263,10 +263,23 @@ export const Utils = class Utils {
     return [...items.values()].sort((a, b) => a.label.localeCompare(b.label));
   }
 
-  static filterRecipes(recipes: readonly Recipe[], category: Recipe["kind"], query: string) {
+  static matchesMeal(kind: string, filter: string) {
+    return (
+      filter === "all" || kind === filter || (filter === "morningSnack" && kind === "afternoonSnack")
+    );
+  }
+  static matchesWorkout(item: { group?: string; equipment?: string }, type: string, equipment = "all") {
+    return (
+      type === "all" ||
+      (type === "gym"
+        ? !!item.equipment && (equipment === "all" || equipment === item.equipment)
+        : type === (item.group ?? "general"))
+    );
+  }
+  static filterRecipes(recipes: readonly Recipe[], category: Recipe["kind"] | "all", query: string) {
     const term = query.trim().toLowerCase();
     return recipes.filter(function (meal) {
-      if (!term) return meal.kind === category;
+      if (!term) return category === "all" || meal.kind === category;
       return (
         meal.name.toLowerCase().includes(term) ||
         meal.ingredients.some(function (item) {

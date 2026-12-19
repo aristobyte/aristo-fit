@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { createThemedStyles, useTheme } from "@/hooks";
 import { Icons } from "@/icons";
 import { Constants } from "@/services";
+import { DisclosureArrow } from "./DisclosureArrow";
 import { CustomPressable, CustomText } from "./Primitives";
 
 export const ActionRow = ({
@@ -29,6 +30,7 @@ export const ActionRow = ({
   const { colors } = useTheme();
   return (
     <CustomPressable
+      animate={false}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       accessibilityLabel={label}
       accessibilityHint={detail}
@@ -44,8 +46,8 @@ export const ActionRow = ({
         <View style={[styles.plus, { backgroundColor: colors[tone] }]}>
           <Icons.Plus color={colors.onAccent} size={20} />
         </View>
-      ) : expanded ? (
-        <Icons.ChevronDown color={colors.accent} size={20} />
+      ) : expanded !== undefined ? (
+        <DisclosureArrow expanded={expanded} />
       ) : (
         <Icons.ArrowRight color={colors.secondaryText} size={20} />
       )}

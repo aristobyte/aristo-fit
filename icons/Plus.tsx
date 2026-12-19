@@ -1,5 +1,5 @@
 import { type IconPropsType } from "./types";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Path } from "./Vector";
 
 export const Plus = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (

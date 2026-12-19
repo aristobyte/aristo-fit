@@ -1,3 +1,4 @@
+import { FilterResults } from "../ui/Motion";
 import { EmptyState } from "../EmptyState";
 import { useRouter } from "expo-router";
 import { OriginLabel, Templates } from "../Templates";
@@ -12,33 +13,36 @@ import { createThemedStyles, useTheme, useLogView, useContent, useConfig, useRec
 import { Box } from "../Box";
 import { Button, CustomInput, CustomPressable, CustomText, Section } from "../ui";
 
-export const RecipeDetails = ({ id }: { id: string }) => {
+export const RecipeDetails = ({ id, slot }: { id: string; slot?: string }) => {
   const meal = useRecipes().find((item) => item.id === id);
   const { extras, diary } = useContent();
   return meal ? (
-    <RecipeContent key={id} meal={meal} />
+    <RecipeContent key={id} meal={meal} slot={slot} />
   ) : (
     <EmptyState scene="search" title={diary.search} detail={extras.noMatches} />
   );
 };
-const RecipeContent = ({ meal }: { meal: Recipe }) => {
+const RecipeContent = ({ meal, slot }: { meal: Recipe; slot?: string }) => {
   const { colors } = useTheme();
   const styles = useStyles();
-  const { library, nutrition, extras: copy } = useContent();
-  const { options, toggle, saving, error } = usePreferences();
+  const { quantity, library, nutrition, extras: copy } = useContent();
+  const { options, toggle, saving, error, operation } = usePreferences();
   const saved = options.favourites.includes(meal.id);
   const added = options.shopping.includes(meal.id);
   const { nutrientKeys, entryStyles } = useConfig();
   const { openEditor } = useLogView();
   const [width, setWidth] = useState(0);
   const [checked, setChecked] = useState<string[]>([]);
-  const { name, defaults, kind } = meal;
+  const { name, defaults } = meal;
+  const kind = slot === "morningSnack" && meal.kind === "afternoonSnack" ? slot : meal.kind;
   return (
     <Section title={name}>
       <View style={styles.toolbar}>
         <OriginLabel />
         <Button
           icon="Heart"
+          selected={saved}
+          busy={operation === "favourites"}
           appearance={saved ? "secondary" : "solid"}
           disabled={saving}
           onPress={() => toggle("favourites", meal.id)}
@@ -54,7 +58,7 @@ const RecipeContent = ({ meal }: { meal: Recipe }) => {
               key={index}
               source={image}
               accessibilityLabel={name}
-              style={[styles.photo, { width }]}
+              style={[styles.photo, { width, height: width }]}
             />
           ))}
         </ScrollView>
@@ -65,7 +69,7 @@ const RecipeContent = ({ meal }: { meal: Recipe }) => {
           {nutrientKeys.map((key) => (
             <View key={key}>
               <CustomText style={styles.meta}>{nutrition.nutrients[key]}</CustomText>
-              <CustomText style={styles.title}>{nutrition.grams(defaults[key])}</CustomText>
+              <CustomText style={styles.title}>{quantity(defaults[key], key)}</CustomText>
             </View>
           ))}
         </View>
@@ -81,9 +85,11 @@ const RecipeContent = ({ meal }: { meal: Recipe }) => {
       <Section title={library.shopping}>
         <Box>
           <Button
-            icon="CheckList"
+            icon={added ? "Check" : "CheckList"}
+            selected={added}
+            busy={operation === "shopping"}
             tone="mint"
-            appearance="secondary"
+            appearance={added ? "solid" : "secondary"}
             disabled={saving}
             onPress={() => toggle("shopping", meal.id)}
           >
@@ -129,28 +135,44 @@ const RecipeContent = ({ meal }: { meal: Recipe }) => {
   );
 };
 
-export const RecipeBrowser = ({ savedOnly = false }: { savedOnly?: boolean }) => {
+export const RecipeBrowser = ({
+  savedOnly = false,
+  initialType,
+}: {
+  savedOnly?: boolean;
+  initialType?: string;
+}) => {
   const { options } = usePreferences();
   const { extras: copy } = useContent();
   const [saved, showSaved] = useState(savedOnly);
   const [quickOverride, setQuick] = useState<boolean>();
-  const quick = quickOverride ?? (options.quick && !savedOnly);
+  const quick = quickOverride ?? (options.quick && !savedOnly && !initialType);
   const [limit, setLimit] = useState<number>(Constants.RECIPE_PAGE_SIZE);
   const reset = () => setLimit(Constants.RECIPE_PAGE_SIZE);
   const styles = useStyles();
   const { colors } = useTheme();
   const router = useRouter();
-  const { library, categories, plan, diary } = useContent();
+  const { library, log, training, plan, diary } = useContent();
   const recipes = useRecipes();
-  const [category, choose] = useState<Recipe["kind"]>(Constants.EntryKinds.BREAKFAST);
+  const { logMeals } = useConfig();
+  const [category, choose] = useState<string>(logMeals.find((key) => key === initialType) ?? "all");
   const [query, search] = useState("");
-  const filtered = saved && !query.trim() ? recipes : Utils.filterRecipes(recipes, category, query);
+  const filtered = query.trim() ? Utils.filterRecipes(recipes, "all", query) : recipes;
   const matches = filtered.filter(
-    (meal) => (!saved || options.favourites.includes(meal.id)) && (!quick || meal.minutes <= 20),
+    (meal) =>
+      Utils.matchesMeal(meal.kind, category) &&
+      (!saved || options.favourites.includes(meal.id)) &&
+      (!quick || meal.minutes <= 20),
   );
   const mine = options.templates.filter((t) => t.kind !== "exercise");
   const own =
-    saved && !quick ? mine.filter((t) => t.name.toLowerCase().includes(query.trim().toLowerCase())) : [];
+    saved && !quick
+      ? mine.filter(
+          (t) =>
+            (category === "all" || t.kind === category) &&
+            t.name.toLowerCase().includes(query.trim().toLowerCase()),
+        )
+      : [];
   return (
     <Section title={savedOnly ? copy.favourites : library.title}>
       <View style={styles.searchBar}>
@@ -169,6 +191,8 @@ export const RecipeBrowser = ({ savedOnly = false }: { savedOnly?: boolean }) =>
       <View style={styles.toolbar}>
         {!savedOnly && (
           <Button
+            icon="Heart"
+            selected={saved}
             appearance={saved ? "solid" : "secondary"}
             onPress={() => {
               if (!saved) setQuick(false);
@@ -180,6 +204,8 @@ export const RecipeBrowser = ({ savedOnly = false }: { savedOnly?: boolean }) =>
           </Button>
         )}
         <Button
+          icon="Clock"
+          selected={quick}
           appearance={quick ? "solid" : "secondary"}
           onPress={() => {
             setQuick(!quick);
@@ -189,14 +215,11 @@ export const RecipeBrowser = ({ savedOnly = false }: { savedOnly?: boolean }) =>
           {copy.quick}
         </Button>
       </View>
-      {!saved && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}
-        >
-          {(Object.keys(categories) as Recipe["kind"][]).map((key) => {
-            const active = !query.trim() && key === category;
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+        {["all" as const, ...logMeals]
+          .sort((a, b) => Number(b === initialType) - Number(a === initialType))
+          .map((key) => {
+            const active = key === category;
             return (
               <CustomPressable
                 key={key}
@@ -205,91 +228,107 @@ export const RecipeBrowser = ({ savedOnly = false }: { savedOnly?: boolean }) =>
                 onPress={() => {
                   reset();
                   choose(key);
-                  search("");
                 }}
               >
-                <CustomText style={active && styles.dark}>{categories[key]}</CustomText>
+                <CustomText style={active && styles.dark}>
+                  {key === "all" ? training.all : log.kinds[key]}
+                </CustomText>
               </CustomPressable>
             );
           })}
-        </ScrollView>
-      )}
+      </ScrollView>
       <CustomText style={styles.meta}>{copy.resultCount(matches.length + own.length)}</CustomText>
-      <Templates items={own} />
-      <View style={styles.grid}>
-        {matches.slice(0, limit).map((meal) => (
-          <CustomPressable
-            key={meal.id}
-            onPress={() => router.push({ pathname: "/recipe/[id]", params: { id: meal.id } })}
-            accessibilityLabel={meal.name}
-            style={({ pressed }) => [
-              styles.card,
-              options.compact && styles.listCard,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Image
-              source={meal.images[0]}
-              style={options.compact ? styles.thumbnail : styles.photo}
-              resizeMethod="resize"
-              resizeMode="cover"
-            />
-            <View style={[styles.caption, options.compact && styles.grow]}>
-              <OriginLabel />
-              <View style={styles.time}>
-                {options.favourites.includes(meal.id) && <Icons.Heart color={colors.accent} size={15} />}
-                <Icons.Clock size={15} color={colors.secondaryText} />
-                <CustomText style={styles.meta} numberOfLines={2}>
-                  {meal.duration}
+      <FilterResults criteria={[category, saved, quick, query]}>
+        <Templates items={own} />
+        <View style={styles.grid}>
+          {matches.slice(0, limit).map((meal) => (
+            <CustomPressable
+              key={meal.id}
+              onPress={() =>
+                router.push({
+                  pathname: "/recipe/[id]",
+                  params: { id: meal.id, ...(category === "morningSnack" ? { slot: category } : {}) },
+                })
+              }
+              accessibilityLabel={meal.name}
+              style={({ pressed }) => [
+                styles.card,
+                options.compact && styles.listCard,
+                pressed && styles.pressed,
+              ]}
+            >
+              <View style={options.compact ? styles.thumbnail : styles.square}>
+                <Image
+                  source={meal.images[0]}
+                  style={styles.cover}
+                  resizeMethod="resize"
+                  resizeMode="cover"
+                />
+              </View>
+              <View style={[styles.caption, options.compact && styles.grow]}>
+                <OriginLabel />
+                <View style={styles.time}>
+                  {options.favourites.includes(meal.id) && (
+                    <Icons.Heart color={colors.accent} size={15} />
+                  )}
+                  <Icons.Clock size={15} color={colors.secondaryText} />
+                  <CustomText style={styles.meta} numberOfLines={2}>
+                    {meal.duration}
+                  </CustomText>
+                </View>
+                <CustomText style={styles.title} numberOfLines={3}>
+                  {meal.name}
+                </CustomText>
+                <CustomText style={styles.accent} numberOfLines={1}>
+                  {plan.meal(meal.defaults.value, meal.defaults.protein)}
                 </CustomText>
               </View>
-              <CustomText style={styles.title} numberOfLines={3}>
-                {meal.name}
-              </CustomText>
-              <CustomText style={styles.accent} numberOfLines={1}>
-                {plan.meal(meal.defaults.value, meal.defaults.protein)}
-              </CustomText>
-            </View>
-          </CustomPressable>
-        ))}
-        {!matches.length &&
-          !own.length &&
-          (saved && !options.favourites.length && !mine.length ? (
-            <EmptyState
-              scene="food"
-              title={diary.recipes}
-              detail={copy.noFavourites}
-              action={{
-                label: library.title,
-                onPress: () => {
-                  if (savedOnly) router.push("/discover");
-                  else {
-                    showSaved(false);
+            </CustomPressable>
+          ))}
+          {!matches.length &&
+            !own.length &&
+            (saved && !options.favourites.length && !mine.length ? (
+              <EmptyState
+                scene="food"
+                title={diary.recipes}
+                detail={copy.noFavourites}
+                action={{
+                  label: library.title,
+                  onPress: () => {
+                    if (savedOnly) router.push("/discover");
+                    else {
+                      showSaved(false);
+                      search("");
+                      setQuick(false);
+                      reset();
+                    }
+                  },
+                }}
+              />
+            ) : (
+              <EmptyState
+                scene="search"
+                title={diary.search}
+                detail={copy.noMatches}
+                action={{
+                  label: diary.reset,
+                  onPress: () => {
                     search("");
                     setQuick(false);
+                    choose("all");
                     reset();
-                  }
-                },
-              }}
-            />
-          ) : (
-            <EmptyState
-              scene="search"
-              title={diary.search}
-              detail={copy.noMatches}
-              action={{
-                label: diary.reset,
-                onPress: () => {
-                  search("");
-                  setQuick(false);
-                  reset();
-                },
-              }}
-            />
-          ))}
-      </View>
+                  },
+                }}
+              />
+            ))}
+        </View>
+      </FilterResults>
       {limit < matches.length && (
-        <Button appearance="secondary" onPress={() => setLimit(limit + Constants.RECIPE_PAGE_SIZE)}>
+        <Button
+          appearance="secondary"
+          animate
+          onPress={() => setLimit(limit + Constants.RECIPE_PAGE_SIZE)}
+        >
           {copy.more}
         </Button>
       )}
@@ -308,7 +347,9 @@ const useStyles = createThemedStyles((colors) =>
       gap: 6,
     },
     listCard: { width: "100%", flexDirection: "row", alignItems: "center" },
-    thumbnail: { width: 96, height: 96, borderRadius: 12 },
+    thumbnail: { width: 96, height: 96, borderRadius: 12, overflow: "hidden" },
+    square: { width: "100%", aspectRatio: 1, overflow: "hidden" },
+    cover: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
     searchBar: {
       backgroundColor: colors.surface,
       borderRadius: Constants.CONTROL_RADIUS,

@@ -177,8 +177,7 @@ export const questions = {
   },
   dietary: {
     title: "Dietary needs",
-    intro:
-      "Optional and saved on this device. Recipes are not filtered for allergies or medical needs.",
+    intro: "Optional and saved on this device. Recipes are not filtered for allergies or medical needs.",
     allergies: {
       label: "Food allergies or intolerances?",
       options: {
@@ -223,7 +222,10 @@ export const units = {
   kilograms: "kg",
   minutes: "min",
   hours: "hours",
-  millilitres: "ml",
+  millilitres: "mL",
+  litres: "L",
+  kilojoules: "kJ",
+  milligrams: "mg",
   calories: "kcal",
   grams: "g",
 };

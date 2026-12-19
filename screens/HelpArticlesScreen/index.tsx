@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActionRow, Box, ScreenBody, Section, CustomText } from "@/components";
+import { Reveal, ActionRow, Box, ScreenBody, Section, CustomText } from "@/components";
 import { useContent } from "@/hooks";
 
 export const HelpArticlesScreen = ({ faq = false }: { faq?: boolean }) => {
@@ -16,7 +16,9 @@ export const HelpArticlesScreen = ({ faq = false }: { faq?: boolean }) => {
               icon={faq ? "Help" : "Book"}
               onPress={() => setOpen(i === open ? undefined : i)}
             />
-            {open === i && <CustomText style={{ lineHeight: 23 }}>{detail}</CustomText>}
+            <Reveal open={open === i}>
+              <CustomText style={{ lineHeight: 23 }}>{detail}</CustomText>
+            </Reveal>
           </Box>
         ))}
       </Section>

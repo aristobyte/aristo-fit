@@ -17,7 +17,7 @@ import {
   PlanService,
   LogService,
 } from "@/services";
-import { DailyLog, RecipeDetails } from "@/components";
+import { DailyLog, RecipeDetails, RecipeBrowser, WorkoutBrowser } from "@/components";
 
 import { EN_GB } from "@/content";
 
@@ -89,8 +89,12 @@ jest.mock("@gorhom/bottom-sheet", () => {
   };
 });
 
+const mockNavigate = jest.fn();
 const mockPush = jest.fn();
-jest.mock("expo-router", () => ({ useFocusEffect: jest.fn(), useRouter: () => ({ push: mockPush }) }));
+jest.mock("expo-router", () => ({
+  useFocusEffect: jest.fn(),
+  useRouter: () => ({ push: mockPush, navigate: mockNavigate }),
+}));
 jest.mock("@/services", () => ({
   ...jest.requireActual("@/services"),
   LogService: {
@@ -153,6 +157,8 @@ test("logs a meal and updates the daily food budget", async () => {
   const breakfast = screen.getByRole("button", { name: "Add to breakfast" });
   expect(breakfast).toHaveTextContent(/^Add$/);
   fireEvent.press(breakfast);
+  expect(screen.queryByLabelText("Name")).toBeNull();
+  fireEvent.press(screen.getByText(EN_GB.picker.manual));
   fireEvent.press(screen.getByText("Save"));
   expect(screen.getByText("Enter a name.")).toBeVisible();
   expect(LogService.saveLog).not.toHaveBeenCalled();
@@ -203,6 +209,7 @@ test("keeps editor values when leaving confirmation and starts fresh after closi
 
   fireEvent.press(screen.getByRole("button", { name: "Add to lunch" }));
   expect(screen.getByRole("header", { name: "Lunch" })).toBeVisible();
+  fireEvent.press(screen.getByText(EN_GB.picker.manual));
   expect(screen.getByLabelText("Name")).toHaveDisplayValue("");
   expect(screen.queryByText("Remove entry")).toBeNull();
 });
@@ -341,6 +348,8 @@ test.each([
   );
   fireEvent.changeText(screen.getByLabelText(training.notes), "Make it mine");
   if (kind === "exercise") {
+    fireEvent.press(screen.getByText(training.groups.core));
+    fireEvent.press(screen.getByText(training.equipment.bar));
     fireEvent.press(screen.getByText(training.select));
     fireEvent.changeText(screen.getByLabelText(training.search), "bird dog");
     fireEvent.press(screen.getByLabelText("Bird dog"));
@@ -348,6 +357,8 @@ test.each([
   }
   fireEvent.press(screen.getByText(training.save));
   await screen.findByText(training.stored);
+  if (kind === "exercise")
+    expect(JSON.parse(stored).templates[0]).toMatchObject({ group: "core", equipment: "bar" });
   expect(LogService.saveLog).not.toHaveBeenCalled();
   fireEvent.press(screen.getByText(training.log));
   expect(await screen.findByText(training.logged)).toBeDisabled();
@@ -426,4 +437,85 @@ test("filters the gym by equipment, clears an empty search and logs a machine ex
   fireEvent.press(screen.getByLabelText("Seated leg press"));
   fireEvent.press(screen.getByText(t.logWorkout));
   expect(screen.getByLabelText("Name")).toHaveDisplayValue("Seated leg press");
+});
+test.each([
+  ["Add to lunch", EN_GB.picker.browseMeals, "/discover", "lunch"],
+  ["Add to morning snacks", EN_GB.extras.favourites, "/settings/saved", "morningSnack"],
+  ["Add exercise", EN_GB.picker.browseExercises, "/workout", "legs"],
+  ["Add exercise", EN_GB.training.saved, "/settings/workouts", "legs"],
+])("opens %s and routes %s with a type", async (trigger, action, pathname, type) => {
+  jest.mocked(LogService.readLog).mockResolvedValue([]);
+  renderLog();
+  fireEvent.press(await screen.findByLabelText(trigger));
+  expect(screen.queryByLabelText("Name")).toBeNull();
+  if (type === "legs") fireEvent.press(screen.getByText(EN_GB.training.groups.legs));
+  fireEvent.press(screen.getByText(action));
+  expect(screen.queryByLabelText("Close sheet")).toBeNull();
+  expect(mockNavigate).toHaveBeenCalledWith({ pathname, params: { type, request: expect.any(String) } });
+});
+test("prefills a saved meal directly from the chooser and keeps its nutrient values", async () => {
+  jest.mocked(LogService.readLog).mockResolvedValue([]);
+  jest.spyOn(databaseService, "queryOne").mockResolvedValue({
+    value: JSON.stringify({
+      templates: [
+        { key: "custom", kind: "lunch", name: "Rye toast", notes: "", value: 222, protein: 7 },
+      ],
+    }),
+  });
+  renderLog(
+    <PreferencesProvider>
+      <LogScreen />
+    </PreferencesProvider>,
+  );
+  fireEvent.press(await screen.findByLabelText("Add to lunch"));
+  fireEvent.press(await screen.findByLabelText("Rye toast"));
+  expect(screen.getByLabelText("Protein (g)")).toHaveDisplayValue("7");
+  expect(screen.getByLabelText("Name")).toHaveDisplayValue("Rye toast");
+});
+test("saved meals and workouts filter personal items alongside the built-in collection", async () => {
+  jest.mocked(LogService.readLog).mockResolvedValue([]);
+  const lunch = recipes.find((r) => r.kind === "lunch")!;
+  jest.spyOn(databaseService, "queryOne").mockResolvedValue({
+    value: JSON.stringify({
+      favourites: [lunch.id],
+      workouts: ["squat-0"],
+      templates: [
+        { key: "a", kind: "breakfast", name: "My eggs", notes: "", value: 200 },
+        {
+          key: "b",
+          kind: "exercise",
+          group: "core",
+          equipment: "bar",
+          name: "My circuit",
+          notes: "",
+          value: 100,
+        },
+      ],
+    }),
+  });
+  const first = renderLog(
+    <PreferencesProvider>
+      <DailyLog>
+        <RecipeBrowser savedOnly initialType="lunch" />
+      </DailyLog>
+    </PreferencesProvider>,
+  );
+  await screen.findByLabelText(lunch.name);
+  expect(screen.queryByText("My eggs")).toBeNull();
+  fireEvent.press(screen.getByText("Breakfast"));
+  expect(screen.getByText("My eggs")).toBeVisible();
+  expect(screen.queryByLabelText(lunch.name)).toBeNull();
+  first.unmount();
+  renderLog(
+    <PreferencesProvider>
+      <DailyLog>
+        <WorkoutBrowser savedOnly initialType="legs" />
+      </DailyLog>
+    </PreferencesProvider>,
+  );
+  await screen.findByLabelText("Squat");
+  expect(screen.queryByText("My circuit")).toBeNull();
+  fireEvent.press(screen.getByText("Core"));
+  expect(screen.getByText("My circuit")).toBeVisible();
+  expect(screen.queryByLabelText("Squat")).toBeNull();
 });

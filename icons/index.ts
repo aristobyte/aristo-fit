@@ -41,6 +41,7 @@ import { Settings } from "./Settings";
 import { Times } from "./Times";
 import { User } from "./User";
 
+export { IconActivation } from "./Vector";
 export const Icons = {
   Moon,
   Sunrise,

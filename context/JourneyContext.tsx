@@ -11,6 +11,7 @@ import { ConfigContext } from "./ConfigContext";
 const localProfile = PlanService.localProfile();
 
 type Journey = {
+  planOnly: boolean;
   active: boolean;
   profile?: Profile;
   restart: () => void;
@@ -131,6 +132,7 @@ export function JourneyProvider({ children }: { children: ReactNode }) {
   return (
     <JourneyContext.Provider
       value={{
+        planOnly: state.saved !== undefined,
         active: state.active,
         profile: state.saved === undefined ? localProfile : (state.saved ?? undefined),
         restart: function () {

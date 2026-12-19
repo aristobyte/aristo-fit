@@ -82,7 +82,7 @@ export const extras = {
   hideWeight: "Hide weight on dashboard",
   hideActivity: "Hide exercise on dashboard",
   litres: "Display water in litres",
-  litresHint: "Enter water in mL in the log.",
+
   quickDefault: "Start with quick recipes",
   compact: "Compact recipe list",
   export: "Export my log",

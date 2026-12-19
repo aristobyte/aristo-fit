@@ -1,6 +1,6 @@
 import { usePreferences } from "@/context";
-import { Constants, Utils } from "@/services";
-import type { Nutrient, Nutrition, LogEntry, Editor } from "@/types";
+import { Constants, Utils, UnitService } from "@/services";
+import type { Nutrient, Nutrition, LogEntry, Editor, Equipment, WorkoutType, EntryKind } from "@/types";
 import { useRef, useState } from "react";
 
 import { useConfig } from "./useConfig";
@@ -16,12 +16,17 @@ type LogEditorProps = {
 export function useLogEditor({ editor, save, remove }: LogEditorProps) {
   const { nutrientKeys, entryStyles, metricStyles } = useConfig();
   const { options, update, saving } = usePreferences();
+  const [group, setGroup] = useState<WorkoutType>("general");
+  const [equipment, setEquipment] = useState<Equipment>();
   const [stored, setStored] = useState(false);
   const [logged, setLogged] = useState(false);
   const [notes, setNotes] = useState("");
-  const kind = editor?.kind ?? "budget";
+  const [meal, setMeal] = useState<Exclude<EntryKind, "exercise">>();
+  const kind = meal ?? editor?.kind ?? "budget";
   const style = { ...entryStyles, ...metricStyles }[kind];
   const {
+    unit,
+    settings,
     nutrition: nutritionCopy,
     log: { editor: content },
   } = useContent();
@@ -44,18 +49,36 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
   function reset(nextEditor: Editor) {
     const initial = nextEditor.entry ?? nextEditor.defaults;
     pending.current = null;
+    setGroup("general");
+    setEquipment(undefined);
+    setMeal(undefined);
     setStored(false);
     setLogged(false);
     setNotes(nextEditor.notes ?? "");
     setGrams(
       Object.fromEntries(
         nutrientKeys.map(function (key) {
-          return [key, String(initial?.[key] ?? "")];
+          return [
+            key,
+            initial?.[key] == null ? "" : String(UnitService.display(options, key, initial[key])),
+          ];
         }),
       ),
     );
     setName(initial?.name ?? "");
-    setValue(initial ? String(initial.value) : "");
+    setValue(
+      initial
+        ? String(
+            nextEditor.kind === "weight"
+              ? initial.value
+              : UnitService.display(
+                  options,
+                  nextEditor.kind === "water" ? "water" : "calories",
+                  initial.value,
+                ),
+          )
+        : "",
+    );
     setError(undefined);
     setBusy(false);
   }
@@ -83,8 +106,17 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
 
   function saveEntry(dismiss: () => void, logOnly = false) {
     if (!editor) return;
-    const amount =
-      editor.kind === "exercise" && !value.trim() ? 0 : Utils.parseLogNumber(value, isWeight);
+    const initial = editor.entry ?? editor.defaults;
+    const metric = editor.kind === "water" ? "water" : "calories";
+    const unchanged =
+      initial && !isWeight && String(UnitService.display(options, metric, initial.value)) === value;
+    const amount = unchanged
+      ? initial.value
+      : editor.kind === "exercise" && !value.trim()
+        ? 0
+        : isWeight
+          ? Utils.parseLogNumber(value, true)
+          : UnitService.parse(options, editor.kind === "water" ? "water" : "calories", value);
     const positive = isWeight || editor.kind === Constants.MetricKinds.BUDGET;
 
     if (editor.named && !name.trim()) {
@@ -104,7 +136,11 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
           if (editor.entry?.[key] != null) nutrition[key] = null;
           continue;
         }
-        const gramsValue = Utils.parseLogNumber(input, true);
+        const original = initial?.[key];
+        const gramsValue =
+          original != null && String(UnitService.display(options, key, original)) === input
+            ? original
+            : UnitService.parse(options, key, input);
         if (gramsValue === undefined) {
           setError("invalid");
           return;
@@ -113,7 +149,7 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
       }
     }
     const entry = {
-      kind: editor.kind,
+      kind,
       name: editor.named ? name.trim() : null,
       value: amount,
       ...nutrition,
@@ -130,6 +166,7 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
             name: name.trim(),
             notes: notes.trim(),
             key: String(Date.now()),
+            ...(entry.kind === "exercise" ? { group, equipment } : {}),
           };
           if (!(await update({ templates: [template, ...options.templates] }))) throw new Error();
         } else await save(entry, editor.entry?.id);
@@ -172,13 +209,36 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
     value,
     setValue,
     label,
+    unit,
+    decimal: isWeight || (kind === "water" ? options.litres : options.kilojoules),
+    addWater(ml: number) {
+      setValue(
+        String(
+          UnitService.display(options, "water", (UnitService.parse(options, "water", value) ?? 0) + ml),
+        ),
+      );
+    },
     isWeight,
-    error: errorKey === "invalid" ? nutritionCopy.invalid : errorKey ? content[errorKey] : "",
+    error:
+      errorKey === "requiredNonNegative" && kind === "water" && options.litres
+        ? settings.waterError
+        : errorKey === "requiredNonNegative" && kind !== "water" && options.kilojoules
+          ? settings.energyValue
+          : errorKey === "invalid"
+            ? nutritionCopy.invalid
+            : errorKey
+              ? content[errorKey]
+              : "",
     clearError,
     busy: busy || !!(editor?.create && saving),
     style,
     kind,
     create: editor?.create,
+    setMeal,
+    group,
+    setGroup,
+    equipment,
+    setEquipment,
     stored,
     logged,
     notes,

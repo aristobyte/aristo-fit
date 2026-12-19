@@ -1,12 +1,15 @@
-import { StyleSheet, View } from "react-native";
+import { useEffect } from "react";
+import { Animated, useAnimatedValue, StyleSheet, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
 import { Constants, Utils } from "@/services";
-import { useSelection, usePreferences } from "@/context";
+import { useReducedMotion, useSelection, usePreferences } from "@/context";
 import { createThemedStyles, useTheme, useLogView, useContent, useConfig } from "@/hooks";
 import { Box } from "../Box";
 import { Button, CustomText, Section } from "../ui";
 
+const Arc = Animated.createAnimatedComponent(Circle);
+const circumference = 88 * Math.PI;
 const Ring = ({
   label,
   value,
@@ -23,6 +26,17 @@ const Ring = ({
   const { colors } = useTheme();
   const styles = useStyles();
   const ratio = Utils.progress(value, target);
+  const reduced = useReducedMotion();
+  const filled = useAnimatedValue(reduced ? ratio : 0);
+  useEffect(() => {
+    if (reduced || ratio === 0) {
+      filled.setValue(ratio);
+      return;
+    }
+    const animation = Animated.timing(filled, { toValue: ratio, duration: 380, useNativeDriver: false });
+    animation.start();
+    return () => animation.stop();
+  }, [filled, ratio, reduced]);
   const amount = Math.round(value * 1000) / 1000;
   const { nutrition } = useContent();
   const total = target ? nutrition.of(target, unit) : unit;
@@ -32,7 +46,7 @@ const Ring = ({
         <Svg width="100%" height="100%" viewBox="0 0 100 100">
           <Circle cx={50} cy={50} r={44} fill="none" stroke={colors.border} strokeWidth={8} />
           {ratio > 0 && (
-            <Circle
+            <Arc
               cx={50}
               cy={50}
               r={44}
@@ -40,7 +54,11 @@ const Ring = ({
               stroke={color}
               strokeWidth={8}
               strokeLinecap="round"
-              strokeDasharray={[ratio * 88 * Math.PI, 88 * Math.PI]}
+              strokeDasharray={[circumference, circumference]}
+              strokeDashoffset={filled.interpolate({
+                inputRange: [0, 1],
+                outputRange: [circumference, 0],
+              })}
               transform="rotate(-90 50 50)"
             />
           )}
@@ -58,7 +76,7 @@ const Ring = ({
 export const DailyNutrition = () => {
   const { colors } = useTheme();
   const styles = useStyles();
-  const { nutrition, units, log, extras } = useContent();
+  const { display, unit, nutrition, units, log, extras } = useContent();
   const { nutrientKeys, nutrientColors } = useConfig();
   const { options } = usePreferences();
   const divisor = options.litres ? 1000 : 1;
@@ -75,19 +93,19 @@ export const DailyNutrition = () => {
         <View style={styles.grid}>
           <Ring
             label={nutrition.energy}
-            value={Utils.sumEntries(meals)}
+            value={display(Utils.sumEntries(meals), "calories")}
             unit={units.calories}
             color={colors.flame}
-            target={target}
+            target={target && display(target, "calories")}
           />
           {nutrientKeys.map((key) => (
             <Ring
               key={key}
               label={nutrition.nutrients[key]}
-              unit={units.grams}
+              unit={unit(key)}
               color={colors[nutrientColors[key]]}
-              target={plan?.[key]}
-              value={Utils.sumEntries(meals, key)}
+              target={plan && display(plan[key], key)}
+              value={display(Utils.sumEntries(meals, key), key)}
             />
           ))}
           <Ring

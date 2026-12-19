@@ -10,6 +10,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import {
   PreferencesProvider,
+  MotionProvider,
   CalendarProvider,
   ConfigProvider,
   ContentProvider,
@@ -44,7 +45,9 @@ const ReadyApp = ({ children }: { children: ReactNode }) => {
             <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
               <StatusBar style={mode === Constants.Themes.DARK ? "light" : "dark"} />
               <PreferencesProvider>
-                <CalendarProvider>{children}</CalendarProvider>
+                <MotionProvider>
+                  <CalendarProvider>{children}</CalendarProvider>
+                </MotionProvider>
               </PreferencesProvider>
             </GestureHandlerRootView>
           </UserDataProvider>

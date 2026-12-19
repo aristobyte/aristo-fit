@@ -1,18 +1,23 @@
 import "react-native-gesture-handler/jestSetup";
 import { router, Slot } from "expo-router";
 import { act, fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import Home, { RootLayout as Layout, PlanScreen } from "@/app";
-import { OnboardingScreen as Onboarding } from "@/screens";
+import { OnboardingScreen as Onboarding, UserScreen, EditProfile } from "@/screens";
 
-import { useJourney } from "@/context";
-import { ProfileService, JourneyService, ConfigService } from "@/services";
+import { PreferencesProvider, UserDataProvider, useJourney } from "@/context";
+import { databaseService, ProfileService, JourneyService, ConfigService } from "@/services";
 
 jest.mock("@/services", () => ({
   ...jest.requireActual("@/services"),
-  ProfileService: { readSelection: jest.fn(), saveSelection: jest.fn() },
+  ProfileService: {
+    readProfileName: jest.fn(),
+    saveProfileName: jest.fn(),
+    readSelection: jest.fn(),
+    saveSelection: jest.fn(),
+  },
 }));
 jest.mock("@/components", () => ({
   ...jest.requireActual("@/components"),
@@ -32,11 +37,23 @@ function start() {
     index: Home,
     onboarding: () => (
       <SafeAreaInsetsContext.Provider value={{ top: 0, bottom: 0, left: 0, right: 0 }}>
-        <Onboarding />
+        <UserDataProvider>
+          <Onboarding />
+        </UserDataProvider>
       </SafeAreaInsetsContext.Provider>
     ),
     "(tabs)/_layout": () => <Slot />,
-    "user/_layout": () => <Slot />,
+    "user/_layout": () => (
+      <SafeAreaInsetsContext.Provider value={{ top: 0, bottom: 0, left: 0, right: 0 }}>
+        <PreferencesProvider>
+          <UserDataProvider>
+            <Slot />
+          </UserDataProvider>
+        </PreferencesProvider>
+      </SafeAreaInsetsContext.Provider>
+    ),
+    "user/index": UserScreen,
+    "user/edit": EditProfile,
     "(tabs)/dashboard": Dashboard,
     "user/plan": PlanScreen,
     "recipe/[id]": () => null,
@@ -48,23 +65,26 @@ const press = (label: string) => fireEvent.press(screen.getByText(label));
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(ProfileService.readProfileName).mockResolvedValue("Alex");
   jest.mocked(ProfileService.readSelection).mockResolvedValue(undefined);
   jest.mocked(ProfileService.saveSelection).mockResolvedValue(undefined);
 });
 
 test("first launch, dropdown, previous, finish and relaunch", async () => {
   const app = start();
-  await screen.findByText("What’s your main goal?");
-  press("Endurance");
-  press("Next");
+  await screen.findByText("Display name");
+  fireEvent.changeText(screen.getByLabelText("Display name"), "Alexandra");
   press("Sex");
   press("Female");
-  press("Previous");
   press("Next");
+  press("Previous");
   expect(screen.getByText("Female")).toBeVisible();
   for (let i = 0; i < ConfigService.defaults.pages.length; i++) press("Next");
+  press("Endurance");
+  press("Next");
   press("Finish");
   await screen.findByText("Dashboard endurance");
+  expect(ProfileService.saveProfileName).toHaveBeenCalledWith("Alexandra");
   expect(ProfileService.saveSelection).toHaveBeenCalledWith(
     expect.objectContaining({ plan: "endurance", sex: "female" }),
   );
@@ -102,7 +122,7 @@ test("skipping a restart keeps the existing selection, even after a failed save"
   act(() => {
     router.push("/user/plan");
   });
-  fireEvent.press(await screen.findByText("Restart questionnaire"));
+  fireEvent.press(await screen.findByText("Change plan"));
   await screen.findByText("What’s your main goal?");
   press("Fat loss");
   press("Skip");
@@ -133,4 +153,57 @@ test("uses selected daily targets and discards them when tracking without target
   const noTargets = JourneyService.buildProfile("recomposition", values, false, saved);
   expect(noTargets.targets).toBeUndefined();
   expect(noTargets.choices).toEqual({});
+});
+
+test("the unplanned profile has no raw text nodes and the whole identity opens the editor", async () => {
+  jest.mocked(ProfileService.readSelection).mockResolvedValue(null);
+  start();
+  await screen.findByText("Dashboard empty");
+  jest.spyOn(databaseService, "queryOne").mockResolvedValue(null);
+  jest.spyOn(databaseService, "execute").mockResolvedValue({ changes: 1, lastInsertRowId: 0 });
+  jest.spyOn(databaseService, "readAll").mockResolvedValue([]);
+  await act(async () => {
+    router.push("/user");
+  });
+  await screen.findByText("Alex");
+  expect(screen.getByText("My measurements")).toBeVisible();
+  for (const node of screen.UNSAFE_getAllByType(View)) {
+    expect(node.children.some((child: unknown) => typeof child === "string")).toBe(false);
+  }
+  press("Alex");
+  const input = await screen.findByLabelText("Display name");
+  fireEvent.changeText(input, "Sam");
+  await act(async () => {
+    press("Save profile");
+  });
+  await waitFor(() => expect(ProfileService.saveProfileName).toHaveBeenCalledWith("Sam"));
+  await screen.findByText("Sam");
+});
+test("switches plan in one step and retains measurements and plan-specific targets", async () => {
+  const initial = JourneyService.buildProfile(
+    "maintenance",
+    { age: "26", weight: "101", sex: "male" },
+    false,
+  );
+  const targets = ConfigService.defaults.legacyTargets;
+  jest
+    .mocked(ProfileService.readSelection)
+    .mockResolvedValue({ ...initial, targetsByPlan: { endurance: targets } });
+  start();
+  await screen.findByText("Dashboard maintenance");
+  act(() => router.push("/user/plan"));
+  fireEvent.press(await screen.findByText("Change plan"));
+  await screen.findByText("What’s your main goal?");
+  expect(screen.queryByText("Display name")).toBeNull();
+  expect(screen.getAllByRole("radio")).toHaveLength(5);
+  press("Endurance");
+  press("Finish");
+  await screen.findByText("Dashboard endurance");
+  expect(ProfileService.saveSelection).toHaveBeenCalledWith(
+    expect.objectContaining({ plan: "endurance", weight: 101, age: 26, sex: "male", targets }),
+  );
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
 });

@@ -1,6 +1,6 @@
 import { WorkoutLibrary, DailyLog } from "@/components";
-export const WorkoutScreen = () => (
+export const WorkoutScreen = ({ initialType }: { initialType?: string } = {}) => (
   <DailyLog>
-    <WorkoutLibrary />
+    <WorkoutLibrary initialType={initialType} />
   </DailyLog>
 );

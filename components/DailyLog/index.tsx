@@ -1,12 +1,13 @@
+import { Spinner } from "../ui/Spinner";
 import { EmptyState } from "../EmptyState";
 import { LogCalendar } from "./LogCalendar";
 import type { SheetScreenId, Editor } from "@/types";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, type ScrollView } from "react-native";
+import { type ScrollView } from "react-native";
 
 import { Constants, Utils } from "@/services";
 import { useAchievements, LogViewContext } from "@/context";
-import { useTheme, useContent, useDailyLog, useLogEditor } from "@/hooks";
+import { useContent, useDailyLog, useLogEditor } from "@/hooks";
 
 import { Box } from "../Box";
 import { BottomSheet, Button, CustomText, ScreenBody } from "../ui";
@@ -18,7 +19,7 @@ export const DailyLog = ({
   children: ReactNode;
   calendar?: boolean;
 }) => {
-  const { colors } = useTheme();
+  const afterClose = useRef<(() => void) | null>(null);
   const scroll = useRef<ScrollView>(null);
   const { common, log, training, diary } = useContent();
   const { today, selectDay, date, entries, failed, refresh, save, remove } = useDailyLog();
@@ -86,25 +87,45 @@ export const DailyLog = ({
           {editor && dialog && (
             <BottomSheet
               id={id}
-              screenProps={{ form, toggleConfirmation, directRemoval: dialog.directRemoval }}
+              screenProps={{
+                form,
+                toggleConfirmation,
+                directRemoval: dialog.directRemoval,
+                open: openEditor,
+                chooser:
+                  editor.pick &&
+                  editor.kind !== "water" &&
+                  editor.kind !== "budget" &&
+                  editor.kind !== "weight"
+                    ? editor.kind
+                    : undefined,
+                afterClose: (action) => {
+                  afterClose.current = action;
+                },
+              }}
               title={
                 id === Constants.Screens.REMOVE_LOG_ENTRY
                   ? log.editor.confirmRemoval + (past ? " · " + diary.full(date) : "")
                   : editor.create
                     ? editor.kind === "exercise"
                       ? training.createWorkout
-                      : training.newMeal(log.kinds[editor.kind])
+                      : training.newMeal(log.kinds[form.kind])
                     : past
                       ? log.kinds[editor.kind] + " · " + diary.full(date)
                       : log.kinds[editor.kind]
               }
               dismissDisabled={form.busy}
-              onDismiss={() => setDialog(undefined)}
+              onDismiss={() => {
+                const action = afterClose.current;
+                afterClose.current = null;
+                setDialog(undefined);
+                action?.();
+              }}
             />
           )}
         </LogViewContext.Provider>
       ) : (
-        <ActivityIndicator accessibilityLabel={log.loading} color={colors.accent} />
+        <Spinner label={log.loading} />
       )}
     </ScreenBody>
   );

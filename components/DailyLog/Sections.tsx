@@ -1,3 +1,4 @@
+import { Spinner } from "../ui/Spinner";
 import { EmptyState } from "../EmptyState";
 import { Constants } from "@/services";
 import { useConfig, useContent, useLogView, useRecentFoods } from "@/hooks";
@@ -114,7 +115,7 @@ export const RecentFoodsSection = () => {
       ) : foods ? (
         <EmptyState scene="food" title={diary.recent} detail={log.foodsEmpty} />
       ) : (
-        <CustomText>{log.foodsLoading}</CustomText>
+        <Spinner label={log.foodsLoading} />
       )}
     </Section>
   );
