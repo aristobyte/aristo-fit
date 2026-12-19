@@ -3,7 +3,10 @@
     "name": "Aristo Fit",
     "slug": "aristo-fit",
     "scheme": "aristofit",
-    "platforms": ["ios", "android"],
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -16,7 +19,10 @@
     },
     "ios": {
       "bundleIdentifier": "com.aristobyte.aristofit",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.aristobyte.aristofit",
@@ -27,6 +33,15 @@
       },
       "edgeToEdgeEnabled": true
     },
-    "plugins": ["expo-router", "expo-sqlite"]
+    "plugins": [
+      "expo-router",
+      "expo-sqlite"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "9702ed6c-fd4c-4e41-ade4-966f7d20f05b"
+      }
+    }
   }
 }
