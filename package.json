@@ -39,7 +39,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "postinstall": "husky",
-    "publish": "npx eas-cli update:configure && npx eas-cli update --branch preview --message \"MESSAGE\""
+    "publish": "sh ./scripts/publish.sh"
   },
   "jest": {
     "preset": "jest-expo"

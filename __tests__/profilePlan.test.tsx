@@ -5,7 +5,7 @@ import { EN_GB } from "@/content";
 import { Constants, PlanService, Utils } from "@/services";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
-import { PlanCard, ProfilePlan } from "@/components";
+import { Answers, Measurements, PlanCard, ProfilePlan } from "@/components";
 
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 
@@ -25,7 +25,13 @@ jest.mock("@/data", () => ({
 jest.mock("@gorhom/bottom-sheet", () => ({}));
 
 test("shows the selected plan, alternate meal windows and saved questionnaire", () => {
-  render(<ProfilePlan />);
+  render(
+    <>
+      <ProfilePlan />
+      <Measurements />
+      <Answers />
+    </>,
+  );
   expect(screen.getByText("85 kg → 79 kg")).toBeVisible();
   expect(screen.getByText("2500 kcal / day")).toBeVisible();
   fireEvent.press(screen.getByText("Weekends"));
