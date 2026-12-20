@@ -46,7 +46,17 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         const next = { ...defaults };
         for (const key of Object.keys(defaults) as (keyof Preferences)[]) {
           const value = saved[key];
-          if (key === "details") {
+          if (key === "shoppingPortions") {
+            if (value && typeof value === "object")
+              next.shoppingPortions = Object.fromEntries(
+                Object.entries(value).filter(([, n]) => typeof n === "number" && n > 0 && n <= 7000),
+              ) as Record<string, number>;
+          } else if (key === "swaps") {
+            if (value && typeof value === "object")
+              next.swaps = Object.fromEntries(
+                Object.entries(value).filter(([, v]) => typeof v === "string"),
+              ) as Record<string, string>;
+          } else if (key === "details") {
             if (value && typeof value === "object")
               next.details = Object.fromEntries(
                 Object.entries(value).filter(([, v]) => typeof v === "string"),

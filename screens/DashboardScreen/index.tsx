@@ -1,6 +1,6 @@
 import { usePreferences } from "@/context";
 import {
-  MealsSection,
+  PlannedMeals,
   DailyNutrition,
   ActivitySection,
   MeasurementsSection,
@@ -14,7 +14,7 @@ export const DashboardScreen = () => {
       <DailyNutrition />
       <MeasurementsSection hideWeight={options.hideWeight} />
       {!options.hideActivity && <ActivitySection />}
-      <MealsSection />
+      <PlannedMeals />
     </DailyLog>
   );
 };

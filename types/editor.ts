@@ -23,6 +23,8 @@ export interface Editor {
   named: boolean;
   create?: boolean;
   pick?: boolean;
+  exerciseId?: string;
+  sessionMinutes?: number;
   notes?: string;
   entry?: LogEntry;
   defaults?: Omit<LogEntry, "id" | "kind">;

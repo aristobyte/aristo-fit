@@ -8,5 +8,6 @@ export interface IJourneyService {
     withTargets: boolean,
     previous?: Profile,
     fields?: TargetFields,
+    automatic?: boolean,
   ): Profile;
 }

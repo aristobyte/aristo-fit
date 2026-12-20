@@ -9,7 +9,7 @@ export interface IPlanService {
     slots?: readonly MealSlot[],
   ): Plan;
   resolvePlan(
-    selection: Pick<Profile, "plan" | "targets" | "guidance">,
+    selection: Partial<Profile> & Pick<Profile, "plan">,
     slots?: readonly MealSlot[],
   ): Plan | undefined;
   localProfile(): Profile | undefined;

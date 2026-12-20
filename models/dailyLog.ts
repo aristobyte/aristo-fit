@@ -3,6 +3,7 @@ import type { EntryKind, LogKind, MetricKind, Nutrient } from "@/types";
 export type DailyLogRow = Record<Nutrient, number | null> & {
   id: number;
   day: string;
+  session?: string | null;
   kind: LogKind;
   name: string | null;
   value: number;

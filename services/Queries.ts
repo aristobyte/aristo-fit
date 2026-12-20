@@ -6,6 +6,7 @@ export const Queries = class Queries {
   static addNutrient(key: Nutrient) {
     return `ALTER TABLE daily_log ADD COLUMN ${key} REAL`;
   }
+  static readonly addSession = "ALTER TABLE daily_log ADD COLUMN session TEXT";
   static readonly schema = `
         CREATE TABLE IF NOT EXISTS daily_log (
           id INTEGER PRIMARY KEY,
@@ -33,13 +34,13 @@ export const Queries = class Queries {
   static readonly columns = "PRAGMA table_info(daily_log)";
   static readonly log = {
     read: `WITH previous_target AS (
-       SELECT id, kind, name, value, protein, carbs, fat, fibre FROM daily_log
+       SELECT id, kind, name, value, protein, carbs, fat, fibre, session FROM daily_log
        WHERE kind = '${Constants.MetricKinds.BUDGET}' AND day < ? AND NOT EXISTS (
          SELECT 1 FROM daily_log WHERE day = ? AND kind = '${Constants.MetricKinds.BUDGET}'
        ) ORDER BY day DESC LIMIT 1
      )
-     SELECT id, kind, name, value, protein, carbs, fat, fibre FROM daily_log WHERE day = ?
-     UNION ALL SELECT id, kind, name, value, protein, carbs, fat, fibre FROM previous_target ORDER BY id`,
+     SELECT id, kind, name, value, protein, carbs, fat, fibre, session FROM daily_log WHERE day = ?
+     UNION ALL SELECT id, kind, name, value, protein, carbs, fat, fibre, session FROM previous_target ORDER BY id`,
     recentFoods: `SELECT kind, name, value, protein, carbs, fat, fibre FROM daily_log
      WHERE name IS NOT NULL AND kind <> '${Constants.EntryKinds.EXERCISE}'
      GROUP BY kind, name, value, protein, carbs, fat, fibre ORDER BY MAX(id) DESC LIMIT 20`,

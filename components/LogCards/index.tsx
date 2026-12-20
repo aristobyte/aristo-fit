@@ -7,7 +7,7 @@ import { View } from "react-native";
 
 import { useContent, useTheme, useConfig } from "@/hooks";
 
-import { Constants, Utils } from "@/services";
+import { PlanningService, Constants, Utils } from "@/services";
 import { Box } from "../Box";
 import { Button, CustomPressable, CustomText } from "../ui";
 import { useStyles } from "./styles";
@@ -46,6 +46,21 @@ const EntryRow = ({ entry, kind, onEdit }: { entry: LogEntry; kind: EntryKind; o
   const [revealed, setRevealed] = useState(false);
   const title = log.kinds[kind];
   const editor = { kind, named: true, entry };
+  const { planner } = useContent();
+  const session = entry.session
+    ? PlanningService.session(undefined, undefined, entry.session)
+    : undefined;
+  const summary =
+    session &&
+    [
+      session.mode === "lift" || session.mode === "body"
+        ? session.sets + " × " + session.reps + (session.load ? " × " + session.load + " kg" : "")
+        : "",
+      session.minutes && planner.minutes(Number(session.minutes.replace(",", "."))),
+      session.distance && session.distance + " km",
+    ]
+      .filter(Boolean)
+      .join(" · ");
   const name = entry.name ?? title;
   return (
     <View style={styles.entry}>
@@ -78,6 +93,7 @@ const EntryRow = ({ entry, kind, onEdit }: { entry: LogEntry; kind: EntryKind; o
         >
           <View style={styles.entryCopy}>
             <CustomText style={styles.entryName}>{name}</CustomText>
+            {!!summary && <CustomText style={styles.detail}>{summary}</CustomText>}
             <CustomText style={styles.detail}>{log.calories(entry.value)}</CustomText>
           </View>
           <Icons.ArrowRight color={colors.secondaryText} size={20} />

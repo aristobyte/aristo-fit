@@ -35,7 +35,12 @@ export const DailyLog = ({
       return () => block(false);
     }
   }, [opened, block]);
-  const form = useLogEditor({ editor, save, remove });
+  const form = useLogEditor({
+    editor,
+    save,
+    remove,
+    dayWeight: entries?.find((e) => e.kind === "weight")?.value,
+  });
 
   const openEditor = (nextEditor: Editor, action?: "remove") => {
     form.reset(nextEditor);

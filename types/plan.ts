@@ -4,7 +4,7 @@ import type { Content } from "@/content";
 
 export type PlanType = EnumValue<typeof Constants.PlanIds>;
 export type MealSlot = readonly [
-  kind: keyof Content["categories"],
+  kind: keyof Content["categories"] | "morningSnack",
   weekday: string,
   weekend: string,
   calories: number,
@@ -21,6 +21,8 @@ export interface DailyTargets {
 
 export type Guidance = readonly (readonly [string, string])[];
 export interface Plan extends DailyTargets {
+  range?: readonly [number, number];
+  automatic?: boolean;
   type: PlanType;
   schedule: readonly MealSlot[];
   guidance: Guidance;

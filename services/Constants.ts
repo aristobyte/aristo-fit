@@ -85,6 +85,63 @@ enum Fonts {
 export type Locale = Locales;
 
 export const Constants = class Constants {
+  static readonly Energy = {
+    resting: { kg: 10, cm: 6.25, year: 5, male: 5, female: -161 },
+    activity: { seated: 1.4, standing: 1.5, physical: 1.65 },
+    goals: {
+      fatLoss: { change: -0.12, protein: 1.6, sessions: 3 },
+      recomposition: { change: -0.06, protein: 1.7, sessions: 3 },
+      maintenance: { change: 0, protein: 1.4, sessions: 3 },
+      muscleGain: { change: 0.07, protein: 1.8, sessions: 4 },
+      endurance: { change: 0, protein: 1.5, sessions: 4 },
+    },
+    stepBonus: { low: 0, moderate: 0.04, high: 0.08, veryHigh: 0.12 },
+    trainingBonus: 0.035,
+    maxActivity: 1.95,
+    range: 0.05,
+    minBMI: 18.5,
+    ageMin: 19,
+    ageMax: 78,
+    maxProteinShare: 0.3,
+    waterLower: 1500,
+    waterUpper: 3500,
+    defaultMinutes: 45,
+    sessionWeights: { stretch: 1, body: 2, cardio: 4, lift: 3 },
+    enduranceWeight: 8,
+    minimum: 1500,
+    maximum: 5000,
+    fatShare: 0.28,
+    fibrePerThousand: 14,
+    waterPerKg: 30,
+    proteinKcal: 4,
+    carbKcal: 4,
+    fatKcal: 9,
+    met: {
+      lift: 3.5,
+      body: 3.8,
+      stretch: 2.3,
+      bike: 6.8,
+      row: 5,
+      elliptical: 5,
+      stairs: 9.3,
+      cardio: 5,
+      walk: 3.8,
+      run: 8.5,
+    },
+    speeds: [
+      [4, 2.8],
+      [5.6, 3.8],
+      [6.5, 4.8],
+      [8, 6.5],
+      [9.6, 8.5],
+      [11.2, 9.3],
+      [13, 11],
+      [Infinity, 12],
+    ],
+    secondsPerRep: 4,
+    restSeconds: 90,
+  } as const;
+
   static readonly Screens = Screens;
   static readonly PlanIds = PlanIds;
   static readonly MetricKinds = MetricKinds;

@@ -1,5 +1,7 @@
+import { gymLibrary } from "./gym";
 export const training = {
-  activity: "Training",
+  gymLibrary,
+  activity: "My training",
   saved: "Saved workouts",
   personal: "Created by you",
   exclusive: "Exclusive",
@@ -40,6 +42,7 @@ export const training = {
     cable: "Cables",
     cardio: "Cardio machines",
   },
+  example: "Movement example · Equipment and positioning vary by model.",
   gymHint:
     "Start light. Adjust the seat, supports and safety stops to fit you before loading a machine.",
   movements: [

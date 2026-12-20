@@ -12,3 +12,4 @@ export type * from "./IRecipeService";
 export type * from "./IThemeService";
 export type * from "./IUtils";
 export * from "./IUnitService";
+export type * from "./IPlanningService";

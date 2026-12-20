@@ -13,6 +13,8 @@ export type Preferences = {
   tabLabels: boolean;
   hideWeight: boolean;
   hideActivity: boolean;
+  shoppingPortions: Record<string, number>;
+  swaps: Record<string, string>;
   details: Choices;
   kilojoules: boolean;
   proteinMg: boolean;

@@ -24,6 +24,7 @@ export const JourneyService = class JourneyService {
     withTargets: boolean,
     previous?: Profile,
     fields: TargetFields = ConfigService.defaults.targetFields,
+    automatic?: boolean,
   ): Profile {
     const answers: Profile["answers"] = { ...previous?.answers };
     const choices = { ...values };
@@ -41,6 +42,7 @@ export const JourneyService = class JourneyService {
       for (const { key } of fields) delete choices[key];
     }
     return {
+      modes: { ...previous?.modes, [type]: withTargets ? "manual" : automatic ? "auto" : "off" },
       targetsByPlan: {
         ...previous?.targetsByPlan,
         ...(previous ? { [previous.plan]: previous.targets ?? null } : {}),

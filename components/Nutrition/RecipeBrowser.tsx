@@ -8,16 +8,32 @@ import { Icons } from "@/icons";
 import { useState } from "react";
 import { Image, ScrollView, StyleSheet, View } from "react-native";
 
-import { Constants, Utils } from "@/services";
+import { PlanningService, Constants, Utils } from "@/services";
 import { createThemedStyles, useTheme, useLogView, useContent, useConfig, useRecipes } from "@/hooks";
 import { Box } from "../Box";
 import { Button, CustomInput, CustomPressable, CustomText, Section } from "../ui";
 
-export const RecipeDetails = ({ id, slot }: { id: string; slot?: string }) => {
+export const RecipeDetails = ({
+  id,
+  slot,
+  portion,
+}: {
+  id: string;
+  slot?: string;
+  portion?: number;
+}) => {
   const meal = useRecipes().find((item) => item.id === id);
   const { extras, diary } = useContent();
   return meal ? (
-    <RecipeContent key={id} meal={meal} slot={slot} />
+    <RecipeContent
+      key={id}
+      meal={
+        portion && Number.isFinite(portion) && portion > 0 && portion <= 7000
+          ? PlanningService.portion(meal, portion)
+          : meal
+      }
+      slot={slot}
+    />
   ) : (
     <EmptyState scene="search" title={diary.search} detail={extras.noMatches} />
   );
@@ -26,15 +42,15 @@ const RecipeContent = ({ meal, slot }: { meal: Recipe; slot?: string }) => {
   const { colors } = useTheme();
   const styles = useStyles();
   const { quantity, library, nutrition, extras: copy } = useContent();
-  const { options, toggle, saving, error, operation } = usePreferences();
+  const { options, toggle, update, saving, error, operation } = usePreferences();
   const saved = options.favourites.includes(meal.id);
   const added = options.shopping.includes(meal.id);
-  const { nutrientKeys, entryStyles } = useConfig();
+  const { logMeals, nutrientKeys, entryStyles } = useConfig();
   const { openEditor } = useLogView();
   const [width, setWidth] = useState(0);
   const [checked, setChecked] = useState<string[]>([]);
   const { name, defaults } = meal;
-  const kind = slot === "morningSnack" && meal.kind === "afternoonSnack" ? slot : meal.kind;
+  const kind = logMeals.find((key) => key === slot) ?? meal.kind;
   return (
     <Section title={name}>
       <View style={styles.toolbar}>
@@ -91,7 +107,17 @@ const RecipeContent = ({ meal, slot }: { meal: Recipe; slot?: string }) => {
             tone="mint"
             appearance={added ? "solid" : "secondary"}
             disabled={saving}
-            onPress={() => toggle("shopping", meal.id)}
+            onPress={() => {
+              const shoppingPortions = { ...options.shoppingPortions };
+              if (added) delete shoppingPortions[meal.id];
+              else shoppingPortions[meal.id] = defaults.value;
+              void update({
+                shopping: added
+                  ? options.shopping.filter((id) => id !== meal.id)
+                  : [...options.shopping, meal.id],
+                shoppingPortions,
+              });
+            }}
           >
             {added ? copy.removeList : copy.addList}
           </Button>

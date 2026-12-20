@@ -25,6 +25,7 @@ export const Header = () => {
   const pathname = usePathname();
   const content = useContent();
   const detailTitle: Record<string, string> = {
+    "/user/my-workout": content.planner.my,
     "/user/edit": content.profile.edit,
     "/settings/workouts": content.training.saved,
     "/settings/saved": content.extras.favourites,

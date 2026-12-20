@@ -89,6 +89,8 @@ export const ConfigService = class ConfigService {
       tabLabels: true,
       hideWeight: false,
       hideActivity: false,
+      shoppingPortions: {},
+      swaps: {},
       details: {},
       kilojoules: false,
       proteinMg: false,

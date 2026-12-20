@@ -363,7 +363,23 @@ test.each([
   fireEvent.press(screen.getByText(training.log));
   expect(await screen.findByText(training.logged)).toBeDisabled();
   expect(screen.getByLabelText("Close sheet")).toBeVisible();
-  expect(LogService.saveLog).toHaveBeenCalledWith("2026-12-13", { name, value: 180, kind }, undefined);
+  expect(LogService.saveLog).toHaveBeenCalledWith(
+    "2026-12-13",
+    {
+      name,
+      value: 180,
+      kind,
+      ...(kind === "exercise" ? { session: JSON.parse(stored).templates[0].session } : {}),
+    },
+    undefined,
+  );
+  if (kind === "exercise")
+    expect(JSON.parse(JSON.parse(stored).templates[0].session)).toMatchObject({
+      mode: "lift",
+      estimated: false,
+      sets: "3",
+      reps: "10",
+    });
   expect(databaseService.execute).toHaveBeenCalledTimes(1);
   first.unmount();
   show();

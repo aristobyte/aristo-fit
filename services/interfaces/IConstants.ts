@@ -1,6 +1,13 @@
 type StringEnum = Readonly<Record<string, string>>;
 
 export interface IConstants {
+  readonly Energy: {
+    readonly resting: Readonly<Record<string, number>>;
+    readonly goals: Readonly<Record<string, { change: number; protein: number; sessions: number }>>;
+    readonly met: Readonly<Record<string, number>>;
+    readonly speeds: readonly (readonly [number, number])[];
+    readonly range: number;
+  };
   readonly Screens: StringEnum;
   readonly PlanIds: StringEnum;
   readonly MetricKinds: StringEnum;

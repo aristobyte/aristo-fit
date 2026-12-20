@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { StyleSheet } from "react-native";
 
 import { Box, Button, CustomText, ScreenBody, Section, PlanIllustration } from "@/components";
@@ -10,7 +11,7 @@ export default function PlanScreen() {
   const styles = useStyles();
   const { restart } = useJourney();
   const { plan, profile } = useSelection();
-  const { plans, plan: copy } = useContent();
+  const { plans, plan: copy, planner, quantity } = useContent();
   const goal = profile && plans[profile.plan];
 
   return (
@@ -26,6 +27,34 @@ export default function PlanScreen() {
         </Button>
         {goal && <CustomText style={styles.description}>{copy.restartDetail}</CustomText>}
       </Box>
+      {profile && (
+        <Box>
+          {plan?.range ? (
+            <>
+              <CustomText style={styles.title}>{planner.range}</CustomText>
+              <CustomText>
+                {quantity(plan.range[0], "calories")} – {quantity(plan.range[1], "calories")}
+              </CustomText>
+              {plan.automatic && <CustomText style={styles.description}>{planner.explain}</CustomText>}
+            </>
+          ) : (
+            <CustomText>
+              {profile.modes?.[profile.plan] === "off" ? copy.daily : planner.missing}
+            </CustomText>
+          )}
+          <Button icon="User" appearance="secondary" onPress={() => router.push("/user/edit")}>
+            {planner.edit}
+          </Button>
+          <Button icon="Dumbbell" onPress={() => router.push("/user/my-workout")}>
+            {planner.my}
+          </Button>
+          {plan && (
+            <Button icon="Cloche" appearance="secondary" onPress={() => router.navigate("/dashboard")}>
+              {planner.showFood}
+            </Button>
+          )}
+        </Box>
+      )}
       {plan && (
         <Section title={copy.daily}>
           <Box>

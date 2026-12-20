@@ -14,3 +14,4 @@ export { DatabaseConnection } from "./DatabaseConnection";
 
 export type * from "./interfaces";
 export * from "./UnitService";
+export * from "./PlanningService";

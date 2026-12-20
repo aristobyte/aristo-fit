@@ -3,7 +3,16 @@ import { router } from "expo-router";
 import { useJourney, usePreferences } from "@/context";
 import { useConfig, useContent, useTranslation, useUserData } from "@/hooks";
 import { Constants, JourneyService } from "@/services";
-import { Box, Section, ScreenBody, Spinner, CustomInput, CustomText, Button } from "@/components";
+import {
+  TargetPreview,
+  Box,
+  Section,
+  ScreenBody,
+  Spinner,
+  CustomInput,
+  CustomText,
+  Button,
+} from "@/components";
 import type { Choices } from "@/types";
 import { ChoiceField, Radio } from "../OnboardingScreen/Choices";
 
@@ -25,6 +34,10 @@ const ProfileForm = () => {
   const [values, setValues] = useState<Choices>(() =>
     profile ? JourneyService.initialChoices(profile, targetFields) : options.details,
   );
+  const { planner } = useContent();
+  const [automatic, setAutomatic] = useState(
+    !profile?.targets && profile?.modes?.[profile.plan] !== "off",
+  );
   const [withTargets, setTargets] = useState(!!profile?.targets);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -37,7 +50,14 @@ const ProfileForm = () => {
       if (name.trim() !== userData.displayName) await updateDisplayName(name.trim());
       if (profile)
         await finish(
-          JourneyService.buildProfile(profile.plan, values, withTargets, profile, targetFields),
+          JourneyService.buildProfile(
+            profile.plan,
+            values,
+            withTargets,
+            profile,
+            targetFields,
+            automatic,
+          ),
         );
       else if (!(await update({ details: values }))) throw new Error();
       if (router.canGoBack()) router.back();
@@ -76,11 +96,30 @@ const ProfileForm = () => {
       {profile && (
         <Section title={plan.daily}>
           <Radio
-            label={onboarding.noTargets}
-            selected={!withTargets}
-            onPress={() => setTargets(false)}
+            label={planner.auto}
+            selected={automatic}
+            onPress={() => {
+              setAutomatic(true);
+              setTargets(false);
+            }}
           />
-          <Radio label={onboarding.setTargets} selected={withTargets} onPress={() => setTargets(true)} />
+          {automatic && <TargetPreview goal={profile.plan} values={values} />}
+          <Radio
+            label={onboarding.noTargets}
+            selected={!withTargets && !automatic}
+            onPress={() => {
+              setAutomatic(false);
+              setTargets(false);
+            }}
+          />
+          <Radio
+            label={onboarding.setTargets}
+            selected={withTargets}
+            onPress={() => {
+              setAutomatic(false);
+              setTargets(true);
+            }}
+          />
           {withTargets &&
             targetFields.map((field) => (
               <ChoiceField

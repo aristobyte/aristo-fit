@@ -1,3 +1,4 @@
+import { PlannedMeals } from "../Nutrition/PlannedMeals";
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import { useContent, useRecipes, useExercises, useConfig } from "@/hooks";
@@ -34,6 +35,7 @@ export const EntryChooser = ({
       defaults: {
         name: item.name,
         value: item.value,
+        session: item.session,
         protein: item.protein,
         carbs: item.carbs,
         fat: item.fat,
@@ -68,6 +70,7 @@ export const EntryChooser = ({
     );
   return (
     <Box>
+      {!workout && <PlannedMeals kind={kind} open={open} />}
       {workout && (
         <TypeFilter
           wrap
@@ -96,7 +99,9 @@ export const EntryChooser = ({
             tone={tone}
             divider={index > 0}
             detail={workout ? log.kinds.exercise : log.calories(defaults.value)}
-            onPress={() => open({ kind, named: true, defaults, notes })}
+            onPress={() =>
+              open({ kind, named: true, defaults, notes, exerciseId: workout ? id : undefined })
+            }
           />
         ))}
       </FilterResults>

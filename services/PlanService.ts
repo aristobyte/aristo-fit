@@ -1,3 +1,4 @@
+import { PlanningService } from "./PlanningService";
 import { Utils } from "./Utils";
 import { Constants } from "./Constants";
 import type { Profile, MealSlot, PlanType, DailyTargets, Guidance } from "@/types";
@@ -28,13 +29,25 @@ export const PlanService = class PlanService {
   );
 
   static resolvePlan(
-    selection: Pick<Profile, "plan" | "targets" | "guidance">,
+    selection: Partial<Profile> & Pick<Profile, "plan">,
     slots: readonly MealSlot[] = ConfigService.defaults.meals,
   ) {
-    if (selection.targets) {
-      return PlanService.createPlan(selection.plan, selection.targets, selection.guidance, slots);
+    const automatic = !selection.targets && selection.modes?.[selection.plan] !== "off";
+    const targets = selection.targets ?? (automatic ? PlanningService.targets(selection) : undefined);
+    if (!targets) return;
+    const schedule = [...slots];
+    const snack = schedule.findIndex((slot) => slot[0] === "afternoonSnack");
+    if (snack >= 0 && selection.choices?.meals === "large") schedule.splice(snack, 1);
+    if (snack >= 0 && selection.choices?.meals === "frequent") {
+      const [, weekday, weekend, kcal, protein] = schedule[snack];
+      schedule[snack] = ["afternoonSnack", weekday, weekend, kcal / 2, protein / 2];
+      schedule.splice(1, 0, ["morningSnack", "10:00-11:00", "10:30-11:30", kcal / 2, protein / 2]);
     }
-    return undefined;
+    return {
+      ...PlanService.createPlan(selection.plan, targets, selection.guidance, schedule),
+      automatic,
+      range: PlanningService.range(targets.calories),
+    };
   }
 
   static localProfile(): Profile | undefined {

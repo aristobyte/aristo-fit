@@ -4,6 +4,7 @@ import { Constants, Utils } from "@/services";
 import { useState } from "react";
 import { ScrollView, View, StyleSheet } from "react-native";
 import { Icons } from "@/icons";
+import { ExerciseSequence } from "./ExerciseSequence";
 import { Illustrations } from "@/illustrations";
 import { useContent, useExercises, useLogView, useTheme } from "@/hooks";
 import { usePreferences } from "@/context";
@@ -158,7 +159,7 @@ export const WorkoutBrowser = ({
               }}
             />
           ))}
-        {items.slice(0, limit).map(({ id, group, name, move, setup, motion, cue, equipment: gear }) => {
+        {items.slice(0, limit).map(({ id, group, name, setup, motion, cue, equipment: gear }) => {
           const active = id === selected;
           const liked = options.workouts.includes(id);
 
@@ -171,7 +172,7 @@ export const WorkoutBrowser = ({
                 style={styles.row}
                 onPress={() => expand(active ? undefined : id)}
               >
-                <Illustrations.ExercisePose move={move} group={group} size={84} />
+                <Illustrations.ExercisePose id={id} group={group} size={84} />
                 <View style={{ flex: 1, gap: 4 }}>
                   <OriginLabel />
                   <CustomText style={{ fontWeight: "600", fontSize: 18 }}>{name}</CustomText>
@@ -183,23 +184,13 @@ export const WorkoutBrowser = ({
                 <DisclosureArrow expanded={active} />
               </CustomPressable>
               <Reveal open={active}>
-                <View
-                  style={[
-                    styles.row,
-                    {
-                      justifyContent: "space-evenly",
-                      gap: 0,
-                      backgroundColor: colors.background,
-                      borderRadius: 15,
-                      paddingVertical: 10,
-                    },
-                  ]}
-                >
-                  <Illustrations.ExercisePose move={move} group={group} start />
-                  <Icons.ArrowRight color={colors.mutedText} size={18} />
-                  <Illustrations.ExercisePose move={move} group={group} />
-                </View>
-                {[setup, motion, cue].map((step, index) => (
+                <ExerciseSequence id={id} group={group} />
+                {cue === t.safety && (
+                  <CustomText style={{ fontSize: 13, color: colors.secondaryText }}>
+                    {t.example}
+                  </CustomText>
+                )}
+                {(cue === t.safety ? [setup, motion] : [setup, motion, cue]).map((step, index) => (
                   <View key={step} style={styles.row}>
                     <CustomText style={{ color: colors.accent, fontWeight: "600" }}>
                       {index + 1}
@@ -214,6 +205,7 @@ export const WorkoutBrowser = ({
                     openEditor({
                       kind: "exercise",
                       named: true,
+                      exerciseId: id,
                       defaults: { name, value: 0 },
                       notes: cue,
                     })

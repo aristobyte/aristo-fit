@@ -6,7 +6,7 @@ export const onboarding = {
   goal: "What’s your main goal?",
   intro: "Choose a plan to start. You can change it later in your profile.",
   targetIntro:
-    "Use targets you already know, or simply log meals. You can revisit these choices in Edit profile.",
+    "Choose an estimate, set your own targets or just log meals. You can change this in Edit profile.",
   noTargets: "Track without targets",
   setTargets: "Set my daily targets",
   missing: "Select all six targets to finish.",
@@ -38,6 +38,7 @@ export const plan = {
   answers: "My answers",
   note: "Move the snack before training and dinner after it. On rest days dinner can shift to 18:00-20:00.",
   meals: {
+    morningSnack: "Morning snack",
     breakfast: "Breakfast",
     lunch: "Lunch",
     afternoonSnack: "Afternoon meal",

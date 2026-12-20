@@ -6,7 +6,7 @@ import { Alert, Share, StyleSheet, View } from "react-native";
 import { usePreferences } from "@/context";
 import { useContent, useRecipes, useTheme } from "@/hooks";
 import { Icons } from "@/icons";
-import { Utils } from "@/services";
+import { PlanningService, Utils } from "@/services";
 import { Button, CustomText, CustomPressable, Section } from "./ui";
 import { Box } from "./Box";
 export const ShoppingList = () => {
@@ -14,7 +14,13 @@ export const ShoppingList = () => {
   const router = useRouter();
   const { extras: copy, nutrition, common, diary, library } = useContent();
   const { colors } = useTheme();
-  const meals = useRecipes().filter((meal) => options.shopping.includes(meal.id));
+  const meals = useRecipes()
+    .filter((meal) => options.shopping.includes(meal.id))
+    .map((meal) =>
+      options.shoppingPortions[meal.id]
+        ? PlanningService.portion(meal, options.shoppingPortions[meal.id])
+        : meal,
+    );
   const [checked, mark] = useState<string[]>([]);
   const items = Utils.shoppingList(meals);
   async function share() {
@@ -104,7 +110,7 @@ export const ShoppingList = () => {
                   style: "destructive",
                   onPress: () => {
                     mark([]);
-                    void update({ shopping: [] });
+                    void update({ shopping: [], shoppingPortions: {} });
                   },
                 },
               ])

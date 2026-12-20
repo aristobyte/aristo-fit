@@ -7,7 +7,7 @@ import { ActionRow, Section } from "./ui";
 export const KitchenSection = () => {
   const { options } = usePreferences();
   const router = useRouter();
-  const { extras: copy, training } = useContent();
+  const { extras: copy, training, planner } = useContent();
   return (
     <>
       <Section title={copy.kitchen}>
@@ -32,6 +32,13 @@ export const KitchenSection = () => {
       <Section title={training.activity}>
         <Box>
           <ActionRow
+            icon="CalendarCheck"
+            label={planner.my}
+            detail={planner.calendar}
+            onPress={() => router.push("/user/my-workout")}
+          />
+          <ActionRow
+            divider
             icon="Dumbbell"
             label={training.saved}
             detail={copy.savedCount(

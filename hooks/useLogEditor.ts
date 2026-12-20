@@ -1,5 +1,5 @@
-import { usePreferences } from "@/context";
-import { Constants, Utils, UnitService } from "@/services";
+import { useSelection, usePreferences } from "@/context";
+import { PlanningService, Constants, Utils, UnitService } from "@/services";
 import type { Nutrient, Nutrition, LogEntry, Editor, Equipment, WorkoutType, EntryKind } from "@/types";
 import { useRef, useState } from "react";
 
@@ -9,13 +9,20 @@ import { useContent } from "./useContent";
 
 type LogEditorProps = {
   editor?: Editor;
+  dayWeight?: number;
   save: (entry: Omit<LogEntry, "id">, id?: number) => Promise<void>;
   remove: (id: number) => Promise<void>;
 };
 
-export function useLogEditor({ editor, save, remove }: LogEditorProps) {
+export function useLogEditor({ editor, save, remove, dayWeight }: LogEditorProps) {
   const { nutrientKeys, entryStyles, metricStyles } = useConfig();
   const { options, update, saving } = usePreferences();
+  const { profile } = useSelection();
+  const { planner } = useContent();
+  const [session, setSession] = useState(() => PlanningService.session());
+  const weight = dayWeight ?? profile?.weight ?? Number(options.details.weight);
+  const suggested = PlanningService.burn(session, weight);
+  const timed = session.mode === "cardio" || session.mode === "stretch";
   const [group, setGroup] = useState<WorkoutType>("general");
   const [equipment, setEquipment] = useState<Equipment>();
   const [stored, setStored] = useState(false);
@@ -33,7 +40,7 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
   const [grams, setGrams] = useState<Partial<Record<Nutrient, string>>>({});
   const [name, setName] = useState("");
   const [value, setValue] = useState("");
-  const [errorKey, setError] = useState<keyof typeof content | "invalid">();
+  const [errorKey, setError] = useState<keyof typeof content | "invalid" | "invalidSession">();
   const [busy, setBusy] = useState(false);
   const pending = useRef<symbol | null>(null);
   const removableId = editor?.named ? editor.entry?.id : undefined;
@@ -49,6 +56,9 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
   function reset(nextEditor: Editor) {
     const initial = nextEditor.entry ?? nextEditor.defaults;
     pending.current = null;
+    setSession(
+      PlanningService.session(nextEditor.exerciseId, nextEditor.sessionMinutes, initial?.session),
+    );
     setGroup("general");
     setEquipment(undefined);
     setMeal(undefined);
@@ -67,7 +77,12 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
     );
     setName(initial?.name ?? "");
     setValue(
-      initial
+      initial &&
+        !(
+          nextEditor.kind === "exercise" &&
+          ((!nextEditor.entry && !initial.value) ||
+            (weight && PlanningService.session(undefined, undefined, initial.session).estimated))
+        )
         ? String(
             nextEditor.kind === "weight"
               ? initial.value
@@ -113,7 +128,7 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
     const amount = unchanged
       ? initial.value
       : editor.kind === "exercise" && !value.trim()
-        ? 0
+        ? (suggested ?? 0)
         : isWeight
           ? Utils.parseLogNumber(value, true)
           : UnitService.parse(options, editor.kind === "water" ? "water" : "calories", value);
@@ -148,7 +163,25 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
         nutrition[key] = gramsValue;
       }
     }
+    if (kind === "exercise") {
+      const valid = (v: string) => /^\d+(?:[.,]\d{1,2})?$/.test(v);
+      if (
+        (!timed && ![session.sets, session.reps].every((v) => /^\d+$/.test(v) && +v > 0)) ||
+        ((timed || session.minutes) &&
+          (!valid(session.minutes) ||
+            Number(session.minutes.replace(",", ".")) <= 0 ||
+            Number(session.minutes.replace(",", ".")) > 1440)) ||
+        (session.load && !valid(session.load)) ||
+        (session.distance && !valid(session.distance))
+      ) {
+        setError("invalidSession");
+        return;
+      }
+    }
     const entry = {
+      ...(kind === "exercise"
+        ? { session: JSON.stringify({ ...session, estimated: !value.trim() }) }
+        : {}),
       kind,
       name: editor.named ? name.trim() : null,
       value: amount,
@@ -199,6 +232,12 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
   }
 
   return {
+    session,
+    setSession,
+    timed,
+    weight,
+    suggested:
+      suggested == null ? undefined : String(UnitService.display(options, "calories", suggested)),
     grams,
     setGrams,
     food: editor?.named && editor.kind !== Constants.EntryKinds.EXERCISE,
@@ -220,15 +259,17 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
     },
     isWeight,
     error:
-      errorKey === "requiredNonNegative" && kind === "water" && options.litres
-        ? settings.waterError
-        : errorKey === "requiredNonNegative" && kind !== "water" && options.kilojoules
-          ? settings.energyValue
-          : errorKey === "invalid"
-            ? nutritionCopy.invalid
-            : errorKey
-              ? content[errorKey]
-              : "",
+      errorKey === "invalidSession"
+        ? planner.invalid
+        : errorKey === "requiredNonNegative" && kind === "water" && options.litres
+          ? settings.waterError
+          : errorKey === "requiredNonNegative" && kind !== "water" && options.kilojoules
+            ? settings.energyValue
+            : errorKey === "invalid"
+              ? nutritionCopy.invalid
+              : errorKey
+                ? content[errorKey]
+                : "",
     clearError,
     busy: busy || !!(editor?.create && saving),
     style,
@@ -236,7 +277,11 @@ export function useLogEditor({ editor, save, remove }: LogEditorProps) {
     create: editor?.create,
     setMeal,
     group,
-    setGroup,
+    setGroup(next: WorkoutType) {
+      setGroup(next);
+      if (next === "cardio" || next === "mobility")
+        setSession(PlanningService.session(next === "cardio" ? "run-0" : "reach-0"));
+    },
     equipment,
     setEquipment,
     stored,

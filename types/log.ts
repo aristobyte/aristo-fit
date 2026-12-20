@@ -6,14 +6,30 @@ export type EntryKind = EnumValue<typeof Constants.EntryKinds>;
 export type Nutrient = EnumValue<typeof Constants.Nutrients>;
 export type LogKind = MetricKind | EntryKind;
 
+export type Session = {
+  mode: "lift" | "cardio" | "body" | "stretch";
+  sets: string;
+  reps: string;
+  load: string;
+  minutes: string;
+  distance: string;
+  exerciseId?: string;
+  estimated?: boolean;
+};
 export type LogEntry = Nutrition & {
+  session?: string | null;
   id: number;
   kind: LogKind;
   name: string | null;
   value: number;
 };
 
-export type RecentFood = Nutrition & { kind: EntryKind; name: string; value: number };
+export type RecentFood = Nutrition & {
+  session?: string | null;
+  kind: EntryKind;
+  name: string;
+  value: number;
+};
 
 export type Nutrition = Partial<Record<Nutrient, number | null>>;
 

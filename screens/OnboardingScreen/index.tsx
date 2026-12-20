@@ -3,7 +3,7 @@ import { useContext, useRef, useState } from "react";
 import { ActivityIndicator, Animated, PanResponder, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { CustomInput, CustomText, PlanIllustration } from "@/components";
+import { TargetPreview, CustomInput, CustomText, PlanIllustration } from "@/components";
 import { useTheme, useContent, useConfig, useTranslation } from "@/hooks";
 import { Constants, JourneyService } from "@/services";
 import { useJourney, usePreferences, useReducedMotion, UserDataContext } from "@/context";
@@ -28,6 +28,10 @@ export const OnboardingScreen = () => {
   const [goal, setGoal] = useState<PlanType | undefined>(profile?.plan);
   const [values, setValues] = useState<Choices>(() =>
     profile ? JourneyService.initialChoices(profile, targetFields) : options.details,
+  );
+  const { planner } = useContent();
+  const [automatic, setAutomatic] = useState(
+    !profile?.targets && profile?.modes?.[profile.plan] !== "off",
   );
   const [withTargets, setWithTargets] = useState(!!profile?.targets);
   const [busy, setBusy] = useState(false);
@@ -73,7 +77,7 @@ export const OnboardingScreen = () => {
         await finish(null);
       } else if (planOnly) {
         const targets =
-          profile?.targetsByPlan?.[goal] === undefined ? profile?.targets : profile.targetsByPlan[goal];
+          profile?.targetsByPlan?.[goal] ?? (profile?.plan === goal ? profile.targets : undefined);
         const initial = profile ? JourneyService.initialChoices(profile, targetFields) : options.details;
         await finish(
           JourneyService.buildProfile(
@@ -87,9 +91,13 @@ export const OnboardingScreen = () => {
             !!targets,
             profile,
             targetFields,
+            profile?.modes?.[goal] !== "off",
           ),
         );
-      } else await finish(JourneyService.buildProfile(goal, values, withTargets, profile, targetFields));
+      } else
+        await finish(
+          JourneyService.buildProfile(goal, values, withTargets, profile, targetFields, automatic),
+        );
     } catch {
       setBusy(false);
       setFailed(true);
@@ -157,14 +165,29 @@ export const OnboardingScreen = () => {
               )}
               <CustomText style={styles.detail}>{copy.targetIntro}</CustomText>
               <Radio
+                label={planner.auto}
+                selected={automatic}
+                onPress={() => {
+                  setAutomatic(true);
+                  setWithTargets(false);
+                }}
+              />
+              {automatic && goal && <TargetPreview goal={goal} values={values} />}
+              <Radio
                 label={copy.noTargets}
-                selected={!withTargets}
-                onPress={() => setWithTargets(false)}
+                selected={!withTargets && !automatic}
+                onPress={() => {
+                  setAutomatic(false);
+                  setWithTargets(false);
+                }}
               />
               <Radio
                 label={copy.setTargets}
                 selected={withTargets}
-                onPress={() => setWithTargets(true)}
+                onPress={() => {
+                  setAutomatic(false);
+                  setWithTargets(true);
+                }}
               />
               {withTargets &&
                 targetFields.map((field) => (

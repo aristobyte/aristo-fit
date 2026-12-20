@@ -1,3 +1,4 @@
+import { SessionFields } from "./SessionFields";
 import { Spinner } from "../ui/Spinner";
 import { TypeFilter } from "../ui/TypeFilter";
 import { ExercisePicker } from "./ExercisePicker";
@@ -92,6 +93,7 @@ export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
           />
         </View>
       )}
+      {form.kind === "exercise" && <SessionFields form={form} locked={locked} />}
       <View style={styles.field}>
         <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
           <ValueIcon size={17} color={colors[tone]} />
@@ -100,7 +102,9 @@ export const LogEntryForm = ({ form, dismiss, confirmRemoval }: FormProps) => {
         <CustomInput
           as={BottomSheetTextInput}
           style={field}
-          placeholder={form.kind === "exercise" ? training.optionalEnergy : undefined}
+          placeholder={
+            form.kind === "exercise" ? (form.suggested ?? training.optionalEnergy) : undefined
+          }
           accessibilityLabel={form.label}
           value={form.value}
           onChangeText={form.setValue}

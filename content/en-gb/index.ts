@@ -1,3 +1,4 @@
+import { planner } from "./planner";
 import { measurements } from "./measurements";
 import { diary } from "./diary";
 import { training } from "./training";
@@ -18,6 +19,7 @@ const date = new Intl.DateTimeFormat("en-GB", {
 
 export const EN_GB = {
   ...questions,
+  planner,
   measurements,
   extras,
   training,

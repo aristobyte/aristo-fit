@@ -33,6 +33,7 @@
   },
   "scripts": {
     "start": "expo start",
+    "predev:ios": "sh ./scripts/check-ios-pods.sh",
     "dev:ios": "expo run:ios",
     "dev:android": "expo run:android",
     "lint": "expo lint",

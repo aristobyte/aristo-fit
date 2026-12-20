@@ -1,6 +1,7 @@
 import type { Nutrient } from "@/types";
 
 export interface IQueries {
+  readonly addSession: string;
   readonly schema: string;
   readonly columns: string;
   addNutrient(key: Nutrient): string;

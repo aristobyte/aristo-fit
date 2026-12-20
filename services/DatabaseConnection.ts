@@ -18,6 +18,7 @@ export const DatabaseConnection = class DatabaseConnection {
       const db = await openDatabaseAsync(Constants.DATABASE_NAME);
       await db.execAsync(Queries.schema);
       const columns = await db.getAllAsync<TableInfoRow>(Queries.columns);
+      if (!columns.some((column) => column.name === "session")) await db.execAsync(Queries.addSession);
       for (const key of ConfigService.defaults.nutrientKeys) {
         if (!columns.some((column) => column.name === key)) {
           await db.execAsync(Queries.addNutrient(key));

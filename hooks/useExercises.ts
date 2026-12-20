@@ -3,10 +3,10 @@ import { useMemo } from "react";
 import { useContent } from "./useContent";
 export function useExercises() {
   const { equipment } = useConfig();
-  const { movements } = useContent().training;
+  const { movements, gymLibrary, safety } = useContent().training;
   return useMemo(
     function () {
-      return movements.flatMap(([move, group, setup, motion, variants]) =>
+      const original = movements.flatMap(([move, group, setup, motion, variants]) =>
         variants.map(([name, cue], index) => ({
           id: move + "-" + index,
           name,
@@ -18,7 +18,20 @@ export function useExercises() {
           cue,
         })),
       );
+      const extra = gymLibrary.flatMap(([move, group, equipment, setup, motion, names]) =>
+        names.map((name, index) => ({
+          id: move + "-" + index,
+          name,
+          move,
+          group,
+          equipment,
+          setup,
+          motion,
+          cue: safety,
+        })),
+      );
+      return [...original, ...extra];
     },
-    [movements, equipment],
+    [movements, equipment, gymLibrary, safety],
   );
 }
