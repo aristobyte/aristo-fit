@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Preferences } from "@/types";
-import { ConfigService, databaseService, Queries } from "@/services";
+import { Constants, ConfigService, databaseService, Queries } from "@/services";
 import type { PreferenceValueRow } from "@/models";
 
 type State = {
@@ -46,7 +46,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         const next = { ...defaults };
         for (const key of Object.keys(defaults) as (keyof Preferences)[]) {
           const value = saved[key];
-          if (key === "shoppingPortions") {
+          if (key === "locale") {
+            if (Object.values(Constants.Locales).includes(value)) next.locale = value;
+          } else if (key === "shoppingPortions") {
             if (value && typeof value === "object")
               next.shoppingPortions = Object.fromEntries(
                 Object.entries(value).filter(([, n]) => typeof n === "number" && n > 0 && n <= 7000),

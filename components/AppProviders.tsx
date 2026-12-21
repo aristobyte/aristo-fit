@@ -10,6 +10,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import {
   PreferencesProvider,
+  usePreferences,
   MotionProvider,
   CalendarProvider,
   ConfigProvider,
@@ -20,12 +21,16 @@ import {
 
 export const AppProviders = ({ children }: { children: ReactNode }) => (
   <ThemeProvider>
-    <ReadyApp>{children}</ReadyApp>
+    <PreferencesProvider>
+      <ReadyApp>{children}</ReadyApp>
+    </PreferencesProvider>
   </ThemeProvider>
 );
 
 const ReadyApp = ({ children }: { children: ReactNode }) => {
-  const { ready, mode, colors } = useTheme();
+  const { loading } = usePreferences();
+  const { ready: themeReady, mode, colors } = useTheme();
+  const ready = themeReady && !loading;
   const [fontsLoaded, fontError] = useFonts({
     [Constants.Fonts.REGULAR]: fonts.regular,
     [Constants.Fonts.SEMIBOLD]: fonts.semibold,
@@ -44,11 +49,9 @@ const ReadyApp = ({ children }: { children: ReactNode }) => {
           <UserDataProvider>
             <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
               <StatusBar style={mode === Constants.Themes.DARK ? "light" : "dark"} />
-              <PreferencesProvider>
-                <MotionProvider>
-                  <CalendarProvider>{children}</CalendarProvider>
-                </MotionProvider>
-              </PreferencesProvider>
+              <MotionProvider>
+                <CalendarProvider>{children}</CalendarProvider>
+              </MotionProvider>
             </GestureHandlerRootView>
           </UserDataProvider>
         </ConfigProvider>

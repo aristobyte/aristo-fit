@@ -1,19 +1,23 @@
 import { createContext, type ReactNode } from "react";
-import { EN_GB, type Content } from "@/content";
-import { Constants, type Locale } from "@/services";
-
-const translations: Record<Locale, Content> = { [Constants.Locales.EN_GB]: EN_GB };
+import { translations, type Content } from "@/content";
+import { Constants, type Locale } from "@/constants";
+import { usePreferences } from "./PreferencesContext";
 
 export const ContentContext = createContext<Content>(translations[Constants.Locales.EN_GB]);
 
 export function ContentProvider({
   children,
-  locale = Constants.Locales.EN_GB,
-  value = translations[locale],
+  locale,
+  value,
 }: {
   children: ReactNode;
   locale?: Locale;
   value?: Content;
 }) {
-  return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;
+  const { options } = usePreferences();
+  return (
+    <ContentContext.Provider value={value ?? translations[locale ?? options.locale]}>
+      {children}
+    </ContentContext.Provider>
+  );
 }

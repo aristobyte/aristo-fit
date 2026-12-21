@@ -16,6 +16,7 @@ export interface IConstants {
   readonly Themes: StringEnum;
   readonly Colors: StringEnum;
   readonly Locales: StringEnum;
+  readonly DEFAULT_LOCALE: string;
   readonly Fonts: StringEnum;
   readonly LOCAL_USER_ID: string;
   readonly LOCAL_PROFILE_ID: number;

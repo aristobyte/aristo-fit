@@ -10,6 +10,7 @@ export * from "./ui";
 export * from "./LogEditor";
 export * from "./AppProviders";
 export * from "./SettingsPanel/ThemePicker";
+export * from "./SettingsPanel/LanguagePicker";
 export * from "./Nutrition/DailyNutrition";
 export * from "./Nutrition/PlanIllustration";
 export * from "./Nutrition/ProfilePlan";

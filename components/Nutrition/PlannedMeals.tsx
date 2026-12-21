@@ -3,7 +3,7 @@ import { Image, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { usePreferences, useSelection } from "@/context";
 import { useContent, useTheme, useLogView, useRecipes, useConfig } from "@/hooks";
-import { PlanningService, Utils } from "@/services";
+import { ContentService, PlanningService, Utils } from "@/services";
 import type { Editor, EntryKind, MealSlot, Recipe } from "@/types";
 import { Icons } from "@/icons";
 import { Box } from "../Box";
@@ -87,7 +87,9 @@ export const PlannedMeals = ({ kind, open }: { kind?: EntryKind; open?: (editor:
     const meal = PlanningService.portion(original, kcal);
     const tone = entryStyles[type].tone;
     const active = swapping === key;
-    const logged = entries.some((e) => e.kind === type && e.name === meal.name);
+    const logged = entries.some(
+      (e) => e.kind === type && (e.name === meal.name || ContentService.matchesRecipe(meal.id, e.name)),
+    );
     const add = () => (open ?? openEditor)({ kind: type, named: true, defaults: meal.defaults });
     const swap = async (next?: Recipe) => {
       const swaps = { ...options.swaps };

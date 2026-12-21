@@ -63,6 +63,9 @@ export const BottomTabBar = ({ state, descriptors, navigation }: BottomTabBarPro
               })}
               {preferences.tabLabels && (
                 <CustomText
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.75}
                   style={{
                     ...styles.text,
                     color: isActive ? colors.accent : colors.secondaryText,

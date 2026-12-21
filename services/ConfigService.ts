@@ -86,6 +86,7 @@ export const ConfigService = class ConfigService {
       { key: "months", icon: "Crown", goals: [2, 6, 12] },
     ],
     preferences: {
+      locale: Constants.DEFAULT_LOCALE,
       tabLabels: true,
       hideWeight: false,
       hideActivity: false,

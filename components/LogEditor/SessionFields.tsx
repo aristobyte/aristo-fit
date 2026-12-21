@@ -10,7 +10,7 @@ export const SessionFields = ({
   form: ReturnType<typeof useLogEditor>;
   locked: boolean;
 }) => {
-  const { planner: t } = useContent();
+  const { planner: t, units } = useContent();
   const { colors } = useTheme();
   const { session: s, setSession } = form;
   const minutes = Number(s.minutes.replace(",", "."));
@@ -64,7 +64,7 @@ export const SessionFields = ({
       )}
       {s.mode === "lift" && volume > 0 && (
         <CustomText style={{ color: colors.violet }}>
-          {s.sets} × {s.reps} × {s.load} kg · {t.volume(Number(volume.toFixed(2)))}
+          {s.sets} × {s.reps} × {s.load} {units.kilograms} · {t.volume(Number(volume.toFixed(2)))}
         </CustomText>
       )}
       <CustomText style={{ color: colors.secondaryText, fontSize: 13 }}>

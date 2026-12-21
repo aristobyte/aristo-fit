@@ -6,7 +6,7 @@ export function measurements(
   options: Preferences,
   display: (value: number, key: keyof DailyTargets) => number,
 ) {
-  const { units, settings, log, plan, training, extras, library } = content;
+  const { energyCopy: copy, units, settings, log, plan, training, extras, library } = content;
   const unit = (key: keyof DailyTargets) => {
     if (key === "calories") return options.kilojoules ? units.kilojoules : units.calories;
     if (key === "water") return options.litres ? units.litres : units.millilitres;
@@ -16,13 +16,25 @@ export function measurements(
     content.measurement(display(value, key), unit(key));
   const energy = (value: number) => quantity(value, "calories");
   const meal = (value: number, protein: number) =>
-    energy(value) + " · " + quantity(protein, "protein") + " protein";
+    energy(value) + " · " + quantity(protein, "protein") + " " + copy.protein;
   const number = (value: number) => log.number(display(value, "calories"));
   const calories = (value: number) => number(value) + " " + unit("calories");
   const macros = (p: DailyTargets) =>
-    quantity(p.carbs, "carbs") + " carbohydrates" + " · " + quantity(p.fat, "fat") + " fat";
+    quantity(p.carbs, "carbs") +
+    " " +
+    copy.carbohydrates +
+    " · " +
+    quantity(p.fat, "fat") +
+    " " +
+    copy.fat;
   const hydration = (p: DailyTargets) =>
-    quantity(p.fibre, "fibre") + " fibre · " + quantity(p.water, "water") + " water";
+    quantity(p.fibre, "fibre") +
+    " " +
+    copy.fibre +
+    " · " +
+    quantity(p.water, "water") +
+    " " +
+    copy.water;
   return {
     ...content,
     display,
@@ -33,21 +45,17 @@ export function measurements(
       ...log,
       ...(options.kilojoules
         ? {
-            kinds: { ...log.kinds, budget: "Daily energy target" },
-            sections: { ...log.sections, goal: "Energy goal" },
+            kinds: { ...log.kinds, budget: copy.target },
+            sections: { ...log.sections, goal: copy.goal },
             calories,
             number,
-            burned: (value: number) => calories(value) + " burned",
-            editEntry: (name: string, value: number) => "Edit " + name + ", " + calories(value),
+            burned: (value: number) => calories(value) + " " + copy.burned,
+            editEntry: (name: string, value: number) => copy.edit + " " + name + ", " + calories(value),
             foodDetails: (value: number, kind: string) => calories(value) + " · " + kind,
             budget: {
               ...log.budget,
               calories: settings.energy,
-              progress: "Energy target used",
-              empty: "Set an energy target to see your remaining energy.",
-              detail: "Food energy only. Exercise is logged separately.",
-              setTarget: "Set energy target",
-              editTarget: "Edit energy target",
+              ...copy.budget,
             },
           }
         : {}),
@@ -71,27 +79,32 @@ export function measurements(
     extras: {
       ...extras,
       balance: options.kilojoules
-        ? (amount: number, over: boolean) => energy(amount) + (over ? " over target" : " left")
+        ? (amount: number, over: boolean) => energy(amount) + (over ? " " + copy.over : " " + copy.left)
         : (amount: number, over: boolean) => extras.balance(display(amount, "calories"), over),
     },
     library: {
       ...library,
       serving: options.kilojoules
-        ? (duration: string, value: number) => "1 serving · " + duration + " · " + energy(value)
+        ? (duration: string, value: number) => copy.serving + " · " + duration + " · " + energy(value)
         : library.serving,
     },
     plan: {
       ...plan,
-      calories: (value: number) => energy(value) + " / day",
+      calories: (value: number) => energy(value) + " / " + copy.day,
       meal,
       energy: (p: DailyTargets) => meal(p.calories, p.protein),
       macros: (p: DailyTargets) =>
         quantity(p.protein, "protein") +
-        " protein · " +
+        " " +
+        copy.protein +
+        " · " +
         quantity(p.carbs, "carbs") +
-        " carbs · " +
+        " " +
+        copy.carbs +
+        " · " +
         quantity(p.fat, "fat") +
-        " fat",
+        " " +
+        copy.fat,
       carbs: macros,
       hydration,
       water: hydration,

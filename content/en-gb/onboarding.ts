@@ -220,6 +220,7 @@ export const units = {
   years: "years",
   centimetres: "cm",
   kilograms: "kg",
+  kilometres: "km",
   minutes: "min",
   hours: "hours",
   millilitres: "mL",

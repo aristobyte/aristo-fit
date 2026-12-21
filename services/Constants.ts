@@ -73,7 +73,10 @@ enum Colors {
 }
 
 enum Locales {
+  PL_PL = "pl-pl",
   EN_GB = "en-gb",
+  ES_ES = "es-es",
+  DE_DE = "de-de",
 }
 
 enum Fonts {
@@ -150,6 +153,7 @@ export const Constants = class Constants {
   static readonly Themes = Themes;
   static readonly Colors = Colors;
   static readonly Locales = Locales;
+  static readonly DEFAULT_LOCALE = Locales.PL_PL;
   static readonly Fonts = Fonts;
 
   static readonly LOCAL_USER_ID = "local";

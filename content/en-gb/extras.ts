@@ -169,4 +169,4 @@ export const extras = {
       "Times are estimates. For chilled and frozen dishes, check the instructions for resting time.",
     ],
   ],
-} as const;
+};

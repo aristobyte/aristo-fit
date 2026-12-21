@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LanguagePicker } from "./LanguagePicker";
 import { UnitPicker } from "./UnitPicker";
 
 import { KitchenSection } from "../KitchenSection";
@@ -71,6 +72,7 @@ export const SettingsPanel = () => {
           />
         </Box>
       </Section>
+      <LanguagePicker />
       <ThemePicker />
       <UnitPicker />
       <KitchenSection />

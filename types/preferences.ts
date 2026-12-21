@@ -1,3 +1,4 @@
+import type { Locale } from "@/constants";
 import type { Choices } from "./config";
 import type { Content } from "@/content";
 import type { RecentFood } from "./log";
@@ -10,6 +11,7 @@ export type Template = RecentFood & {
   equipment?: Equipment;
 };
 export type Preferences = {
+  locale: Locale;
   tabLabels: boolean;
   hideWeight: boolean;
   hideActivity: boolean;

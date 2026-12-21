@@ -46,7 +46,7 @@ const EntryRow = ({ entry, kind, onEdit }: { entry: LogEntry; kind: EntryKind; o
   const [revealed, setRevealed] = useState(false);
   const title = log.kinds[kind];
   const editor = { kind, named: true, entry };
-  const { planner } = useContent();
+  const { planner, units } = useContent();
   const session = entry.session
     ? PlanningService.session(undefined, undefined, entry.session)
     : undefined;
@@ -54,10 +54,13 @@ const EntryRow = ({ entry, kind, onEdit }: { entry: LogEntry; kind: EntryKind; o
     session &&
     [
       session.mode === "lift" || session.mode === "body"
-        ? session.sets + " × " + session.reps + (session.load ? " × " + session.load + " kg" : "")
+        ? session.sets +
+          " × " +
+          session.reps +
+          (session.load ? " × " + session.load + " " + units.kilograms : "")
         : "",
       session.minutes && planner.minutes(Number(session.minutes.replace(",", "."))),
-      session.distance && session.distance + " km",
+      session.distance && session.distance + " " + units.kilometres,
     ]
       .filter(Boolean)
       .join(" · ");
