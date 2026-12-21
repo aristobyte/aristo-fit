@@ -16,8 +16,8 @@ Aristo Fit is an offline-first fitness tracker for iOS and Android. Plan meals a
 
 ## 📸 Screenshots
 
-| Nutrition & recipes | Training & profile |
-| :---: | :---: |
+|                                   Nutrition & recipes                                    |                                  Training & profile                                  |
+| :--------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------: |
 | ![Dashboard, daily log, recipe library and shakshuka recipe](docs/preview/nutrition.gif) | ![Today’s workout, monthly training calendar and profile](docs/preview/training.gif) |
 
 <details>
@@ -29,6 +29,12 @@ Aristo Fit is an offline-first fitness tracker for iOS and Android. Plan meals a
 _Captured in dark mode on an iPhone 16 Pro simulator using fictional sample data._
 
 </details>
+
+## 📸 Builds
+
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iOS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp;Android&nbsp;&nbsp;&nbsp;&nbsp; |
+| :--------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------: |
+|                                        ![iOS Build](docs/builds/ios.png)                                         |        ![Android Build](docs/builds/android.png)         |
 
 ## Features
 
@@ -69,10 +75,10 @@ You can run the tests without a simulator, a backend or a personal profile. To r
 
 On macOS, install Xcode, an iOS Simulator runtime and CocoaPods. Choose one of these commands.
 
-| Command | Purpose |
-| --- | --- |
-| `yarn dev:ios` | Build and launch the app in the simulator |
-| `yarn dev:ios --device` | Choose a connected iPhone or simulator |
+| Command                 | Purpose                                   |
+| ----------------------- | ----------------------------------------- |
+| `yarn dev:ios`          | Build and launch the app in the simulator |
+| `yarn dev:ios --device` | Choose a connected iPhone or simulator    |
 
 Both commands run [the iOS preflight check](scripts/check-ios-pods.sh). It repairs stale Expo SQLite pod links when needed. A physical iPhone also needs a signing team configured in Xcode.
 
@@ -110,13 +116,13 @@ You can also transfer the APK to a phone and open it in Files. Android may ask y
 
 #### Development and cloud builds
 
-| Command | Purpose |
-| --- | --- |
-| `yarn dev:android` | Compile a development build, launch it on a device or emulator and start Metro |
-| `yarn dev:android:device` | Select a connected phone or emulator for development |
-| `yarn android:wake` | Wake a sleeping Android emulator without restarting the app or touching a physical phone |
-| `yarn start --dev-client` | Restart Metro for an existing development build |
-| `yarn android:preview` | Upload the project to EAS Build and create an installable preview APK |
+| Command                   | Purpose                                                                                  |
+| ------------------------- | ---------------------------------------------------------------------------------------- |
+| `yarn dev:android`        | Compile a development build, launch it on a device or emulator and start Metro           |
+| `yarn dev:android:device` | Select a connected phone or emulator for development                                     |
+| `yarn android:wake`       | Wake a sleeping Android emulator without restarting the app or touching a physical phone |
+| `yarn start --dev-client` | Restart Metro for an existing development build                                          |
+| `yarn android:preview`    | Upload the project to EAS Build and create an installable preview APK                    |
 
 For a cloud build, sign in with an Expo account that has access to this project. Follow the signing prompts and open the resulting build link on the phone. See [Expo's APK guide](https://docs.expo.dev/build-reference/apk/).
 
@@ -130,11 +136,11 @@ For a local development profile, create `profile.local.json` in the project root
 
 [Jest configuration](jest.config.js) defines three independently runnable projects. Put new `*.test.ts` or `*.test.tsx` files in the matching directory.
 
-| Command | Suite | What it checks |
-| --- | --- | --- |
-| `yarn test:services` | [Services](__tests__/services/) | Helpers, calculations, recipes, translations, profile migration and export logic |
-| `yarn test:components` | [Components](__tests__/components/) | Screens, controls, navigation, hooks, providers, accessibility and user flows |
-| `yarn test:database` | [Database](__tests__/database/) | Schema upgrades, constraints, log queries and persistence against in-memory SQLite |
+| Command                | Suite                               | What it checks                                                                     |
+| ---------------------- | ----------------------------------- | ---------------------------------------------------------------------------------- |
+| `yarn test:services`   | [Services](__tests__/services/)     | Helpers, calculations, recipes, translations, profile migration and export logic   |
+| `yarn test:components` | [Components](__tests__/components/) | Screens, controls, navigation, hooks, providers, accessibility and user flows      |
+| `yarn test:database`   | [Database](__tests__/database/)     | Schema upgrades, constraints, log queries and persistence against in-memory SQLite |
 
 The component suite shares [native test setup and a screen renderer](__tests__/setup/). The database suite runs the app's SQL through a small adapter and rolls back each test. It never opens a device database. Node 22 may print an experimental SQLite warning.
 
@@ -150,31 +156,31 @@ Use a filename pattern to select a suite and `-t` to match a test name. Add `--w
 
 ### Scripts
 
-| Command | Purpose |
-| --- | --- |
-| `yarn test` | Run all three projects |
-| `yarn test:watch` | Watch for changes and rerun affected tests |
+| Command              | Purpose                                                                  |
+| -------------------- | ------------------------------------------------------------------------ |
+| `yarn test`          | Run all three projects                                                   |
+| `yarn test:watch`    | Watch for changes and rerun affected tests                               |
 | `yarn test:coverage` | Print a summary and write `coverage/index.html` and `coverage/lcov.info` |
-| `yarn test:ci` | Run all tests serially in non-interactive CI mode |
-| `yarn lint` | Lint the app, services, tests and Jest configuration |
-| `yarn typecheck` | Check TypeScript without emitting build files |
-| `yarn verify` | Run lint, type checking and the CI test suite in sequence |
+| `yarn test:ci`       | Run all tests serially in non-interactive CI mode                        |
+| `yarn lint`          | Lint the app, services, tests and Jest configuration                     |
+| `yarn typecheck`     | Check TypeScript without emitting build files                            |
+| `yarn verify`        | Run lint, type checking and the CI test suite in sequence                |
 
 Use the HTML report to find uncovered branches. Coverage includes routes, screens, components, hooks, contexts, services and content formatting. Static catalogues and artwork are checked separately by tests for recipe integrity, translations and exercise illustrations.
 
 ## Project Structure
 
-| Location | Responsibility |
-| --- | --- |
-| [app/](app/) | Expo Router layouts, tab routes, onboarding, profile, settings and recipe detail routes |
-| [screens/](screens/) | Screen composition and feature-level interactions |
-| [components/](components/) · [ui/](components/ui/) | Feature components, shared controls, sheets and motion |
-| [context/](context/) · [hooks/](hooks/) | App state, preferences, content, theme, selected date and log editing |
-| [services/](services/) · [interfaces/](services/interfaces/) | Business logic, service contracts, constants and database access |
-| [models/](models/) · [types/](types/) | SQLite row shapes and shared application types, respectively |
-| [content/](content/) · [data/](data/) | Language catalogues and the fallback development profile |
-| [assets/](assets/) · [icons/](icons/) · [illustrations/](illustrations/) | Photos, fonts, app assets, icons and vector artwork |
-| [Tests](__tests__/) · [scripts/](scripts/) · [docs/](docs/) | Tests, developer scripts and README artwork |
+| Location                                                                 | Responsibility                                                                          |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| [app/](app/)                                                             | Expo Router layouts, tab routes, onboarding, profile, settings and recipe detail routes |
+| [screens/](screens/)                                                     | Screen composition and feature-level interactions                                       |
+| [components/](components/) · [ui/](components/ui/)                       | Feature components, shared controls, sheets and motion                                  |
+| [context/](context/) · [hooks/](hooks/)                                  | App state, preferences, content, theme, selected date and log editing                   |
+| [services/](services/) · [interfaces/](services/interfaces/)             | Business logic, service contracts, constants and database access                        |
+| [models/](models/) · [types/](types/)                                    | SQLite row shapes and shared application types, respectively                            |
+| [content/](content/) · [data/](data/)                                    | Language catalogues and the fallback development profile                                |
+| [assets/](assets/) · [icons/](icons/) · [illustrations/](illustrations/) | Photos, fonts, app assets, icons and vector artwork                                     |
+| [Tests](__tests__/) · [scripts/](scripts/) · [docs/](docs/)              | Tests, developer scripts and README artwork                                             |
 
 ### How the app fits together
 
@@ -197,16 +203,16 @@ Run `yarn metadata` to regenerate the app icons, launch artwork and four store l
 
 ### Platform commands
 
-| Action | iOS | Android |
-| --- | --- | --- |
-| List devices | `yarn ios:devices` | `yarn android:devices` |
-| Open Simulator or wake an emulator | `yarn ios:boot` | `yarn android:wake` |
-| Choose a development device | `yarn dev:ios:device` | `yarn dev:android:device` |
-| Build and run a local release | `yarn ios:release` | `yarn android:release` |
-| Create a local package in `dist/` | `yarn ios:ipa` | `yarn android:apk` |
-| Install and launch the package | `yarn ios:install DEVICE_ID` | `yarn android:install [SERIAL]` |
-| Request a cloud preview build | `yarn ios:preview` | `yarn android:preview` |
-| Publish a preview update | `yarn publish:ios` | `yarn publish:android` |
+| Action                             | iOS                          | Android                         |
+| ---------------------------------- | ---------------------------- | ------------------------------- |
+| List devices                       | `yarn ios:devices`           | `yarn android:devices`          |
+| Open Simulator or wake an emulator | `yarn ios:boot`              | `yarn android:wake`             |
+| Choose a development device        | `yarn dev:ios:device`        | `yarn dev:android:device`       |
+| Build and run a local release      | `yarn ios:release`           | `yarn android:release`          |
+| Create a local package in `dist/`  | `yarn ios:ipa`               | `yarn android:apk`              |
+| Install and launch the package     | `yarn ios:install DEVICE_ID` | `yarn android:install [SERIAL]` |
+| Request a cloud preview build      | `yarn ios:preview`           | `yarn android:preview`          |
+| Publish a preview update           | `yarn publish:ios`           | `yarn publish:android`          |
 
 The [shared scripts](scripts/) read `DEVICE=ios` or `DEVICE=android` from the Yarn shortcuts. For example, `DEVICE=android sh ./scripts/dev.sh --device` selects an Android device. Set `NO_COLOR=1` for plain output.
 
