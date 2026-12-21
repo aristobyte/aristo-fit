@@ -1,3 +1,4 @@
+import ExpoConstants from "expo-constants";
 import { useState } from "react";
 import { LanguagePicker } from "./LanguagePicker";
 import { UnitPicker } from "./UnitPicker";
@@ -14,16 +15,23 @@ import { Box } from "../Box";
 import { Spinner, ActionRow, Button, CustomPressable, CustomText, Section } from "../ui";
 
 export const SettingsPanel = () => {
-  const { settings, profile, log, extras: copy, common } = useContent();
+  const { appName, settings, profile, log, extras: copy, common } = useContent();
   const { options, update, saving, error, operation } = usePreferences();
   const { colors, saving: savingTheme } = useTheme();
   const router = useRouter();
   const { userData } = useUserData();
+  async function website(url: string) {
+    try {
+      await Linking.openURL(url);
+    } catch {
+      Alert.alert(copy.openWebsite, url);
+    }
+  }
   async function contact(feedback = false) {
     const body = feedback ? copy.feedbackBody(options.rating) : copy.body;
     try {
       await Linking.openURL(
-        `mailto:info@aristobyte.com?subject=${encodeURIComponent(feedback ? copy.feedback : copy.subject)}&body=${encodeURIComponent(body)}`,
+        `mailto:${Constants.Company.email}?subject=${encodeURIComponent(feedback ? copy.feedback : copy.subject)}&body=${encodeURIComponent(body)}`,
       );
     } catch {
       Alert.alert(copy.mailFail);
@@ -101,6 +109,19 @@ export const SettingsPanel = () => {
             <CustomText style={styles.flex}>{copy.local}</CustomText>
           </View>
           <CustomText style={{ color: colors.secondaryText }}>{copy.localHint}</CustomText>
+          <CustomText style={{ color: colors.secondaryText }}>{copy.dataNotice}</CustomText>
+          <ActionRow
+            divider
+            icon="Shield"
+            label={copy.policy}
+            onPress={() => void website(Constants.Company.privacy)}
+          />
+          <ActionRow
+            divider
+            icon="Book"
+            label={copy.terms}
+            onPress={() => void website(Constants.Company.terms)}
+          />
           {exporting && <Spinner />}
           <ActionRow
             divider
@@ -124,6 +145,13 @@ export const SettingsPanel = () => {
             label={settings.contactSupportAgent}
             detail={settings.contactSupportAgentDetails}
             onPress={() => void contact()}
+          />
+          <ActionRow
+            divider
+            icon="Book"
+            label={copy.supportSite}
+            detail={Constants.Company.support}
+            onPress={() => void website(Constants.Company.support)}
           />
           <ActionRow
             divider
@@ -163,12 +191,15 @@ export const SettingsPanel = () => {
           {options.rating > 0 && <Button onPress={() => void contact(true)}>{copy.feedback}</Button>}
         </Box>
       </Section>
+      <CustomText style={[styles.note, { color: colors.secondaryText }]}>
+        {appName} · {ExpoConstants.expoConfig?.version} · AristoByte
+      </CustomText>
     </>
   );
 };
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: Constants.MIN_TOUCH_SIZE },
   flex: { flex: 1 },
-  note: { fontSize: 13, marginTop: 4 },
-  star: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center" },
+  note: { fontSize: 13, textAlign: "center" },
+  star: { flex: 1, minHeight: Constants.MIN_TOUCH_SIZE, alignItems: "center", justifyContent: "center" },
 });

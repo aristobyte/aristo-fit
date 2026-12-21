@@ -193,6 +193,8 @@ Choose **Settings → Privacy & data → Export all my data** to create a JSON c
 
 [eas.json](eas.json) defines development, preview and production profiles. Development builds include the development client. Preview builds are for internal distribution. Production builds use automatic version increments.
 
+Run `yarn metadata` to regenerate the app icons, launch artwork and four store listings and validate the captured screenshots. See the [release handoff](docs/release.md) for the asset inventory, review instructions and remaining policy checks.
+
 ### Platform commands
 
 | Action | iOS | Android |

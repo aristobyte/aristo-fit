@@ -1,0 +1,15 @@
+¿Qué puedes cocinar hoy? ¿Cuánto peso levantaste la semana pasada? Aristo Fit reúne comidas, entrenamientos y registros diarios en un solo calendario.
+
+Organiza tu día
+Elige uno de los cinco planes o salta la configuración para empezar con una sola entrada. Cambia las comidas sugeridas, consulta tu calendario de entrenamiento y completa los días anteriores.
+
+Cocina en casa
+Busca entre más de 300 recetas por nombre o ingrediente. Consulta cantidades, fotos e instrucciones paso a paso. Guarda tus favoritas, crea platos propios y añade ingredientes a la lista de la compra.
+
+Entrena a tu manera
+Explora ejercicios ilustrados con mancuernas, barras, máquinas y peso corporal. Registra series, repeticiones y carga o el tiempo y la distancia de tus sesiones de cardio.
+
+Revisa tus progresos
+Consulta energía, proteínas, hidratos de carbono, grasas, fibra y agua. Elige unidades, idioma y tema claro u oscuro. El diario funciona sin conexión y sin cuenta. Puedes exportar tus datos a un archivo JSON.
+
+Los valores nutricionales y el gasto energético son estimaciones. Aristo Fit no es un producto sanitario. No diagnostica, trata, cura ni previene enfermedades. Para recibir asesoramiento médico, un diagnóstico o tratamiento, consulta a un profesional sanitario.

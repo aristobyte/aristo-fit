@@ -8,7 +8,7 @@ import {
 
 export const LogScreen = () => {
   return (
-    <DailyLog calendar>
+    <DailyLog tabbed calendar>
       <BudgetSection />
       <MeasurementsSection />
       <ActivitySection />

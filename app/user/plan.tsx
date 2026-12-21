@@ -71,7 +71,7 @@ export default function PlanScreen() {
 const useStyles = createThemedStyles((colors) =>
   StyleSheet.create({
     hero: { borderRadius: 20, alignItems: "center", paddingVertical: 28, gap: 16 },
-    title: { fontSize: 26, fontFamily: Constants.Fonts.SEMIBOLD, textAlign: "center" },
+    title: { fontSize: 26, fontWeight: Constants.Fonts.SEMIBOLD, textAlign: "center" },
     description: { color: colors.secondaryText, textAlign: "center", lineHeight: 22 },
     button: {
       minHeight: Constants.CONTROL_HEIGHT,

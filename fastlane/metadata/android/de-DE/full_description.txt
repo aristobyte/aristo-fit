@@ -1,0 +1,15 @@
+Was koche ich heute? Wie viel Gewicht habe ich letzte Woche bewegt? Aristo Fit verbindet deine Mahlzeiten, dein Training und dein Tagebuch in einem Kalender.
+
+Plane deinen Tag
+Wähle einen von fünf Plänen oder überspringe die Einrichtung. Tausche vorgeschlagene Gerichte aus, sieh dir deinen Trainingskalender an und ergänze fehlende Einträge für vergangene Tage.
+
+Koche zu Hause
+Durchsuche über 300 Rezepte nach Namen oder Zutat. Sieh dir Mengen, Fotos und die einzelnen Schritte an. Speichere Favoriten, erstelle eigene Gerichte und übernimm Zutaten in deine Einkaufsliste.
+
+Gestalte dein Training
+Entdecke illustrierte Übungen mit Kurz- und Langhanteln, an Geräten und mit dem eigenen Körpergewicht. Erfasse Sätze, Wiederholungen und Gewicht oder beim Ausdauertraining Zeit und Strecke.
+
+Behalte den Überblick
+Verfolge Energie, Eiweiß, Kohlenhydrate, Fett, Ballaststoffe und Wasser. Wähle Einheiten, Sprache und helles oder dunkles Design. Das Tagebuch funktioniert offline ohne Konto. Exportiere deine Daten als JSON-Datei.
+
+Nährwerte und Energieverbrauch sind Schätzungen. Aristo Fit ist kein Medizinprodukt. Die App kann Krankheiten weder diagnostizieren noch behandeln, heilen oder verhindern. Für medizinischen Rat, Diagnosen oder Behandlungen wende dich an medizinisches Fachpersonal.

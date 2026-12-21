@@ -425,7 +425,7 @@ const useStyles = createThemedStyles((colors) =>
       borderRadius: 12,
     },
     caption: { padding: 12, gap: 6 },
-    title: { fontSize: 17, fontFamily: Constants.Fonts.SEMIBOLD },
+    title: { fontSize: 17, fontWeight: Constants.Fonts.SEMIBOLD },
     meta: { color: colors.secondaryText, fontSize: 14 },
     accent: { color: colors.accent, fontSize: 13 },
     row: {

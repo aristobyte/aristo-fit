@@ -142,7 +142,7 @@ const useStyles = createThemedStyles((colors) =>
     text: {
       flexShrink: 1,
       textAlign: "center",
-      fontFamily: Constants.Fonts.SEMIBOLD,
+      fontWeight: Constants.Fonts.SEMIBOLD,
       fontSize: 16,
     },
     solidText: { color: colors.onAccent },

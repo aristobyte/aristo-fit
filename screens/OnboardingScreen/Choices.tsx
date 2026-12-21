@@ -191,7 +191,7 @@ const PickerSheet = ({
 
   const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [height, 0] });
   return (
-    <Modal transparent animationType="none" onRequestClose={close}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={close}>
       <View style={styles.overlay}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, { opacity: progress }]}>
           <Pressable style={styles.flex} onPress={close} accessibilityLabel={onboarding.dismiss} />

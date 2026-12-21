@@ -1,0 +1,7 @@
+No account, subscription, wearable or sign-in is required. Tap Pomiń in the top right to skip the optional Polish questionnaire. Open the sliders at the top left, then Język → English (UK).
+
+Open Discover and select a recipe to view quantities, steps and shopping list actions. Open Workout and expand an exercise to view instructions and record sets. Log lets you edit earlier days. For plan suggestions select a plan in Profile and supply measurements.
+
+Diary entries are stored on the device. Settings → Privacy & data lets you export a JSON copy through the system share sheet. Support and policy links open external apps. The core diary, recipes and exercises work offline.
+
+The app provides general wellness estimates. It does not diagnose or treat medical conditions or access HealthKit.

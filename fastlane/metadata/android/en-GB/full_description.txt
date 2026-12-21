@@ -1,0 +1,15 @@
+What can you cook tonight? How much did you lift last week? Aristo Fit brings your meals, workouts and daily log together in one calendar.
+
+Plan your day
+Choose from five plans or skip setup and start with a single entry. Swap a suggested meal, review your training calendar or return to an earlier date to fill in a missed log.
+
+Cook at home
+Search more than 300 recipes by name or ingredient. Check quantities, photos and step-by-step instructions. Save favourites, create your own meals and add ingredients to your shopping list.
+
+Train your way
+Browse illustrated exercises for dumbbells, barbells, machines and bodyweight training. Record sets, reps and load for lifts, or time and distance for cardio. Save exercises you repeat.
+
+Review your progress
+Track energy, protein, carbohydrates, fat, fibre and water. Choose your units, language and light or dark theme. The diary works offline without an account. Export a copy of your data as JSON.
+
+Nutrition and energy expenditure figures are estimates. Aristo Fit is not a medical device. It cannot diagnose, treat, cure or prevent illness. For medical advice, diagnosis or treatment, consult a healthcare professional.

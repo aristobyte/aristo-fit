@@ -184,10 +184,10 @@ const useStyles = createThemedStyles((colors) =>
       position: "absolute",
       textAlign: "center",
       width: "72%",
-      fontFamily: Constants.Fonts.SEMIBOLD,
+      fontWeight: Constants.Fonts.SEMIBOLD,
       fontSize: 18,
     },
-    label: { fontFamily: Constants.Fonts.SEMIBOLD, fontSize: 16 },
+    label: { fontWeight: Constants.Fonts.SEMIBOLD, fontSize: 16 },
     target: { fontSize: 13, color: colors.secondaryText, textAlign: "center" },
   }),
 );

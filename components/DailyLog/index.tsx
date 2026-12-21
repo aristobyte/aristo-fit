@@ -15,9 +15,11 @@ import { BottomSheet, Button, CustomText, ScreenBody } from "../ui";
 export const DailyLog = ({
   children,
   calendar = false,
+  tabbed = false,
 }: {
   children: ReactNode;
   calendar?: boolean;
+  tabbed?: boolean;
 }) => {
   const afterClose = useRef<(() => void) | null>(null);
   const scroll = useRef<ScrollView>(null);
@@ -59,7 +61,7 @@ export const DailyLog = ({
   };
 
   return (
-    <ScreenBody tabbed scrollRef={scroll}>
+    <ScreenBody tabbed={tabbed} scrollRef={scroll}>
       {calendar && <LogCalendar date={date} today={today} select={selectDay} entries={entries} />}
       {past && !calendar && (
         <Box style={{ flexDirection: "row", alignItems: "center" }}>

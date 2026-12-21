@@ -62,6 +62,7 @@
     "test:watch": "sh ./scripts/project.sh test:watch",
     "test:coverage": "sh ./scripts/project.sh test:coverage",
     "test:ci": "sh ./scripts/project.sh test:ci",
+    "metadata": "node ./scripts/metadata.cjs",
     "verify": "sh ./scripts/project.sh verify",
     "postinstall": "sh ./scripts/project.sh postinstall"
   },
@@ -91,6 +92,7 @@
     "react-native-worklets": "0.5.1"
   },
   "devDependencies": {
+    "jimp-compact": "0.16.1",
     "@babel/core": "^7.26.0",
     "@testing-library/react-native": "^13.3.0",
     "@types/jest": "29.5.14",

@@ -3,17 +3,15 @@
     "name": "Aristo Fit",
     "slug": "aristo-fit",
     "scheme": "aristofit",
-    "platforms": ["ios", "android"],
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "userInterfaceStyle": "light",
+    "icon": "./assets/brand/icon.png",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/images/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#101318"
-    },
     "runtimeVersion": {
       "policy": "sdkVersion"
     },
@@ -24,24 +22,70 @@
       "bundleIdentifier": "com.aristobyte.aristofit",
       "supportsTablet": false,
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleLocalizations": [
+          "pl",
+          "en-GB",
+          "es",
+          "de"
+        ],
+        "LSApplicationCategoryType": "public.app-category.healthcare-fitness",
+        "UIFileSharingEnabled": false,
+        "LSSupportsOpeningDocumentsInPlace": false
+      },
+      "buildNumber": "1",
+      "icon": {
+        "light": "./assets/brand/light.png",
+        "dark": "./assets/brand/icon.png",
+        "tinted": "./assets/brand/tinted.png"
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": []
       }
     },
     "android": {
       "package": "com.aristobyte.aristofit",
       "versionCode": 1,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "foregroundImage": "./assets/brand/adaptive.png",
+        "monochromeImage": "./assets/brand/monochrome.png",
         "backgroundColor": "#101318"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "softwareKeyboardLayoutMode": "resize",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ]
     },
-    "plugins": ["expo-router", "expo-sqlite"],
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/brand/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#F7F7F7",
+          "imageWidth": 164,
+          "dark": {
+            "image": "./assets/brand/splash.png",
+            "backgroundColor": "#101318"
+          }
+        }
+      ]
+    ],
     "extra": {
       "router": {},
       "eas": {
         "projectId": "9702ed6c-fd4c-4e41-ade4-966f7d20f05b"
       }
-    }
+    },
+    "description": "Plan meals and workouts, track nutrition and review your progress offline with Aristo Fit.",
+    "backgroundColor": "#101318"
   }
 }

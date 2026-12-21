@@ -80,9 +80,9 @@ enum Locales {
 }
 
 enum Fonts {
-  REGULAR = "SF-Regular",
-  SEMIBOLD = "SF-Semibold",
-  THIN = "SF-Thin",
+  REGULAR = "400",
+  SEMIBOLD = "600",
+  THIN = "100",
 }
 
 export type Locale = Locales;
@@ -158,13 +158,21 @@ export const Constants = class Constants {
   static readonly DEFAULT_LOCALE = Locales.PL_PL;
   static readonly Fonts = Fonts;
 
+  static readonly Company = {
+    website: "https://aristobyte.com/",
+    privacy: "https://aristobyte.com/compliance/privacy-policy",
+    terms: "https://aristobyte.com/compliance/terms-and-conditions",
+    support: "https://aristobyte.com/contact",
+    email: "info@aristobyte.com",
+  } as const;
+
   static readonly LOCAL_USER_ID = "local";
   static readonly LOCAL_PROFILE_ID = 1;
   static readonly DEFAULT_THEME = Themes.DARK;
   static readonly DATABASE_NAME = "aristo-fit-log.db";
   static readonly DAY_CHECK_INTERVAL = 30_000;
 
-  static readonly MIN_TOUCH_SIZE = 44;
+  static readonly MIN_TOUCH_SIZE = 48;
   static readonly CONTROL_HEIGHT = 48;
   static readonly CONTROL_RADIUS = 12;
   static readonly SCREEN_PADDING = 20;
@@ -176,9 +184,9 @@ export const Constants = class Constants {
   static readonly HEADER_ICON_SIZE = 24;
   static readonly HEADER_SIDE_PADDING = 10;
   static readonly HEADER_Z_INDEX = 999;
-  static readonly BOTTOM_NAVIGATION_HEIGHT = 54;
-  static readonly BOTTOM_NAVIGATION_PADDING = 4;
-  static readonly BOTTOM_NAVIGATION_ICON_SIZE = 23;
+  static readonly BOTTOM_NAVIGATION_HEIGHT = 48;
+  static readonly BOTTOM_NAVIGATION_PADDING = 6;
+  static readonly BOTTOM_NAVIGATION_ICON_SIZE = 24;
   static readonly BOTTOM_NAVIGATION_Z_INDEX = 998;
 
   static readonly SHEET_SNAP_POINTS = ["52%", "92%"];

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { Alert } from "react-native";
+import { Alert, Linking } from "react-native";
 import { SettingsPanel, NotFoundPanel, TypeFilter } from "@/components";
 import { PreferencesProvider, UserDataProvider } from "@/context";
 import { EN_GB } from "@/content";
@@ -89,4 +89,22 @@ test("disabled filters preserve selection and enabled filters return the stable 
   rerender(view(false));
   fireEvent.press(screen.getByText("Lower body"));
   expect(change).toHaveBeenCalledWith("legs");
+});
+
+test("privacy, terms and support use the public company pages and preserve a failed link", async () => {
+  const open = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  await settings();
+  fireEvent.press(screen.getByLabelText(EN_GB.extras.policy));
+  fireEvent.press(screen.getByLabelText(EN_GB.extras.terms));
+  open.mockRejectedValueOnce(new Error("No browser"));
+  fireEvent.press(screen.getByLabelText(EN_GB.extras.supportSite));
+  expect(open.mock.calls).toEqual([
+    ["https://aristobyte.com/compliance/privacy-policy"],
+    ["https://aristobyte.com/compliance/terms-and-conditions"],
+    ["https://aristobyte.com/contact"],
+  ]);
+  await waitFor(() => expect(alert).toHaveBeenCalledWith(
+    EN_GB.extras.openWebsite, "https://aristobyte.com/contact",
+  ));
 });

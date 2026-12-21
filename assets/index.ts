@@ -1,11 +1,5 @@
 import type { ImageSourcePropType } from "react-native";
 
-export const fonts = {
-  regular: require("./fonts/SF-Pro-Display-Regular.otf"),
-  semibold: require("./fonts/SF-Pro-Display-Semibold.otf"),
-  thin: require("./fonts/SF-Pro-Display-Thin.otf"),
-} as const;
-
 export const images = {
   logo: require("./images/logo.png"),
   user: require("./images/user.png"),

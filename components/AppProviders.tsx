@@ -1,8 +1,6 @@
-import { fonts } from "@/assets";
 import { StatusBar } from "expo-status-bar";
 import { useTheme } from "@/hooks";
 import { Constants } from "@/services";
-import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, type ReactNode } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -31,17 +29,12 @@ const ReadyApp = ({ children }: { children: ReactNode }) => {
   const { loading } = usePreferences();
   const { ready: themeReady, mode, colors } = useTheme();
   const ready = themeReady && !loading;
-  const [fontsLoaded, fontError] = useFonts({
-    [Constants.Fonts.REGULAR]: fonts.regular,
-    [Constants.Fonts.SEMIBOLD]: fonts.semibold,
-    [Constants.Fonts.THIN]: fonts.thin,
-  });
 
   useEffect(() => {
-    if (ready && (fontsLoaded || fontError)) void SplashScreen.hideAsync();
-  }, [ready, fontsLoaded, fontError]);
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
 
-  if (!ready || (!fontsLoaded && !fontError)) return null;
+  if (!ready) return null;
   return (
     <SafeAreaProvider>
       <ContentProvider>

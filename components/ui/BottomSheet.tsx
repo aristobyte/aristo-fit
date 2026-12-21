@@ -82,7 +82,8 @@ export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled
           handleIndicatorStyle={[styles.handle, { backgroundColor: tint }]}
           keyboardBehavior="interactive"
           keyboardBlurBehavior="restore"
-          android_keyboardInputMode="adjustResize"
+          android_keyboardInputMode="adjustPan"
+          enableBlurKeyboardOnGesture
           onClose={onDismiss}
         >
           <BottomSheetScrollView
@@ -90,8 +91,9 @@ export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled
             accessibilityViewIsModal
             contentContainerStyle={[
               styles.content,
-              { paddingBottom: Math.max(bottom, Constants.SHEET_MIN_BOTTOM_PADDING) },
+              { paddingBottom: bottom + Constants.SHEET_MIN_BOTTOM_PADDING },
             ]}
+            keyboardDismissMode="on-drag"
             keyboardShouldPersistTaps="handled"
           >
             <View style={[styles.header, { paddingLeft: Constants.CARD_PADDING, paddingVertical: 10 }]}>

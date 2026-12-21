@@ -3,7 +3,7 @@ import { useContent } from "@/hooks";
 export const AddScreen = () => {
   const { training } = useContent();
   return (
-    <DailyLog>
+    <DailyLog tabbed>
       <AddFoodSection />
       <Section title={training.activity}>
         <CreateWorkout />

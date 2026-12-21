@@ -1,0 +1,1 @@
+Busca recetas por ingrediente, añade lo que falta a la lista de la compra y registra el plato cuando comas. Sin crear una cuenta.

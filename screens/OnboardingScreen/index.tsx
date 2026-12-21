@@ -127,7 +127,7 @@ export const OnboardingScreen = () => {
         {...swipe.panHandlers}
         style={[styles.flex, { transform: [{ translateX: offset }] }]}
       >
-        <ScrollView key={step} contentContainerStyle={styles.content}>
+        <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" key={step} contentContainerStyle={styles.content}>
           {step === goalStep ? (
             <>
               <CustomText accessibilityRole="header" style={styles.heading}>

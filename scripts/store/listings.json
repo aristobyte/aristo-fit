@@ -1,0 +1,66 @@
+{
+  "pl": {
+    "title": "Aristo Fit",
+    "subtitle": "Dziennik posiłków i treningów",
+    "short": "Planuj posiłki i treningi. Zapisuj kalorie, makroskładniki i postępy offline.",
+    "keywords": "kalorie,makro,dieta,przepisy,siłownia,woda,waga,białko,ćwiczenia,kalendarz,zakupy",
+    "promo": "Wybierz przepis, dodaj składniki do listy zakupów i zapisz gotowy posiłek w dzienniku. Bez zakładania konta.",
+    "description": [
+      "Co dziś ugotować? Jakie ćwiczenie było ostatnio w planie? Aristo Fit łączy jadłospis, plan treningów i dziennik w jednym kalendarzu.",
+      "Zaplanuj dzień\nWybierz jeden z pięciu planów albo pomiń konfigurację i zacznij od pierwszego wpisu. Zmieniaj propozycje posiłków i wracaj do wcześniejszych dni, aby uzupełnić dziennik.",
+      "Gotuj w domu\nPrzeszukuj ponad 300 przepisów według nazwy lub składnika. Sprawdź ilości, zdjęcia i kolejne kroki. Zapisz ulubione dania, twórz własne i dodawaj produkty do listy zakupów.",
+      "Trenuj po swojemu\nPrzeglądaj ilustrowane ćwiczenia z hantlami, sztangą, na maszynach i z masą własnego ciała. Zapisuj serie, powtórzenia i ciężar, a przy treningu cardio czas i dystans.",
+      "Śledź postępy\nSprawdzaj kalorie, białko, węglowodany, tłuszcze, błonnik i wodę. Wybierz jednostki, jasny lub ciemny motyw i język. Dziennik działa offline bez konta. Możesz wyeksportować dane do pliku JSON.",
+      "Wartości odżywcze i wydatek energetyczny są szacunkowe. Aristo Fit nie jest wyrobem medycznym. Aplikacja nie diagnozuje ani nie leczy chorób, nie prowadzi do ich wyleczenia i im nie zapobiega. W sprawie porady medycznej, diagnozy lub leczenia skonsultuj się z lekarzem."
+    ],
+    "notes": "Pierwsze wydanie Aristo Fit. Planuj posiłki i treningi, przeglądaj przepisy, prowadź dziennik offline i zdobywaj odznaki."
+  },
+  "en-GB": {
+    "title": "Aristo Fit",
+    "subtitle": "Meal planner and workout log",
+    "short": "Plan meals, track calories and macros, and log gym sessions offline.",
+    "keywords": "calories,macros,protein,recipes,nutrition,diary,water,weight,exercise,gym,sets,reps,strength,cardio",
+    "promo": "Find a recipe by ingredient, add what you need to your shopping list and log the meal when you eat. No account needed.",
+    "description": [
+      "What can you cook tonight? How much did you lift last week? Aristo Fit brings your meals, workouts and daily log together in one calendar.",
+      "Plan your day\nChoose from five plans or skip setup and start with a single entry. Swap a suggested meal, review your training calendar or return to an earlier date to fill in a missed log.",
+      "Cook at home\nSearch more than 300 recipes by name or ingredient. Check quantities, photos and step-by-step instructions. Save favourites, create your own meals and add ingredients to your shopping list.",
+      "Train your way\nBrowse illustrated exercises for dumbbells, barbells, machines and bodyweight training. Record sets, reps and load for lifts, or time and distance for cardio. Save exercises you repeat.",
+      "Review your progress\nTrack energy, protein, carbohydrates, fat, fibre and water. Choose your units, language and light or dark theme. The diary works offline without an account. Export a copy of your data as JSON.",
+      "Nutrition and energy expenditure figures are estimates. Aristo Fit is not a medical device. It cannot diagnose, treat, cure or prevent illness. For medical advice, diagnosis or treatment, consult a healthcare professional."
+    ],
+    "notes": "Meet Aristo Fit. Plan meals and training, explore recipes, log your day offline and earn badges as you go."
+  },
+  "de-DE": {
+    "title": "Aristo Fit",
+    "subtitle": "Essensplan und Trainingslog",
+    "short": "Plane Mahlzeiten und erfasse Kalorien, Makros und Training auch offline.",
+    "keywords": "Kalorien,Makros,Rezepte,Ernährung,Proteine,Wasser,Gewicht,Übungen,Kraftsport,Fitnessstudio,Einkauf",
+    "promo": "Suche nach einer Zutat, ergänze deine Einkaufsliste und trage das fertige Gericht in dein Tagebuch ein. Ganz ohne Konto.",
+    "description": [
+      "Was koche ich heute? Wie viel Gewicht habe ich letzte Woche bewegt? Aristo Fit verbindet deine Mahlzeiten, dein Training und dein Tagebuch in einem Kalender.",
+      "Plane deinen Tag\nWähle einen von fünf Plänen oder überspringe die Einrichtung. Tausche vorgeschlagene Gerichte aus, sieh dir deinen Trainingskalender an und ergänze fehlende Einträge für vergangene Tage.",
+      "Koche zu Hause\nDurchsuche über 300 Rezepte nach Namen oder Zutat. Sieh dir Mengen, Fotos und die einzelnen Schritte an. Speichere Favoriten, erstelle eigene Gerichte und übernimm Zutaten in deine Einkaufsliste.",
+      "Gestalte dein Training\nEntdecke illustrierte Übungen mit Kurz- und Langhanteln, an Geräten und mit dem eigenen Körpergewicht. Erfasse Sätze, Wiederholungen und Gewicht oder beim Ausdauertraining Zeit und Strecke.",
+      "Behalte den Überblick\nVerfolge Energie, Eiweiß, Kohlenhydrate, Fett, Ballaststoffe und Wasser. Wähle Einheiten, Sprache und helles oder dunkles Design. Das Tagebuch funktioniert offline ohne Konto. Exportiere deine Daten als JSON-Datei.",
+      "Nährwerte und Energieverbrauch sind Schätzungen. Aristo Fit ist kein Medizinprodukt. Die App kann Krankheiten weder diagnostizieren noch behandeln, heilen oder verhindern. Für medizinischen Rat, Diagnosen oder Behandlungen wende dich an medizinisches Fachpersonal."
+    ],
+    "notes": "Die erste Version von Aristo Fit ist da. Plane Mahlzeiten und Training, entdecke Rezepte, führe dein Tagebuch offline und sammle Abzeichen."
+  },
+  "es-ES": {
+    "title": "Aristo Fit",
+    "subtitle": "Diario de comidas y ejercicio",
+    "short": "Planifica comidas y registra calorías, macros y entrenamientos sin conexión.",
+    "keywords": "calorías,macros,proteínas,recetas,nutrición,agua,peso,gimnasio,fuerza,cardio,series,compras",
+    "promo": "Busca recetas por ingrediente, añade lo que falta a la lista de la compra y registra el plato cuando comas. Sin crear una cuenta.",
+    "description": [
+      "¿Qué puedes cocinar hoy? ¿Cuánto peso levantaste la semana pasada? Aristo Fit reúne comidas, entrenamientos y registros diarios en un solo calendario.",
+      "Organiza tu día\nElige uno de los cinco planes o salta la configuración para empezar con una sola entrada. Cambia las comidas sugeridas, consulta tu calendario de entrenamiento y completa los días anteriores.",
+      "Cocina en casa\nBusca entre más de 300 recetas por nombre o ingrediente. Consulta cantidades, fotos e instrucciones paso a paso. Guarda tus favoritas, crea platos propios y añade ingredientes a la lista de la compra.",
+      "Entrena a tu manera\nExplora ejercicios ilustrados con mancuernas, barras, máquinas y peso corporal. Registra series, repeticiones y carga o el tiempo y la distancia de tus sesiones de cardio.",
+      "Revisa tus progresos\nConsulta energía, proteínas, hidratos de carbono, grasas, fibra y agua. Elige unidades, idioma y tema claro u oscuro. El diario funciona sin conexión y sin cuenta. Puedes exportar tus datos a un archivo JSON.",
+      "Los valores nutricionales y el gasto energético son estimaciones. Aristo Fit no es un producto sanitario. No diagnostica, trata, cura ni previene enfermedades. Para recibir asesoramiento médico, un diagnóstico o tratamiento, consulta a un profesional sanitario."
+    ],
+    "notes": "Primera versión de Aristo Fit. Planifica comidas y entrenamientos, descubre recetas, registra tu día sin conexión y consigue insignias."
+  }
+}

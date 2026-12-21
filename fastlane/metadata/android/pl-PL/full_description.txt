@@ -1,0 +1,15 @@
+Co dziś ugotować? Jakie ćwiczenie było ostatnio w planie? Aristo Fit łączy jadłospis, plan treningów i dziennik w jednym kalendarzu.
+
+Zaplanuj dzień
+Wybierz jeden z pięciu planów albo pomiń konfigurację i zacznij od pierwszego wpisu. Zmieniaj propozycje posiłków i wracaj do wcześniejszych dni, aby uzupełnić dziennik.
+
+Gotuj w domu
+Przeszukuj ponad 300 przepisów według nazwy lub składnika. Sprawdź ilości, zdjęcia i kolejne kroki. Zapisz ulubione dania, twórz własne i dodawaj produkty do listy zakupów.
+
+Trenuj po swojemu
+Przeglądaj ilustrowane ćwiczenia z hantlami, sztangą, na maszynach i z masą własnego ciała. Zapisuj serie, powtórzenia i ciężar, a przy treningu cardio czas i dystans.
+
+Śledź postępy
+Sprawdzaj kalorie, białko, węglowodany, tłuszcze, błonnik i wodę. Wybierz jednostki, jasny lub ciemny motyw i język. Dziennik działa offline bez konta. Możesz wyeksportować dane do pliku JSON.
+
+Wartości odżywcze i wydatek energetyczny są szacunkowe. Aristo Fit nie jest wyrobem medycznym. Aplikacja nie diagnozuje ani nie leczy chorób, nie prowadzi do ich wyleczenia i im nie zapobiega. W sprawie porady medycznej, diagnozy lub leczenia skonsultuj się z lekarzem.

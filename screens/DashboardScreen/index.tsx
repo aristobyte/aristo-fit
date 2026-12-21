@@ -10,7 +10,7 @@ import {
 export const DashboardScreen = () => {
   const { options } = usePreferences();
   return (
-    <DailyLog calendar>
+    <DailyLog tabbed calendar>
       <DailyNutrition />
       <MeasurementsSection hideWeight={options.hideWeight} />
       {!options.hideActivity && <ActivitySection />}

@@ -1,7 +1,7 @@
 import { usePreferences } from "@/context";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as React from "react";
-import { View } from "react-native";
+import { Keyboard, Platform, View } from "react-native";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 
 import { CustomPressable, CustomText } from "../ui";
@@ -16,7 +16,18 @@ export const BottomTabBar = ({ state, descriptors, navigation }: BottomTabBarPro
   const styles = useStyles();
   const content = useContent();
   const { options: preferences } = usePreferences();
-  const { bottom } = useSafeAreaInsets();
+  const { bottom, left, right } = useSafeAreaInsets();
+  const [typing, setTyping] = React.useState(false);
+
+  React.useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const show = Keyboard.addListener("keyboardDidShow", () => setTyping(true));
+    const hide = Keyboard.addListener("keyboardDidHide", () => setTyping(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
 
   const onPress = React.useCallback(
     (target: string, routeName: string, isActive?: boolean) => {
@@ -33,12 +44,15 @@ export const BottomTabBar = ({ state, descriptors, navigation }: BottomTabBarPro
     [navigation],
   );
 
+  if (typing) return null;
+
   return (
     <View
       style={[
         styles.container,
         {
-          height: Constants.BOTTOM_NAVIGATION_HEIGHT + bottom,
+          paddingLeft: left,
+          paddingRight: right,
           paddingBottom: bottom + Constants.BOTTOM_NAVIGATION_PADDING,
         },
       ]}
@@ -54,7 +68,7 @@ export const BottomTabBar = ({ state, descriptors, navigation }: BottomTabBarPro
             accessibilityState={{ selected: isActive }}
             accessibilityLabel={options.tabBarAccessibilityLabel ?? content.router[route.name]}
             onPress={() => onPress(route.key, route.name, isActive)}
-            style={[styles.pressable, { flex: 1 }]}
+            style={styles.pressable}
           >
             <View style={[styles.linkContainer, !preferences.tabLabels && isActive && styles.highlight]}>
               {Utils.renderIcon(route.name, {
@@ -66,6 +80,7 @@ export const BottomTabBar = ({ state, descriptors, navigation }: BottomTabBarPro
                   numberOfLines={1}
                   adjustsFontSizeToFit
                   minimumFontScale={0.75}
+                  maxFontSizeMultiplier={1.3}
                   style={{
                     ...styles.text,
                     color: isActive ? colors.accent : colors.secondaryText,

@@ -26,8 +26,8 @@ function Navigation() {
         <Stack.Screen name="index" options={{ headerShown: false, animation: "fade" }} />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="recipe/[id]" />
-        <Stack.Screen name="settings" options={{ animation: "ios_from_right" }} />
-        <Stack.Screen name="user" options={{ animation: "ios_from_right" }} />
+        <Stack.Screen name="settings" />
+        <Stack.Screen name="user" />
       </Stack.Protected>
     </Stack>
   );

@@ -65,7 +65,7 @@ const useStyles = createThemedStyles((colors) =>
   StyleSheet.create({
     row: { minHeight: Constants.MIN_TOUCH_SIZE, flexDirection: "row", alignItems: "center", gap: 12 },
     copy: { flex: 1, gap: 4 },
-    label: { fontFamily: Constants.Fonts.SEMIBOLD, fontSize: 17 },
+    label: { fontWeight: Constants.Fonts.SEMIBOLD, fontSize: 17 },
     detail: { color: colors.secondaryText, fontSize: 14 },
     plus: {
       width: 32,

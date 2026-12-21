@@ -69,6 +69,8 @@ export const CustomInput = ({
   return (
     <Input
       keyboardAppearance={mode}
+      selectionColor={colors.accent}
+      cursorColor={colors.accent}
       placeholderTextColor={colors.secondaryText}
       {...props}
       style={[styles.input, style]}
@@ -94,10 +96,10 @@ export const ScreenBody = ({
         contentContainerStyle={[
           styles.content,
           {
-            paddingBottom:
-              bottom + Constants.SCREEN_PADDING + (tabbed ? Constants.BOTTOM_NAVIGATION_HEIGHT : 0),
+            paddingBottom: Constants.SCREEN_PADDING + (tabbed ? 0 : bottom),
           },
         ]}
+        automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
       >
         {children}
@@ -126,7 +128,7 @@ const useStyles = createThemedStyles((colors) =>
     section: { gap: 10 },
     heading: {
       color: colors.text,
-      fontFamily: Constants.Fonts.SEMIBOLD,
+      fontWeight: Constants.Fonts.SEMIBOLD,
       fontSize: 28,
       letterSpacing: -0.5,
     },

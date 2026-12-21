@@ -69,7 +69,7 @@ const useStyles = createThemedStyles((colors) =>
     },
     summary: { flex: 1, gap: 6 },
     pressed: { opacity: 0.75 },
-    title: { fontFamily: Constants.Fonts.SEMIBOLD, fontSize: 18 },
+    title: { fontWeight: Constants.Fonts.SEMIBOLD, fontSize: 18 },
     row: {
       flexDirection: "row",
       alignItems: "center",
@@ -79,7 +79,7 @@ const useStyles = createThemedStyles((colors) =>
     },
     accent: {
       color: colors.accent,
-      fontFamily: Constants.Fonts.SEMIBOLD,
+      fontWeight: Constants.Fonts.SEMIBOLD,
       fontSize: 17,
     },
     detail: { color: colors.secondaryText, fontSize: 15, lineHeight: 21 },

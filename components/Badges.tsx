@@ -165,7 +165,7 @@ export const AchievementsSection = ({ preview = false }: { preview?: boolean }) 
           </View>
         </FilterResults>
         {current && (
-          <Modal transparent animationType="fade" onRequestClose={() => select(undefined)}>
+          <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={() => select(undefined)}>
             <View style={styles.overlay}>
               <CustomPressable
                 style={StyleSheet.absoluteFill}
@@ -220,8 +220,8 @@ const useStyles = createThemedStyles((colors) =>
   StyleSheet.create({
     stats: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
     stat: { flexBasis: 60, flexGrow: 1, alignItems: "center", gap: 4 },
-    value: { fontSize: 23, fontFamily: Constants.Fonts.SEMIBOLD, color: colors.accent },
-    subtitle: { fontSize: 18, fontFamily: Constants.Fonts.SEMIBOLD },
+    value: { fontSize: 23, fontWeight: Constants.Fonts.SEMIBOLD, color: colors.accent },
+    subtitle: { fontSize: 18, fontWeight: Constants.Fonts.SEMIBOLD },
     track: { height: 6, borderRadius: 4, overflow: "hidden", backgroundColor: colors.border },
     fill: { height: 6, backgroundColor: colors.accent },
     grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-start", rowGap: 14 },
@@ -244,7 +244,7 @@ const useStyles = createThemedStyles((colors) =>
     },
     modal: { width: "100%", maxWidth: 380, maxHeight: "80%" },
     details: { alignItems: "center", gap: 10, paddingTop: 12 },
-    name: { fontFamily: Constants.Fonts.SEMIBOLD, textAlign: "center", fontSize: 14 },
+    name: { fontWeight: Constants.Fonts.SEMIBOLD, textAlign: "center", fontSize: 14 },
     explain: { padding: 8, textAlign: "center", lineHeight: 21 },
     meta: { color: colors.secondaryText, fontSize: 13, lineHeight: 18, textAlign: "center" },
     filters: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center" },
@@ -262,7 +262,7 @@ export const BadgeCelebration = () => {
   const tier = badge.goals.findIndex((_, index) => badge.key + index === pending[0]);
   const { name, detail } = extras.badgesCopy[badge.key];
   return (
-    <Modal transparent animationType="fade" onRequestClose={acknowledge}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={acknowledge}>
       <View style={styles.overlay}>
         <Box style={styles.modal}>
           <ScrollView contentContainerStyle={styles.details}>
