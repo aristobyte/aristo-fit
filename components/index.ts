@@ -2,6 +2,7 @@ export * from "./Header";
 export * from "./BottomTabBar";
 export * from "./UserWidget";
 export * from "./DailyLog";
+export * from "./DailyLog/BottomSheet";
 export * from "./SettingsPanel";
 export * from "./NotFoundPanel";
 export * from "./Box";

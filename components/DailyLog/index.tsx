@@ -10,7 +10,8 @@ import { useAchievements, LogViewContext } from "@/context";
 import { useContent, useDailyLog, useLogEditor } from "@/hooks";
 
 import { Box } from "../Box";
-import { BottomSheet, Button, CustomText, ScreenBody } from "../ui";
+import { BottomSheet } from "./BottomSheet";
+import { Button, CustomText, ScreenBody } from "../ui";
 
 export const DailyLog = ({
   children,

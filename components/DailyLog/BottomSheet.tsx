@@ -9,7 +9,7 @@ import { Modal, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { CustomPressable, CustomText } from "./Primitives";
+import { CustomPressable, CustomText } from "../ui/Primitives";
 
 import { Constants, Utils } from "@/services";
 import { createThemedStyles, useTheme, useContent } from "@/hooks";
