@@ -74,7 +74,7 @@ On macOS, install Xcode, an iOS Simulator runtime and CocoaPods. Choose one of t
 | `yarn dev:ios` | Build and launch the app in the simulator |
 | `yarn dev:ios --device` | Choose a connected iPhone or simulator |
 
-Yarn runs [the iOS preflight check](scripts/check-ios-pods.sh) before either command. It repairs stale Expo SQLite pod links when needed. A physical iPhone also needs a signing team configured in Xcode.
+Both commands run [the iOS preflight check](scripts/check-ios-pods.sh). It repairs stale Expo SQLite pod links when needed. A physical iPhone also needs a signing team configured in Xcode.
 
 ### Android
 
@@ -100,9 +100,9 @@ yarn android:apk
 yarn android:install
 ```
 
-The [build script](scripts/android-apk.sh) runs Expo prebuild for Android, assembles the release variant, verifies its signature and copies the APK to `dist/aristo-fit.apk`. The first build needs internet access to download Gradle dependencies. The installed app includes the JavaScript bundle and assets, so you can unplug the phone and close Metro.
+The [build script](scripts/build.sh) runs Expo prebuild for Android, assembles the release variant, verifies its signature and copies the APK to `dist/aristo-fit.apk`. The first build needs internet access to download Gradle dependencies. The installed app includes the JavaScript bundle and assets, so you can unplug the phone and close Metro.
 
-The [install script](scripts/android-install.sh) installs the most recent local APK and opens Aristo Fit. If several devices are connected, use `yarn android:install SERIAL` with the identifier from `yarn android:devices`. Rebuild before installing new changes.
+The [install script](scripts/install.sh) installs the most recent local APK and opens Aristo Fit. If several devices are connected, use `yarn android:install SERIAL` with the identifier from `yarn android:devices`. Rebuild before installing new changes.
 
 You can also transfer the APK to a phone and open it in Files. Android may ask you to allow installation from that source. This route needs no USB debugging.
 
@@ -114,6 +114,7 @@ You can also transfer the APK to a phone and open it in Files. Android may ask y
 | --- | --- |
 | `yarn dev:android` | Compile a development build, launch it on a device or emulator and start Metro |
 | `yarn dev:android:device` | Select a connected phone or emulator for development |
+| `yarn android:wake` | Wake a sleeping Android emulator without restarting the app or touching a physical phone |
 | `yarn start --dev-client` | Restart Metro for an existing development build |
 | `yarn android:preview` | Upload the project to EAS Build and create an installable preview APK |
 
@@ -192,7 +193,24 @@ Choose **Settings → Privacy & data → Export all my data** to create a JSON c
 
 [eas.json](eas.json) defines development, preview and production profiles. Development builds include the development client. Preview builds are for internal distribution. Production builds use automatic version increments.
 
-**Maintainers only** — `yarn run publish` runs the [preview update script](scripts/publish-ios.sh). It configures EAS Update and publishes to the `preview` branch using the latest commit message. Review the project and branch before running it. The script does not specify a platform.
+### Platform commands
+
+| Action | iOS | Android |
+| --- | --- | --- |
+| List devices | `yarn ios:devices` | `yarn android:devices` |
+| Open Simulator or wake an emulator | `yarn ios:boot` | `yarn android:wake` |
+| Choose a development device | `yarn dev:ios:device` | `yarn dev:android:device` |
+| Build and run a local release | `yarn ios:release` | `yarn android:release` |
+| Create a local package in `dist/` | `yarn ios:ipa` | `yarn android:apk` |
+| Install and launch the package | `yarn ios:install DEVICE_ID` | `yarn android:install [SERIAL]` |
+| Request a cloud preview build | `yarn ios:preview` | `yarn android:preview` |
+| Publish a preview update | `yarn publish:ios` | `yarn publish:android` |
+
+The [shared scripts](scripts/) read `DEVICE=ios` or `DEVICE=android` from the Yarn shortcuts. For example, `DEVICE=android sh ./scripts/dev.sh --device` selects an Android device. Set `NO_COLOR=1` for plain output.
+
+The IPA workflow uses [EAS local builds](https://docs.expo.dev/build-reference/local-builds/) on macOS and requires Fastlane, EAS access and signing credentials for the preview profile. Register the iPhone for ad hoc distribution before building. Use its identifier from `yarn ios:devices` to install `dist/aristo-fit.ipa` on the paired, unlocked phone. For a direct Xcode build, use `yarn ios:release`.
+
+**Maintainers only** — The [publish script](scripts/publish.sh) sends JavaScript and assets from the current working tree to the EAS `preview` branch for the selected platform. It uses the latest commit message unless you supply one, for example `yarn publish:android "Improve meal search"`. Only compatible builds on a channel linked to that branch receive the update. Native changes require a new build. Neither publish command submits to an app store.
 
 ## Contributing
 

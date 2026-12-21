@@ -1,12 +1,12 @@
 #!/bin/sh
-set -eu
+. "$(dirname "$0")/common.sh"
 
 header=ios/Pods/Headers/Public/ExpoSQLite/sqlite3.h
 source=node_modules/expo-sqlite/ios/sqlite3.c
 
 # Yarn can replace node_modules while CocoaPods still links to its generated SQLite files.
 if [ -L "$header" ] && { [ ! -s "$header" ] || [ ! -s "$source" ]; }; then
-  echo "Restoring Expo SQLite sources with CocoaPods…"
+  warn "Restoring Expo SQLite sources with CocoaPods…"
   (cd ios && pod install --deployment)
 fi
 
