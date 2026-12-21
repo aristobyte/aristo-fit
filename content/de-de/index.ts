@@ -260,8 +260,9 @@ export const DE_DE = localise(
       },
       weight: "Ergänze dein Gewicht unter Profil bearbeiten, um den Verbrauch zu schätzen.",
       burn: "Die Schätzung berücksichtigt Gewicht, Dauer und Intensität. Lass das Energiefeld dafür leer.",
-      tempo:
-        "Lass die Minuten leer, um die Dauer aus Wiederholungen und Pausen zu schätzen. Das Gewicht dient der Volumenberechnung.",
+      tempo: "Lass die Minuten leer, um die Dauer aus Wiederholungen und Pausen zu schätzen.",
+      loadHint:
+        "Gewicht und Wiederholungen beeinflussen die Schätzung. Die tatsächliche Anstrengung kann abweichen.",
       invalid:
         "Prüfe deine Angaben. Sätze, Wiederholungen und Dauer müssen positiv sein. Gewicht und Strecke dürfen nicht negativ sein.",
       swap: "Tauschen",

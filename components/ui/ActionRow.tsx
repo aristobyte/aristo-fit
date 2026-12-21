@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { AccentTone } from "@/types";
 import { StyleSheet, View } from "react-native";
 import { createThemedStyles, useTheme } from "@/hooks";
@@ -9,6 +10,7 @@ import { CustomPressable, CustomText } from "./Primitives";
 export const ActionRow = ({
   tone = "accent",
   icon,
+  thumbnail,
   disabled,
   expanded,
   label,
@@ -20,6 +22,7 @@ export const ActionRow = ({
   disabled?: boolean;
   expanded?: boolean;
   tone?: AccentTone;
+  thumbnail?: ReactNode;
   icon?: keyof typeof Icons;
   label: string;
   detail?: string;
@@ -40,7 +43,7 @@ export const ActionRow = ({
       onPress={onPress}
       style={({ pressed }) => [styles.row, divider && styles.divider, pressed && styles.pressed]}
     >
-      {Icon && <Icon size={22} color={colors[tone]} />}
+      {thumbnail ?? (Icon && <Icon size={22} color={colors[tone]} />)}
       <View style={styles.copy}>
         <CustomText style={styles.label}>{label}</CustomText>
         {detail && <CustomText style={styles.detail}>{detail}</CustomText>}

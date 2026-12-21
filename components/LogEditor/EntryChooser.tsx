@@ -1,3 +1,6 @@
+import { Image } from "react-native";
+import { Illustrations } from "@/illustrations";
+import { TrainingSchedule } from "../TrainingSchedule";
 import { PlannedMeals } from "../Nutrition/PlannedMeals";
 import { useState } from "react";
 import { useRouter } from "expo-router";
@@ -30,6 +33,7 @@ export const EntryChooser = ({
     .filter((item) => item.kind === kind && (!workout || Utils.matchesWorkout(item, type)))
     .map((item) => ({
       id: item.key,
+      thumbnail: undefined,
       name: item.name,
       notes: item.notes,
       defaults: {
@@ -47,13 +51,22 @@ export const EntryChooser = ({
         .filter((item) => options.workouts.includes(item.id) && Utils.matchesWorkout(item, type))
         .map((item) => ({
           id: item.id,
+          thumbnail: <Illustrations.ExercisePose id={item.id} group={item.group} size={52} />,
           name: item.name,
           notes: item.cue,
           defaults: { name: item.name, value: 0 },
         }))
     : recipes
         .filter((item) => Utils.matchesMeal(item.kind, kind))
-        .map((item) => ({ id: item.id, name: item.name, notes: "", defaults: item.defaults }));
+        .map((item) => ({
+          id: item.id,
+          name: item.name,
+          notes: "",
+          defaults: item.defaults,
+          thumbnail: (
+            <Image source={item.images[0]} style={{ width: 52, height: 52, borderRadius: 10 }} />
+          ),
+        }));
   const picks = [...mine, ...builtIn];
   const browse = (saved: boolean) =>
     leave(() =>
@@ -70,7 +83,7 @@ export const EntryChooser = ({
     );
   return (
     <Box>
-      {!workout && <PlannedMeals kind={kind} open={open} />}
+      {workout ? <TrainingSchedule picker={{ open, type }} /> : <PlannedMeals kind={kind} open={open} />}
       {workout && (
         <TypeFilter
           wrap
@@ -91,9 +104,10 @@ export const EntryChooser = ({
       <CustomText style={{ fontWeight: "600", fontSize: 18 }}>{picker.quick}</CustomText>
       <FilterResults criteria={[type]}>
         {!picks.length && <CustomText>{picker.empty}</CustomText>}
-        {picks.slice(0, 6).map(({ id, name, notes, defaults }, index) => (
+        {picks.slice(0, 6).map(({ id, name, notes, defaults, thumbnail }, index) => (
           <ActionRow
             key={id}
+            thumbnail={thumbnail}
             label={name}
             icon={icon}
             tone={tone}

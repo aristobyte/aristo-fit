@@ -260,8 +260,8 @@ export const ES_ES = localise(
       },
       weight: "Añade tu peso en Editar perfil para estimar la energía.",
       burn: "La estimación depende del peso, duración e intensidad. Deja la energía en blanco para usarla.",
-      tempo:
-        "Deja los minutos en blanco para estimarlos según las repeticiones y los descansos. La carga permite calcular el volumen.",
+      tempo: "Deja los minutos en blanco para estimarlos según las repeticiones y los descansos.",
+      loadHint: "La carga y las repeticiones ajustan la estimación. El esfuerzo real puede variar.",
       invalid:
         "Comprueba los datos. Series, repeticiones y duración deben ser positivas. La carga y la distancia no pueden ser negativas.",
       swap: "Cambiar",

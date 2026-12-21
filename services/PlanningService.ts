@@ -105,6 +105,17 @@ export const PlanningService = class PlanningService {
         ? Number(s.minutes.replace(",", "."))
         : (+s.sets * +s.reps * energy.secondsPerRep + Math.max(0, +s.sets - 1) * energy.restSeconds) /
           60;
+    if (!(minutes > 0 && minutes <= 1440)) return;
+    if (s.mode === "lift") {
+      const load = Number(s.load.replace(",", "."));
+      const reps = Number(s.sets) * Number(s.reps);
+      if (!Number.isFinite(load) || load < 0 || !Number.isFinite(reps) || reps <= 0) return;
+      // Approximate intensity from body-weight equivalents lifted per minute, bounded by moderate and vigorous lifting METs.
+      const rate = (load * reps) / (weight * minutes);
+      const intensity = rate / (rate + energy.liftHalfIntensityPerMinute);
+      const met = energy.met.lift + (energy.vigorousLiftMet - energy.met.lift) * intensity;
+      return Math.round((met * weight * minutes) / 60);
+    }
     const speed = (Number(s.distance.replace(",", ".")) * 60) / minutes;
     const move = s.exerciseId?.split("-")[0];
     const m = energy.met;
@@ -126,7 +137,7 @@ export const PlanningService = class PlanningService {
                     : move === "treadmill" || move === "walk"
                       ? m.walk
                       : m.cardio;
-    if (minutes > 0 && minutes <= 1440) return Math.round((met * weight * minutes) / 60);
+    return Math.round((met * weight * minutes) / 60);
   }
   static training(p: Selection, day: number) {
     const n = this.frequency(p);

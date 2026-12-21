@@ -4,6 +4,8 @@ export interface IConstants {
   readonly Energy: {
     readonly resting: Readonly<Record<string, number>>;
     readonly goals: Readonly<Record<string, { change: number; protein: number; sessions: number }>>;
+    readonly vigorousLiftMet: number;
+    readonly liftHalfIntensityPerMinute: number;
     readonly met: Readonly<Record<string, number>>;
     readonly speeds: readonly (readonly [number, number])[];
     readonly range: number;

@@ -260,8 +260,9 @@ export const PL_PL = localise(
       },
       weight: "Dodaj wagę w edycji profilu, aby oszacować wydatek energetyczny.",
       burn: "Szacunek uwzględnia wagę, czas i intensywność ćwiczeń. Pozostaw pole energii puste, aby go użyć.",
-      tempo:
-        "Pozostaw minuty puste, aby oszacować czas z liczby powtórzeń i przerw. Obciążenie służy do obliczenia objętości.",
+      tempo: "Pozostaw minuty puste, aby oszacować czas z liczby powtórzeń i przerw.",
+      loadHint:
+        "Obciążenie i liczba powtórzeń wpływają na szacunek. Rzeczywisty wysiłek może się różnić.",
       invalid:
         "Sprawdź dane treningu. Liczba serii i powtórzeń oraz czas muszą być dodatnie, a obciążenie i dystans nie mogą być ujemne.",
       swap: "Zamień",

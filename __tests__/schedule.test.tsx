@@ -77,3 +77,25 @@ test("calendar shows leap day, allows previews without future logging and opens 
   fireEvent.press(screen.getByLabelText(EN_GB.planner.next));
   expect(screen.getByText("31")).toBeVisible();
 });
+
+test("today's Add button and the exercise sheet thumbnail open the same planned workout", async () => {
+  const app = show(<TrainingSchedule />);
+  fireEvent.press(await screen.findByLabelText(EN_GB.training.logWorkout + " · Seated leg press"));
+  const editor = openEditor.mock.calls[0][0];
+  expect(editor).toMatchObject({
+    kind: "exercise",
+    exerciseId: "legPress-0",
+    sessionMinutes: expect.any(Number),
+    defaults: { name: "Seated leg press", value: 0 },
+  });
+  app.unmount();
+  const open = jest.fn();
+  const sheet = show(<TrainingSchedule picker={{ open, type: "all" }} />);
+  fireEvent.press(await screen.findByText("Seated leg press"));
+  expect(open).toHaveBeenCalledWith(editor);
+  expect(screen.queryByText(EN_GB.planner.full)).toBeNull();
+  sheet.unmount();
+  show(<TrainingSchedule picker={{ open, type: "cardio" }} />);
+  await screen.findByText(EN_GB.planner.today);
+  expect(screen.queryByText("Seated leg press")).toBeNull();
+});

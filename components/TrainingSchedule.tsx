@@ -1,3 +1,5 @@
+import type { Editor } from "@/types";
+import { PlanCard } from "./PlanCard";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { router } from "expo-router";
@@ -19,12 +21,18 @@ import {
   Section,
 } from "./ui";
 
-export const TrainingSchedule = ({ monthly = false }: { monthly?: boolean }) => {
+export const TrainingSchedule = ({
+  monthly = false,
+  picker,
+}: {
+  monthly?: boolean;
+  picker?: { type: string; open: (editor: Editor) => void };
+}) => {
   const { profile } = useSelection();
   const { date, entries, openEditor } = useLogView();
   const { select } = useCalendar();
   const { colors: c } = useTheme();
-  const { planner: t, diary, plans, plan, training, log, units } = useContent();
+  const { planner: t, diary, plans, plan, training, log, units, common } = useContent();
   const exercises = useExercises();
   const [preview, setPreview] = useState<Date>();
   const [expanded, expand] = useState<string>();
@@ -47,6 +55,7 @@ export const TrainingSchedule = ({ monthly = false }: { monthly?: boolean }) => 
       select(Utils.localDayKey(d) === today.key ? undefined : d);
     }
   };
+  if (!profile && picker) return null;
   if (!profile)
     return (
       <Section title={t.my}>
@@ -77,6 +86,98 @@ export const TrainingSchedule = ({ monthly = false }: { monthly?: boolean }) => 
   );
   const count = PlanningService.frequency(profile);
   const shift = (n: number) => choose(monthDay(Math.min(day, monthDay(0, n + 1).getDate()), n));
+  const rows = ids.map((id, index) => {
+    const minutes = times[index];
+    const item = exercises.find((e) => e.id === id);
+    if (!item || (picker && !Utils.matchesWorkout(item, picker.type))) return null;
+    const session = PlanningService.session(id, minutes);
+    const active = expanded === id;
+    const done =
+      !future &&
+      entries.some(
+        (e) =>
+          e.kind === "exercise" &&
+          (e.name === item.name ||
+            PlanningService.session(undefined, undefined, e.session).exerciseId === id),
+      );
+    const add = () =>
+      (picker?.open ?? openEditor)({
+        kind: "exercise",
+        named: true,
+        defaults: { name: item.name, value: 0 },
+        exerciseId: id,
+        sessionMinutes: minutes,
+        notes: item.cue,
+      });
+    return (
+      <View
+        key={id}
+        style={{
+          gap: 12,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderColor: c.border,
+          paddingTop: 8,
+        }}
+      >
+        <View style={styles.row}>
+          <CustomPressable
+            animate={false}
+            style={[styles.row, { flex: 1 }]}
+            onPress={picker ? add : () => expand(active ? undefined : id)}
+            accessibilityState={picker ? undefined : { expanded: active }}
+          >
+            <Illustrations.ExercisePose id={item.id} group={item.group} size={58} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <CustomText style={{ fontWeight: "600" }}>{item.name}</CustomText>
+              <CustomText style={{ fontSize: 13, color: done ? c.mint : c.secondaryText }}>
+                {done
+                  ? t.complete
+                  : session.mode === "cardio" || session.mode === "stretch"
+                    ? t.minutes(minutes)
+                    : session.sets + " × " + session.reps + " · " + minutes + " " + units.minutes}
+              </CustomText>
+            </View>
+            {!picker && <DisclosureArrow expanded={active} />}
+          </CustomPressable>
+          {!future && (
+            <Button
+              icon={done ? "Check" : "Plus"}
+              tone="violet"
+              appearance={done ? "secondary" : "solid"}
+              accessibilityLabel={
+                done ? log.addAgain(item.name) : training.logWorkout + " · " + item.name
+              }
+              onPress={add}
+            >
+              {common.add}
+            </Button>
+          )}
+        </View>
+        {!picker && (
+          <Reveal open={active}>
+            <ExerciseSequence id={item.id} group={item.group} />
+            <CustomText>{item.setup}</CustomText>
+            <CustomText>{item.motion}</CustomText>
+            <CustomText style={{ color: c.secondaryText }}>{item.cue}</CustomText>
+          </Reveal>
+        )}
+      </View>
+    );
+  });
+  if (picker) {
+    if (future || !rows.some(Boolean)) return null;
+    return (
+      <PlanCard highlight="violet">
+        <View style={styles.row}>
+          <Icons.Dumbbell size={20} color={c.violet} />
+          <CustomText style={[styles.name, { color: c.violet }]}>
+            {current ? t.today : diary.full(selected)}
+          </CustomText>
+        </View>
+        {rows}
+      </PlanCard>
+    );
+  }
   return (
     <Section title={monthly ? t.calendar : current ? t.today : diary.full(selected)}>
       {monthly && (
@@ -169,84 +270,7 @@ export const TrainingSchedule = ({ monthly = false }: { monthly?: boolean }) => 
           {monthly && <CustomText style={{ color: c.secondaryText }}>{diary.full(selected)}</CustomText>}
           {future && <CustomText>{t.future}</CustomText>}
           {!ids.length && <CustomText>{t.recover}</CustomText>}
-          {ids.map((id, index) => {
-            const minutes = times[index];
-            const item = exercises.find((e) => e.id === id);
-            if (!item) return null;
-            const session = PlanningService.session(id, minutes);
-            const active = expanded === id;
-            const done =
-              !future &&
-              entries.some(
-                (e) =>
-                  e.kind === "exercise" &&
-                  (e.name === item.name ||
-                    PlanningService.session(undefined, undefined, e.session).exerciseId === id),
-              );
-            const add = () =>
-              openEditor({
-                kind: "exercise",
-                named: true,
-                defaults: { name: item.name, value: 0 },
-                exerciseId: id,
-                sessionMinutes: minutes,
-                notes: item.cue,
-              });
-            return (
-              <View
-                key={id}
-                style={{
-                  gap: 12,
-                  borderTopWidth: StyleSheet.hairlineWidth,
-                  borderColor: c.border,
-                  paddingTop: 8,
-                }}
-              >
-                <View style={styles.row}>
-                  <CustomPressable
-                    animate={false}
-                    style={[styles.row, { flex: 1 }]}
-                    onPress={() => expand(active ? undefined : id)}
-                    accessibilityState={{ expanded: active }}
-                  >
-                    <Illustrations.ExercisePose id={item.id} group={item.group} size={58} />
-                    <View style={{ flex: 1, gap: 4 }}>
-                      <CustomText style={{ fontWeight: "600" }}>{item.name}</CustomText>
-                      <CustomText style={{ fontSize: 13, color: done ? c.mint : c.secondaryText }}>
-                        {done
-                          ? t.complete
-                          : session.mode === "cardio" || session.mode === "stretch"
-                            ? t.minutes(minutes)
-                            : session.sets +
-                              " × " +
-                              session.reps +
-                              " · " +
-                              minutes +
-                              " " +
-                              units.minutes}
-                      </CustomText>
-                    </View>
-                    <DisclosureArrow expanded={active} />
-                  </CustomPressable>
-                  {!future && !done && (
-                    <Button
-                      icon="Plus"
-                      tone="violet"
-                      appearance="secondary"
-                      accessibilityLabel={training.logWorkout + " · " + item.name}
-                      onPress={add}
-                    />
-                  )}
-                </View>
-                <Reveal open={active}>
-                  <ExerciseSequence id={item.id} group={item.group} />
-                  <CustomText>{item.setup}</CustomText>
-                  <CustomText>{item.motion}</CustomText>
-                  <CustomText style={{ color: c.secondaryText }}>{item.cue}</CustomText>
-                </Reveal>
-              </View>
-            );
-          })}
+          {rows}
           {!monthly && (
             <Button
               icon="CalendarCheck"

@@ -6,6 +6,7 @@ import { useContent, useTheme, useLogView, useRecipes, useConfig } from "@/hooks
 import { ContentService, PlanningService, Utils } from "@/services";
 import type { Editor, EntryKind, MealSlot, Recipe } from "@/types";
 import { Icons } from "@/icons";
+import { PlanCard } from "../PlanCard";
 import { Box } from "../Box";
 import {
   Button,
@@ -98,7 +99,7 @@ export const PlannedMeals = ({ kind, open }: { kind?: EntryKind; open?: (editor:
       if (await update({ swaps })) choose(undefined);
     };
     return (
-      <Box key={key}>
+      <PlanCard key={key} highlight={kind ? tone : undefined}>
         <View style={styles.row}>
           <CustomText style={[styles.heading, { color: c[tone] }]}>
             {kind ? t.plannedMeal : log.kinds[type]}
@@ -196,7 +197,7 @@ export const PlannedMeals = ({ kind, open }: { kind?: EntryKind; open?: (editor:
             )}
           </Reveal>
         )}
-      </Box>
+      </PlanCard>
     );
   };
   if (kind) return <>{plan.schedule.filter((s) => s[0] === kind).map(renderSlot)}</>;

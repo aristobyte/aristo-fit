@@ -30,7 +30,8 @@ export const planner = {
   modes: { lift: "Weights", body: "Bodyweight", cardio: "Cardio", stretch: "Timed" },
   weight: "Add your weight in Edit profile for an energy estimate.",
   burn: "Estimated from body weight, duration and activity intensity. Leave energy blank to use the estimate.",
-  tempo: "Leave minutes blank to estimate time from reps and rest. Load tracks volume.",
+  tempo: "Leave minutes blank to estimate time from reps and rest.",
+  loadHint: "Load and reps adjust the estimate. Actual effort varies.",
   invalid:
     "Check the session values. Use positive sets, reps and duration, and non-negative load or distance.",
   replace: (meal: string) => "Replace " + meal.toLowerCase(),

@@ -141,6 +141,8 @@ export const Constants = class Constants {
       [13, 11],
       [Infinity, 12],
     ],
+    vigorousLiftMet: 6,
+    liftHalfIntensityPerMinute: 3,
     secondsPerRep: 4,
     restSeconds: 90,
   } as const;

@@ -122,3 +122,43 @@ test("uses a full plant-based rotation when individual meal categories have no v
     ),
   ).toBe(true);
 });
+
+test("lift suggestions respond to relative load and rep density without treating load as body weight", () => {
+  const lift = PlanningService.session("curl-0");
+  const estimate = (load: string, minutes = "") =>
+    PlanningService.burn({ ...lift, load, minutes }, 101)!;
+  expect(estimate("")).toBe(29);
+  expect(estimate("0")).toBe(estimate(""));
+  expect(estimate("26")).toBeGreaterThan(estimate("10"));
+  expect(estimate("26", "10")).toBeGreaterThan(estimate("10", "10"));
+  expect(estimate("26,5")).toEqual(estimate("26.5"));
+  expect(estimate("99999")).toBeLessThanOrEqual(51);
+  expect(estimate("-5")).toBeUndefined();
+  expect(PlanningService.burn({ ...lift, load: "26" })).toBeUndefined();
+  expect(PlanningService.burn({ ...lift, load: "26", mode: "body" }, 101)).toEqual(
+    PlanningService.burn({ ...lift, mode: "body" }, 101),
+  );
+});
+
+test("the editable suggestion changes with load and saves the manual override when present", () => {
+  const editor = {
+    kind: "exercise",
+    named: true,
+    exerciseId: "curl-0",
+    defaults: { value: 0, name: "Biceps curl" },
+  } as const;
+  const save = jest.fn();
+  const { result } = renderHook(() => useLogEditor({ editor, dayWeight: 101, save, remove: jest.fn() }));
+  act(() => result.current.reset(editor));
+  const baseline = result.current.suggested;
+  act(() => result.current.setSession((old) => ({ ...old, load: "26" })));
+  expect(Number(result.current.suggested)).toBeGreaterThan(Number(baseline));
+  expect(result.current.value).toBe("");
+  act(() => result.current.saveEntry(jest.fn()));
+  expect(save.mock.calls[0][0].value).toBe(Number(result.current.suggested));
+  act(() => result.current.reset(editor));
+  act(() => result.current.setValue("42"));
+  act(() => result.current.setSession((old) => ({ ...old, load: "50" })));
+  act(() => result.current.saveEntry(jest.fn()));
+  expect(save.mock.calls[1][0].value).toBe(42);
+});

@@ -68,7 +68,8 @@ export const SessionFields = ({
         </CustomText>
       )}
       <CustomText style={{ color: colors.secondaryText, fontSize: 13 }}>
-        {form.weight ? t.burn : t.weight} {!form.timed && t.tempo}
+        {form.weight ? t.burn : t.weight} {!form.timed && t.tempo}{" "}
+        {s.mode === "lift" && form.weight ? t.loadHint : null}
       </CustomText>
     </>
   );

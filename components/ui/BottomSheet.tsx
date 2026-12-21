@@ -68,7 +68,8 @@ export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled
         <ExternalBottomSheet
           ref={sheet}
           index={
-            id === Constants.Screens.LOG_EDITOR && screenProps.form.named
+            id === Constants.Screens.LOG_EDITOR &&
+            (screenProps.form.named || screenProps.chooser === "exercise")
               ? Constants.SHEET_MAX_INDEX
               : Constants.SHEET_OPEN_INDEX
           }
@@ -85,6 +86,7 @@ export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled
           onClose={onDismiss}
         >
           <BottomSheetScrollView
+            key={screenProps.chooser ?? "entry"}
             accessibilityViewIsModal
             contentContainerStyle={[
               styles.content,
