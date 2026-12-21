@@ -4,10 +4,10 @@ import { UnitPicker } from "./UnitPicker";
 
 import { KitchenSection } from "../KitchenSection";
 import { useRouter } from "expo-router";
-import { ActivityIndicator, Alert, Linking, Share, StyleSheet, Switch, View } from "react-native";
+import { ActivityIndicator, Alert, Linking, StyleSheet, Switch, View } from "react-native";
 import { useContent, useUserData, useTheme } from "@/hooks";
 import { usePreferences } from "@/context";
-import { databaseService, Constants } from "@/services";
+import { ExportService, Constants } from "@/services";
 import { Icons } from "@/icons";
 import { ThemePicker } from "./ThemePicker";
 import { Box } from "../Box";
@@ -16,7 +16,7 @@ import { Spinner, ActionRow, Button, CustomPressable, CustomText, Section } from
 export const SettingsPanel = () => {
   const { settings, profile, log, extras: copy, common } = useContent();
   const { options, update, saving, error, operation } = usePreferences();
-  const { colors } = useTheme();
+  const { colors, saving: savingTheme } = useTheme();
   const router = useRouter();
   const { userData } = useUserData();
   async function contact(feedback = false) {
@@ -30,18 +30,13 @@ export const SettingsPanel = () => {
     }
   }
   const [exporting, setExporting] = useState(false);
-  async function exportLog() {
+  async function exportData() {
     if (exporting) return;
     setExporting(true);
     try {
-      const rows = await databaseService.readAll("daily_log");
-      if (!rows.length) {
-        Alert.alert(copy.emptyLog);
-        return;
-      }
-      await Share.share({ title: copy.export, message: JSON.stringify(rows, null, 2) });
+      await ExportService.exportData(copy.export);
     } catch {
-      Alert.alert(copy.unable);
+      Alert.alert(copy.exportError);
     } finally {
       setExporting(false);
     }
@@ -110,12 +105,13 @@ export const SettingsPanel = () => {
           <ActionRow
             divider
             icon="Share"
+            disabled={exporting || saving || savingTheme}
             label={copy.export}
             detail={copy.exportHint}
             onPress={() =>
               Alert.alert(copy.export, copy.exportPrompt, [
                 { text: common.cancel, style: "cancel" },
-                { text: copy.share, onPress: () => void exportLog() },
+                { text: copy.share, onPress: () => void exportData() },
               ])
             }
           />

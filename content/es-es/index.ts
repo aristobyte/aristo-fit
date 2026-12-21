@@ -451,11 +451,13 @@ export const ES_ES = localise(
       litres: "Mostrar agua en litros",
       quickDefault: "Empezar con recetas rápidas",
       compact: "Lista compacta de recetas",
-      export: "Exportar mi diario",
-      exportHint: "Comparte una copia JSON de tus registros con fecha, incluido tu peso.",
-      exportPrompt: "El diario contiene información personal. Elige con quién compartirlo.",
+      export: "Exportar todos mis datos",
+      exportHint:
+        "Guarda tu perfil, plan, diario, elementos guardados, logros y ajustes en un archivo JSON.",
+      exportPrompt:
+        "Este archivo contiene datos personales, información de salud y todas tus preferencias. Elige un destino de confianza.",
       share: "Continuar",
-      emptyLog: "Aún no hay registros para exportar.",
+      exportError: "No se han podido exportar tus datos. Inténtalo de nuevo.",
       local: "Guardado en este dispositivo",
       localHint:
         "Las recetas, el diario y las preferencias funcionan sin conexión. Solo se comparten si eliges un destino.",
@@ -521,8 +523,8 @@ export const ES_ES = localise(
           "No. El ejercicio se registra aparte. Las calorías restantes se calculan restando las comidas del objetivo diario.",
         ],
         [
-          "¿Cómo obtengo una copia del diario?",
-          "Ve a Ajustes → Privacidad y datos → Exportar mi diario. La copia incluye tus registros diarios sin las respuestas del perfil.",
+          "¿Cómo obtengo una copia de mis datos?",
+          "Ve a Ajustes → Privacidad y datos → Exportar todos mis datos. El archivo JSON incluye todo lo guardado en la aplicación, aunque el diario esté vacío.",
         ],
         [
           "¿Qué incluye el tiempo de una receta?",

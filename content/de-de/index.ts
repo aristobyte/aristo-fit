@@ -450,12 +450,13 @@ export const DE_DE = localise(
       litres: "Wasser in Litern anzeigen",
       quickDefault: "Mit schnellen Rezepten starten",
       compact: "Kompakte Rezeptliste",
-      export: "Tagebuch exportieren",
-      exportHint: "Teile eine JSON-Kopie der datierten Einträge einschließlich Gewicht.",
+      export: "Alle meine Daten exportieren",
+      exportHint:
+        "Speichere Profil, Plan, Tagebuch, gespeicherte Inhalte, Erfolge und Einstellungen als JSON-Datei.",
       exportPrompt:
-        "Dein Tagebuch enthält persönliche Daten. Wähle beim Teilen, wer darauf zugreifen darf.",
+        "Die Datei enthält persönliche Angaben, Gesundheitsdaten und alle gespeicherten Einstellungen. Wähle ein vertrauenswürdiges Ziel.",
       share: "Weiter",
-      emptyLog: "Noch keine Einträge zum Exportieren.",
+      exportError: "Deine Daten konnten nicht exportiert werden. Versuche es erneut.",
       local: "Auf diesem Gerät gespeichert",
       localHint:
         "Rezepte, Tagebuch und Einstellungen funktionieren offline. Exporte werden erst nach deiner Auswahl geteilt.",
@@ -523,8 +524,8 @@ export const DE_DE = localise(
           "Nein. Training wird separat erfasst. Vom Tagesziel werden nur die erfassten Mahlzeiten abgezogen.",
         ],
         [
-          "Wie kopiere ich mein Tagebuch?",
-          "Wähle Einstellungen → Datenschutz und Daten → Tagebuch exportieren. Der Export enthält tägliche Einträge ohne Profilantworten.",
+          "Wie erhalte ich eine Kopie meiner Daten?",
+          "Wähle Einstellungen → Datenschutz und Daten → Alle meine Daten exportieren. Die JSON-Datei enthält alle gespeicherten Daten, auch wenn dein Tagebuch leer ist.",
         ],
         [
           "Was umfasst die Zubereitungszeit?",

@@ -85,11 +85,12 @@ export const extras = {
 
   quickDefault: "Start with quick recipes",
   compact: "Compact recipe list",
-  export: "Export my log",
-  exportHint: "Share a JSON copy of your dated entries, including weight.",
-  exportPrompt: "Your log contains personal information. Choose who can access it in the share sheet.",
+  export: "Export all my data",
+  exportHint: "Save a JSON copy of your profile, plan, logs, saved items, achievements and settings.",
+  exportPrompt:
+    "This file includes your personal details, health information and all saved preferences. Choose a trusted destination.",
   share: "Continue",
-  emptyLog: "There are no entries to export yet.",
+  exportError: "Couldn’t export your data. Please try again.",
   local: "Stored on this device",
   localHint:
     "Your recipes, log and preferences work offline. Exports are shared only when you choose a destination.",
@@ -161,8 +162,8 @@ export const extras = {
       "No. Exercise is logged separately. Remaining calories use the daily target minus food logged.",
     ],
     [
-      "How do I take a copy of my log?",
-      "Use Settings → Privacy & data → Export my log. The export contains your daily entries. It does not include your profile answers.",
+      "How do I get a copy of my data?",
+      "Go to Settings → Privacy & data → Export all my data. The JSON file includes everything saved in the app, even if your log is empty.",
     ],
     [
       "What does a recipe time include?",

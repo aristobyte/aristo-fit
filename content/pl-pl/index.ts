@@ -451,11 +451,13 @@ export const PL_PL = localise(
       litres: "Pokazuj wodę w litrach",
       quickDefault: "Najpierw szybkie przepisy",
       compact: "Kompaktowa lista przepisów",
-      export: "Eksportuj dziennik",
-      exportHint: "Udostępnij wpisy z datami i wagą w formacie JSON.",
-      exportPrompt: "Dziennik zawiera dane osobowe. Wybierz odbiorców w oknie udostępniania.",
+      export: "Eksportuj wszystkie moje dane",
+      exportHint:
+        "Zapisz profil, plan, dziennik, zapisane elementy, osiągnięcia i ustawienia w pliku JSON.",
+      exportPrompt:
+        "Plik zawiera dane osobowe, informacje o zdrowiu i wszystkie zapisane preferencje. Wybierz bezpieczne miejsce docelowe.",
       share: "Dalej",
-      emptyLog: "Nie ma jeszcze wpisów do eksportu.",
+      exportError: "Nie udało się wyeksportować danych. Spróbuj ponownie.",
       local: "Zapisano na tym urządzeniu",
       localHint:
         "Przepisy, dziennik i preferencje działają offline. Dane są udostępniane dopiero po wybraniu odbiorcy.",
@@ -520,8 +522,8 @@ export const PL_PL = localise(
           "Nie. Ćwiczenia zapisujemy oddzielnie. Od dziennego celu odejmujemy kalorie z posiłków.",
         ],
         [
-          "Jak pobrać kopię dziennika?",
-          "Wybierz Ustawienia → Prywatność i dane → Eksportuj dziennik. Eksport zawiera wpisy dzienne bez odpowiedzi z profilu.",
+          "Jak pobrać kopię moich danych?",
+          "Wybierz Ustawienia → Prywatność i dane → Eksportuj wszystkie moje dane. Plik JSON zawiera wszystkie dane zapisane w aplikacji, nawet jeśli dziennik jest pusty.",
         ],
         [
           "Co obejmuje czas przygotowania?",

@@ -9,6 +9,7 @@ import { CustomPressable, CustomText } from "./Primitives";
 export const ActionRow = ({
   tone = "accent",
   icon,
+  disabled,
   expanded,
   label,
   detail,
@@ -16,6 +17,7 @@ export const ActionRow = ({
   add = false,
   divider = false,
 }: {
+  disabled?: boolean;
   expanded?: boolean;
   tone?: AccentTone;
   icon?: keyof typeof Icons;
@@ -30,6 +32,7 @@ export const ActionRow = ({
   const { colors } = useTheme();
   return (
     <CustomPressable
+      disabled={disabled}
       animate={false}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       accessibilityLabel={label}

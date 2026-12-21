@@ -13,3 +13,4 @@ export type * from "./IThemeService";
 export type * from "./IUtils";
 export * from "./IUnitService";
 export type * from "./IPlanningService";
+export type * from "./IExportService";
