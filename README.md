@@ -78,9 +78,46 @@ Yarn runs [the iOS preflight check](scripts/check-ios-pods.sh) before either com
 
 ### Android
 
-Install JDK 17 and Android Studio with Android SDK Platform 36, Build-Tools 36.0.0, Platform-Tools and the Android Emulator. Set `ANDROID_HOME` to your SDK path and add its `platform-tools` and `emulator` directories to `PATH`.
+Aristo Fit runs on a physical Android phone without Expo Go. Use a standalone APK for offline use or a development build for Fast Refresh.
 
-Start an emulator or connect a device with USB debugging enabled. Run `yarn dev:android` to build and launch, or `yarn dev:android --device` to choose a device.
+#### Set up a local build
+
+Install JDK 17 and Android Studio. In **SDK Manager**, install Android SDK Platform 36, Build-Tools 36.0.0, Platform-Tools, NDK 27.1.12297006 and CMake 3.22.1. The emulator is optional when using a phone.
+
+On macOS, add these lines to `~/.zshrc` if the SDK uses the default location, then open a new terminal.
+
+```sh
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
+```
+
+Check `java -version` and `adb version`. For USB installation, enable **Developer options → USB debugging** on your phone. Connect a data cable, unlock the phone, accept the prompt for your computer and run `yarn android:devices`. An authorised phone appears as `device`. See [Android's device setup guide](https://developer.android.com/studio/run/device).
+
+#### Standalone APK
+
+```sh
+yarn android:apk
+yarn android:install
+```
+
+The [build script](scripts/android-apk.sh) runs Expo prebuild for Android, assembles the release variant, verifies its signature and copies the APK to `dist/aristo-fit.apk`. The first build needs internet access to download Gradle dependencies. The installed app includes the JavaScript bundle and assets, so you can unplug the phone and close Metro.
+
+The [install script](scripts/android-install.sh) installs the most recent local APK and opens Aristo Fit. If several devices are connected, use `yarn android:install SERIAL` with the identifier from `yarn android:devices`. Rebuild before installing new changes.
+
+You can also transfer the APK to a phone and open it in Files. Android may ask you to allow installation from that source. This route needs no USB debugging.
+
+**Signing** — The local release variant uses Expo's generated debug keystore for testing. Use a dedicated signing key for distribution. Android can update an existing installation in place only with a compatible signature. If you see `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, use the original signing key. Uninstalling erases the app's local data. The JSON export is a copy of the data, with no automatic restore.
+
+#### Development and cloud builds
+
+| Command | Purpose |
+| --- | --- |
+| `yarn dev:android` | Compile a development build, launch it on a device or emulator and start Metro |
+| `yarn dev:android:device` | Select a connected phone or emulator for development |
+| `yarn start --dev-client` | Restart Metro for an existing development build |
+| `yarn android:preview` | Upload the project to EAS Build and create an installable preview APK |
+
+For a cloud build, sign in with an Expo account that has access to this project. Follow the signing prompts and open the resulting build link on the phone. See [Expo's APK guide](https://docs.expo.dev/build-reference/apk/).
 
 ### Everyday development
 

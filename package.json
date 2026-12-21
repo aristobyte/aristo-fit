@@ -36,6 +36,13 @@
     "predev:ios": "sh ./scripts/check-ios-pods.sh",
     "dev:ios": "expo run:ios",
     "dev:android": "expo run:android",
+    "ios": "yarn dev:ios",
+    "android": "yarn dev:android",
+    "android:devices": "adb devices -l",
+    "dev:android:device": "expo run:android --device",
+    "android:apk": "sh scripts/android-apk.sh",
+    "android:install": "sh scripts/android-install.sh",
+    "android:preview": "npx eas-cli@latest build --platform android --profile preview",
     "lint": "expo lint && eslint __tests__ jest.config.js services screens context hooks content models types icons illustrations",
     "typecheck": "tsc --noEmit",
     "test": "jest",
@@ -47,7 +54,7 @@
     "test:ci": "jest --ci --runInBand",
     "verify": "yarn lint && yarn typecheck && yarn test:ci",
     "postinstall": "husky",
-    "publish": "sh ./scripts/publish-ios.sh"
+    "publish:ios": "sh ./scripts/publish-ios.sh"
   },
   "dependencies": {
     "@expo/metro-runtime": "~6.1.2",
@@ -59,7 +66,7 @@
     "expo-file-system": "~19.0.24",
     "expo-linking": "~8.0.12",
     "expo-router": "~6.0.24",
-    "expo-splash-screen": "^58.0.15",
+    "expo-splash-screen": "~31.0.13",
     "expo-sqlite": "~16.0.10",
     "expo-status-bar": "~3.0.9",
     "expo-system-ui": "~6.0.9",
