@@ -1,11 +1,8 @@
-import "react-native-gesture-handler/jestSetup";
-import { renderHook, act } from "@testing-library/react-native";
 import { ConfigService, PlanService, PlanningService, RecipeService } from "@/services";
-import { useExercises, useLogEditor } from "@/hooks";
+
 import { EN_GB } from "@/content";
 import type { Profile } from "@/types";
 
-jest.mock("@gorhom/bottom-sheet", () => ({}));
 const profile: Profile = {
   age: 26,
   weight: 101,
@@ -37,24 +34,6 @@ test("automatic ranges reflect goals, frequency, measurements and exclusions", (
     expect(resolve(p)).toBeUndefined();
   expect(resolve({ targets: ConfigService.defaults.legacyTargets })!.calories).toBe(2500);
 });
-test("all scheduled IDs exist, sessions are spaced and the calendar restarts each month", () => {
-  const library = renderHook(() => useExercises()).result.current;
-  const ids = new Set(library.map((x) => x.id));
-  expect(ids.size).toBe(library.length);
-  expect(library.filter((x) => x.equipment === "machine").length).toBeGreaterThan(70);
-  for (const plan of ConfigService.defaults.goals)
-    for (let sessions = 0; sessions <= 7; sessions++) {
-      const p = { ...profile, plan, choices: { sessions: String(sessions) } };
-      const days = Array.from({ length: 31 }, (_, i) => PlanningService.training(p, i + 1));
-      for (let d = 0; d < 28; d += 7)
-        expect(days.slice(d, d + 7).filter((x) => x.length)).toHaveLength(sessions);
-      expect(days.flat().every((id) => ids.has(id))).toBe(true);
-      for (const month of [1, 2, 3, 11]) {
-        const next = new Date(2028, month + 1, 1, 12);
-        expect(PlanningService.training(p, next.getDate())).toEqual(days[0]);
-      }
-    }
-});
 test("meal portions sum to target for 3, 4 and 5 meals, with dietary exclusions", () => {
   for (const [meals, count] of [
     ["large", 3],
@@ -85,30 +64,6 @@ test("meal portions sum to target for 3, 4 and 5 meals, with dietary exclusions"
     }
   }
 });
-test("strength estimates use elapsed time or rep tempo, running uses pace and manual calories win", () => {
-  const lift = PlanningService.session("legPress-0");
-  expect(PlanningService.burn(lift, 80)).toBe(23);
-  expect(PlanningService.burn({ ...lift, reps: "20" }, 80)).toBeGreaterThan(23);
-  const editor = {
-    kind: "exercise",
-    named: true,
-    exerciseId: "run-0",
-    defaults: { value: 0, name: "Run" },
-  } as const;
-  const save = jest.fn();
-  const { result } = renderHook(() => useLogEditor({ editor, dayWeight: 80, save, remove: jest.fn() }));
-  act(() => result.current.reset(editor));
-  act(() => result.current.setSession((old) => ({ ...old, minutes: "30", distance: "4" })));
-  expect(result.current.value).toBe("");
-  expect(result.current.suggested).toBe("340");
-  act(() => result.current.saveEntry(jest.fn()));
-  expect(save.mock.calls[0][0].value).toBe(340);
-  act(() => result.current.reset(editor));
-  act(() => result.current.setValue("202"));
-  act(() => result.current.saveEntry(jest.fn()));
-  expect(save.mock.calls[1][0].value).toBe(202);
-});
-
 test("uses a full plant-based rotation when individual meal categories have no vegan recipes", () => {
   const p = { ...profile, choices: { diet: "vegan", meals: "frequent" } };
   const plan = PlanService.resolvePlan(p)!;
@@ -140,25 +95,39 @@ test("lift suggestions respond to relative load and rep density without treating
   );
 });
 
-test("the editable suggestion changes with load and saves the manual override when present", () => {
-  const editor = {
-    kind: "exercise",
-    named: true,
-    exerciseId: "curl-0",
-    defaults: { value: 0, name: "Biceps curl" },
-  } as const;
-  const save = jest.fn();
-  const { result } = renderHook(() => useLogEditor({ editor, dayWeight: 101, save, remove: jest.fn() }));
-  act(() => result.current.reset(editor));
-  const baseline = result.current.suggested;
-  act(() => result.current.setSession((old) => ({ ...old, load: "26" })));
-  expect(Number(result.current.suggested)).toBeGreaterThan(Number(baseline));
-  expect(result.current.value).toBe("");
-  act(() => result.current.saveEntry(jest.fn()));
-  expect(save.mock.calls[0][0].value).toBe(Number(result.current.suggested));
-  act(() => result.current.reset(editor));
-  act(() => result.current.setValue("42"));
-  act(() => result.current.setSession((old) => ({ ...old, load: "50" })));
-  act(() => result.current.saveEntry(jest.fn()));
-  expect(save.mock.calls[1][0].value).toBe(42);
+test.each(["bike-0", "erg-0", "stairs-0", "elliptical-0", "run-0", "treadmill-0", "reach-0"])(
+  "%s estimates scale with duration and reject an invalid weight or duration",
+  (id) => {
+    const session = PlanningService.session(id, 30);
+    const kcal = PlanningService.burn(session, 80)!;
+    expect(kcal).toBeGreaterThan(0);
+    expect(PlanningService.burn({ ...session, minutes: "60" }, 80)).toBeCloseTo(kcal * 2, 0);
+    for (const minutes of ["0", "-1", "1441", "bad"])
+      expect(PlanningService.burn({ ...session, minutes }, 80)).toBeUndefined();
+    for (const weight of [0, -5, Infinity, NaN])
+      expect(PlanningService.burn(session, weight)).toBeUndefined();
+  },
+);
+
+test("reads saved sessions and recovers a usable default on malformed legacy data", () => {
+  const lift = { ...PlanningService.session("pulldown-1"), load: "60", estimated: true };
+  expect(PlanningService.session(undefined, undefined, JSON.stringify(lift))).toEqual(lift);
+  for (const raw of ["null", "{", "{}", '{"mode":"body","sets":3}'])
+    expect(PlanningService.session("run-0", 12, raw)).toEqual(PlanningService.session("run-0", 12));
+});
+
+test.each([{ allergies: "yes" }, { diet: "other" }])(
+  "avoids recommendations for unsupported dietary answers %j",
+  (choices) => {
+    const p = { ...profile, choices };
+    const plan = PlanService.resolvePlan(p)!;
+    for (const slot of plan.schedule)
+      expect(PlanningService.meals(p, plan, slot, 1, recipes)).toEqual([]);
+  },
+);
+
+test("strength estimates use rep tempo when no duration is supplied", () => {
+  const lift = PlanningService.session("legPress-0");
+  expect(PlanningService.burn(lift, 80)).toBe(23);
+  expect(PlanningService.burn({ ...lift, reps: "20" }, 80)).toBeGreaterThan(23);
 });

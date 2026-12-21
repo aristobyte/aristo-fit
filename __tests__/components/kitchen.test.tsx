@@ -1,5 +1,5 @@
-import "react-native-gesture-handler/jestSetup";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { Alert, Share } from "react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { PreferencesProvider } from "@/context";
 import { ShoppingList, DailyLog, RecipeDetails } from "@/components";
@@ -7,7 +7,6 @@ import { databaseService, LogService, Queries } from "@/services";
 import { EN_GB } from "@/content";
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({ useFocusEffect: jest.fn(), useRouter: () => ({ push: mockPush }) }));
-jest.mock("@gorhom/bottom-sheet", () => ({}));
 afterEach(() => {
   jest.restoreAllMocks();
 });
@@ -51,4 +50,40 @@ it("saves a dish and adds its ingredients to a list that survives a remount", as
   fireEvent.press(screen.getByLabelText(EN_GB.extras.removeList + " · " + EN_GB.recipes.meal1.name));
   await waitFor(() => expect(screen.queryByText(EN_GB.ingredients.egg)).toBeNull());
   expect(JSON.parse(saved)).toMatchObject({ shopping: [], favourites: ["meal1"] });
+});
+
+it("shares checked ingredients and clears portions only after confirmation", async () => {
+  const initial = { shopping: ["meal1"], shoppingPortions: { meal1: 400 }, favourites: ["meal1"] };
+  jest.spyOn(databaseService, "queryOne").mockResolvedValue({ value: JSON.stringify(initial) });
+  const write = jest
+    .spyOn(databaseService, "execute")
+    .mockResolvedValue({ changes: 1, lastInsertRowId: 1 });
+  const share = jest.spyOn(Share, "share").mockResolvedValue({ action: Share.sharedAction });
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  render(
+    <PreferencesProvider>
+      <ShoppingList />
+    </PreferencesProvider>,
+  );
+  fireEvent.press(await screen.findByText(EN_GB.ingredients.egg));
+  fireEvent.press(screen.getByText(EN_GB.extras.shareList));
+  expect(share).toHaveBeenCalledWith({ message: expect.stringContaining("✓ " + EN_GB.ingredients.egg) });
+  fireEvent.press(screen.getByText(EN_GB.extras.clearList));
+  expect(write).not.toHaveBeenCalled();
+  const action = alert.mock.calls[0][2]?.find((button) => button.style === "destructive");
+  await act(async () => {
+    action?.onPress?.();
+  });
+  expect(JSON.parse(String(write.mock.calls[0][1]))).toMatchObject({
+    ...initial,
+    shopping: [],
+    shoppingPortions: {},
+  });
+  expect(screen.getByText(EN_GB.diary.shopping)).toBeVisible();
+});
+
+it("shows a recoverable empty state for an unknown recipe without opening the log", () => {
+  render(<RecipeDetails id="missing" />);
+  expect(screen.getByText(EN_GB.extras.noMatches)).toBeVisible();
+  expect(screen.queryByText(EN_GB.library.log)).toBeNull();
 });

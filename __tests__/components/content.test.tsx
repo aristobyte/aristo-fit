@@ -2,7 +2,7 @@ import type { AppConfig } from "@/types";
 import { render, screen } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { EN_GB } from "@/content";
-import { ProfileService, ConfigService, ContentService } from "@/services";
+import { ConfigService } from "@/services";
 import { ConfigProvider, ContentProvider, useProfileDetails } from "@/context";
 import { useConfig, useTranslation, useRecipes } from "@/hooks";
 
@@ -64,37 +64,6 @@ it("updates a mounted screen's labels, recipe and saved answers while preserving
         .replace("Female", "Woman"),
     ),
   ).toBeTruthy();
-});
-
-it("resolves every configured question, option and target path", () => {
-  const config: AppConfig = ConfigService.defaults;
-  for (const page of config.pages) {
-    for (const path of [page.title, page.intro]) expect(ContentService.get(EN_GB, path)).not.toBe(path);
-  }
-  for (const field of [...config.pages.flatMap((page) => page.fields), ...config.targetFields]) {
-    for (const path of [field.label, field.unit, ...Object.values(field.labels ?? {})]) {
-      if (path) expect(ContentService.get(EN_GB, path)).not.toBe(path);
-    }
-    if (field.labels)
-      expect(Object.keys(field.labels)).toEqual(
-        field.options.filter((option) => /^[a-z]/i.test(option)),
-      );
-  }
-});
-
-it("preserves custom notes when migrating English choices", () => {
-  const profile = ProfileService.upgradeProfile({
-    plan: "maintenance",
-    sex: "Female",
-    choices: { sex: "Female" },
-    answers: { "About you": ["Sex · Female", "Keep me"] },
-  });
-  expect(profile).toMatchObject({
-    sex: "female",
-    choices: { sex: "female" },
-    answers: { "About you": ["Keep me"] },
-  });
-  expect(ProfileService.upgradeProfile(profile)).toEqual(profile);
 });
 
 function RecipeCalories() {

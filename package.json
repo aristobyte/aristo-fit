@@ -36,14 +36,18 @@
     "predev:ios": "sh ./scripts/check-ios-pods.sh",
     "dev:ios": "expo run:ios",
     "dev:android": "expo run:android",
-    "lint": "expo lint",
+    "lint": "expo lint && eslint __tests__ jest.config.js services screens context hooks content models types icons illustrations",
     "typecheck": "tsc --noEmit",
     "test": "jest",
+    "test:services": "jest --selectProjects services --watchman=false",
+    "test:components": "jest --selectProjects components --watchman=false",
+    "test:database": "jest --selectProjects database --watchman=false",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:ci": "jest --ci --runInBand",
+    "verify": "yarn lint && yarn typecheck && yarn test:ci",
     "postinstall": "husky",
-    "publish": "sh ./scripts/publish.sh"
-  },
-  "jest": {
-    "preset": "jest-expo"
+    "publish": "sh ./scripts/publish-ios.sh"
   },
   "dependencies": {
     "@expo/metro-runtime": "~6.1.2",

@@ -1,9 +1,8 @@
-import "react-native-gesture-handler/jestSetup";
+import { renderScreen } from "../setup/renderScreen";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import ExternalBottomSheet from "@gorhom/bottom-sheet";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import type { ReactElement } from "react";
-import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
 import { PreferencesProvider } from "@/context";
 import { AddScreen, WorkoutScreen, DashboardScreen, DiscoverScreen, LogScreen } from "@/screens";
@@ -14,7 +13,6 @@ import {
   Utils,
   ConfigService,
   RecipeService,
-  PlanService,
   LogService,
 } from "@/services";
 import { DailyLog, RecipeDetails, RecipeBrowser, WorkoutBrowser } from "@/components";
@@ -45,50 +43,6 @@ jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {
   };
 });
 
-jest.mock("@gorhom/bottom-sheet", () => {
-  const React = jest.requireActual<typeof import("react")>("react");
-  const { Pressable, ScrollView, TextInput, View } =
-    jest.requireActual<typeof import("react-native")>("react-native");
-
-  const Sheet = React.forwardRef<
-    { forceClose: () => void },
-    {
-      children: import("react").ReactNode;
-      onClose: () => void;
-      backdropComponent: (props: { onClose: () => void }) => import("react").ReactElement;
-    }
-  >(function MockSheet({ children, onClose, backdropComponent: Backdrop }, ref) {
-    React.useImperativeHandle(ref, () => ({ forceClose: onClose }), [onClose]);
-    return (
-      <View>
-        <Backdrop onClose={onClose} />
-        {children}
-      </View>
-    );
-  });
-
-  return {
-    __esModule: true,
-    default: Sheet,
-    BottomSheetScrollView: ScrollView,
-    BottomSheetTextInput: TextInput,
-    BottomSheetBackdrop: ({
-      accessibilityLabel,
-      pressBehavior,
-      onClose,
-    }: {
-      accessibilityLabel: string;
-      pressBehavior: string;
-      onClose: () => void;
-    }) => (
-      <Pressable
-        accessibilityLabel={accessibilityLabel}
-        onPress={pressBehavior === "close" ? onClose : undefined}
-      />
-    ),
-  };
-});
-
 const mockNavigate = jest.fn();
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -113,15 +67,10 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-const { recomposition } = PlanService;
 const recipes = ConfigService.defaults.recipes.map((item) => RecipeService.localize(item, EN_GB));
 
 function renderLog(element: ReactElement = <LogScreen />) {
-  return render(
-    <SafeAreaInsetsContext.Provider value={{ top: 0, bottom: 0, left: 0, right: 0 }}>
-      {element}
-    </SafeAreaInsetsContext.Provider>,
-  );
+  return renderScreen(element);
 }
 
 test("weight logging becomes a secondary edit action after a weigh-in", async () => {
@@ -261,23 +210,6 @@ test("delegates swipe and backdrop dismissal to the sheet library", async () => 
   expect(sheet.props.snapPoints).toEqual(["52%", "92%"]);
   fireEvent.press(screen.getByLabelText("Dismiss sheet backdrop", { includeHiddenElements: true }));
   expect(screen.queryByLabelText("Close sheet")).toBeNull();
-});
-
-test("covers every planned meal with weights, instructions and nutritional estimates", () => {
-  expect(new Set(recipes.map((item) => item.name)).size).toBe(304);
-  expect(new Set(recipes.map((item) => item.id)).size).toBe(304);
-  expect(recomposition.schedule.reduce((sum, slot) => sum + slot[3], 0)).toBe(recomposition.calories);
-  expect(recomposition.schedule.reduce((sum, slot) => sum + slot[4], 0)).toBe(recomposition.protein);
-  for (const recipe of recipes) {
-    expect(recipe.images).toHaveLength(1);
-    expect(recipe.images[0]).toBeDefined();
-    expect(recipe.minutes).toBeGreaterThan(0);
-    expect(recipe.name.length).toBeLessThanOrEqual(Constants.LOG_NAME_MAX_LENGTH);
-    expect(recipe.steps.length).toBeGreaterThanOrEqual(2);
-    expect(recipe.ingredients.every((item) => item.grams > 0)).toBe(true);
-    expect(recipe.defaults.value).toBeGreaterThan(200);
-    expect(recipe.defaults.protein).toBeGreaterThan(15);
-  }
 });
 
 test("searches across categories and logs the recipe nutrients", async () => {

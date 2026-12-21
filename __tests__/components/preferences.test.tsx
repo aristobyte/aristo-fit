@@ -1,10 +1,7 @@
-import "react-native-gesture-handler/jestSetup";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react-native";
 import { Pressable, Text } from "react-native";
 import { PreferencesProvider, usePreferences } from "@/context";
 import { databaseService, Queries } from "@/services";
-
-jest.mock("@gorhom/bottom-sheet", () => ({}));
 
 const Preview = () => {
   const { options, toggle, saving, error, update } = usePreferences();

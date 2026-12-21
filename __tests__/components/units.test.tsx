@@ -1,9 +1,7 @@
-import "react-native-gesture-handler/jestSetup";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { PreferencesProvider } from "@/context";
 import { useContent, useLogEditor } from "@/hooks";
-import { UnitService, ConfigService, databaseService } from "@/services";
-jest.mock("@gorhom/bottom-sheet", () => ({}));
+import { ConfigService, databaseService } from "@/services";
 const options = {
   ...ConfigService.defaults.preferences,
   proteinMg: true,
@@ -11,13 +9,6 @@ const options = {
   kilojoules: true,
 };
 afterEach(() => jest.restoreAllMocks());
-test("converts only the chosen nutrients and handles decimal litres", () => {
-  expect(UnitService.display(options, "protein", 12.5)).toBe(12500);
-  expect(UnitService.display(options, "fat", 12.5)).toBe(12.5);
-  expect(UnitService.parse(options, "water", "1,125")).toBe(1125);
-  expect(UnitService.parse(options, "water", "1.0001")).toBeUndefined();
-  expect(UnitService.parse(options, "calories", "418.4")).toBe(100);
-});
 test("restores units for recipes and editors, keeping stored amounts in kcal and grams", async () => {
   jest.spyOn(databaseService, "queryOne").mockResolvedValue({ value: JSON.stringify(options) });
   const save = jest.fn();

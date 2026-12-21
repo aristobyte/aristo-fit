@@ -1,9 +1,7 @@
-import "react-native-gesture-handler/jestSetup";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Animated, Text } from "react-native";
 import { Reveal, CustomPressable } from "@/components";
 import { Icons } from "@/icons";
-jest.mock("@gorhom/bottom-sheet", () => ({}));
 jest.mock("@/context", () => ({ ...jest.requireActual("@/context"), useReducedMotion: () => false }));
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => {

@@ -1,4 +1,4 @@
-import "react-native-gesture-handler/jestSetup";
+import { EN_GB } from "@/content";
 import { router, Slot } from "expo-router";
 import { act, fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 import { Text, View } from "react-native";
@@ -24,7 +24,6 @@ jest.mock("@/components", () => ({
   Header: () => null,
   AppProviders: ({ children }: { children: React.ReactNode }) => children,
 }));
-jest.mock("@gorhom/bottom-sheet", () => ({}));
 
 function Dashboard() {
   const { profile } = useJourney();
@@ -206,4 +205,31 @@ test("switches plan in one step and retains measurements and plan-specific targe
 
 afterEach(() => {
   jest.restoreAllMocks();
+});
+
+test("editing an existing plan blocks incomplete targets and retains the draft after a save failure", async () => {
+  jest
+    .mocked(ProfileService.readSelection)
+    .mockResolvedValue(JourneyService.buildProfile("maintenance", { weight: "76" }, false));
+  jest.spyOn(databaseService, "queryOne").mockResolvedValue(null);
+  jest.spyOn(databaseService, "readAll").mockResolvedValue([]);
+  start();
+  await screen.findByText("Dashboard maintenance");
+  await act(async () => {
+    router.push("/user/edit");
+  });
+  await screen.findByLabelText(EN_GB.profile.displayName);
+  press(EN_GB.onboarding.setTargets);
+  expect(screen.getByText(EN_GB.onboarding.missing)).toBeVisible();
+  expect(screen.getByText(EN_GB.profile.save)).toBeDisabled();
+  press(EN_GB.planner.auto);
+  jest.mocked(ProfileService.saveSelection).mockRejectedValueOnce(new Error("disk full"));
+  press(EN_GB.profile.save);
+  expect(await screen.findByText(EN_GB.profile.saveError)).toBeVisible();
+  expect(screen.getByRole("radio", { name: EN_GB.planner.auto, checked: true })).toBeVisible();
+  press(EN_GB.profile.save);
+  await waitFor(() => expect(ProfileService.saveSelection).toHaveBeenCalledTimes(2));
+  expect(ProfileService.saveSelection).toHaveBeenLastCalledWith(
+    expect.objectContaining({ plan: "maintenance", weight: 76, modes: { maintenance: "auto" } }),
+  );
 });

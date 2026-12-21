@@ -1,11 +1,9 @@
-import "react-native-gesture-handler/jestSetup";
 import { JourneyProvider, useAchievements, AchievementProvider } from "@/context";
 import { act, renderHook, waitFor, fireEvent, render, screen } from "@testing-library/react-native";
 import { BadgeCelebration, AchievementsSection } from "@/components";
 import { ProfileService, databaseService, ConfigService } from "@/services";
 import { EN_GB } from "@/content";
 jest.mock("expo-router", () => ({ useFocusEffect: jest.requireActual("react").useEffect }));
-jest.mock("@gorhom/bottom-sheet", () => ({}));
 afterEach(() => {
   jest.restoreAllMocks();
 });

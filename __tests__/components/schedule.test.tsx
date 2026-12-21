@@ -1,4 +1,3 @@
-import "react-native-gesture-handler/jestSetup";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { EN_GB } from "@/content";
 import { PlannedMeals, TrainingSchedule } from "@/components";
@@ -6,7 +5,6 @@ import { LogViewContext, PreferencesProvider, JourneyProvider } from "@/context"
 import { databaseService, ProfileService, Utils } from "@/services";
 import type { ReactNode } from "react";
 
-jest.mock("@gorhom/bottom-sheet", () => ({}));
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
 const openEditor = jest.fn();
 let persisted = "{}";

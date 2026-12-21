@@ -84,3 +84,9 @@ test("reads onboarding and preference rows without assuming a numeric id", async
   expect(connection.getAllAsync).toHaveBeenNthCalledWith(1, 'SELECT * FROM "onboarding"');
   expect(connection.getAllAsync).toHaveBeenNthCalledWith(2, 'SELECT * FROM "preferences"');
 });
+
+test("empty updates fail before opening a database", async () => {
+  const { connection, service } = setup();
+  await expect(service.updateById("daily_log", 1, {})).rejects.toThrow("Provide at least one field");
+  expect(connection.runAsync).not.toHaveBeenCalled();
+});

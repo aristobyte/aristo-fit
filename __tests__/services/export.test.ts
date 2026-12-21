@@ -144,3 +144,16 @@ it("never shares a partial export if a table cannot be read", async () => {
   expect(FileSystem.writeAsStringAsync).not.toHaveBeenCalled();
   expect(FileSystem.StorageAccessFramework.createFileAsync).not.toHaveBeenCalled();
 });
+
+it("shares the exact JSON file on iOS, then cleans up when the user dismisses the sheet", async () => {
+  Platform.OS = "ios";
+  const json = JSON.stringify({ preferences: { locale: "pl-pl" } });
+  jest.spyOn(ExportService, "createJSON").mockResolvedValue(json);
+  const share = jest.spyOn(Share, "share").mockImplementation(async ({ url }) => {
+    expect(FileSystem.writeAsStringAsync).toHaveBeenCalledWith(url, json);
+    expect(FileSystem.deleteAsync).not.toHaveBeenCalled();
+    return { action: Share.dismissedAction };
+  });
+  await ExportService.exportData("Export");
+  expect(FileSystem.deleteAsync).toHaveBeenCalledWith(share.mock.calls[0][0].url, { idempotent: true });
+});

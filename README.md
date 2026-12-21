@@ -8,80 +8,158 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](#tech-stack)
 [![License: MIT](https://img.shields.io/badge/license-MIT-c2410c?style=for-the-badge)](LICENSE)
 
-Aristo Fit is an offline-first fitness tracker for iOS and Android designed to log calories and body measurements on the device. It uses SQLite as its storage foundation and requires no backend.
+Aristo Fit is an offline-first fitness tracker for iOS and Android. Plan meals and workouts, log daily progress and keep your data on your device.
 
-## Status
+[Preview](#app-preview) · [Features](#features) · [Quick start](#quick-start) · [Testing](#testing) · [Scripts](#scripts) · [Project structure](#project-structure) · [Data and privacy](#data-and-privacy)
 
-Log meals, water, weight, and exercise on the device. Set a calorie target in Log and browse exercises in Workout, check progress on Dashboard, and reuse past meal entries in Discover.
+<a id="app-preview"></a>
+
+## 📸 Screenshots
+
+| Nutrition & recipes | Training & profile |
+| :---: | :---: |
+| ![Dashboard, daily log, recipe library and shakshuka recipe](docs/preview/nutrition.gif) | ![Today’s workout, monthly training calendar and profile](docs/preview/training.gif) |
+
+<details>
+<summary>View individual screenshots</summary>
+
+- **Nutrition** · [Dashboard](docs/preview/dashboard.png) · [Daily log](docs/preview/daily-log.png) · [Discover](docs/preview/discover.png) · [Recipe details](docs/preview/recipe.png)
+- **Training** · [Workout](docs/preview/workout.png) · [Training calendar](docs/preview/training-calendar.png) · [Profile](docs/preview/profile.png)
+
+_Captured in dark mode on an iPhone 16 Pro simulator using fictional sample data._
+
+</details>
+
+## Features
+
+- **Plans** — Choose fat loss, muscle gain, body recomposition, weight maintenance or endurance. Use suggested targets, enter your own or track without targets.
+- **Daily log** — Record food, water, weight and exercise. The calendar marks logged days and lets you fill in missed entries.
+- **Kitchen** — Search by recipe or ingredient, swap planned meals, save favourites and combine ingredients into a shopping list.
+- **Training** — Follow a monthly schedule, browse illustrated exercises and log sets, reps, load, time or distance. You can override the suggested energy estimate.
+- **Profile** — Save custom meals and workouts, review measurements and track milestones with badges.
+- **Settings** — Switch between light and dark themes, choose nutrient units and change the language. Polish is the default. English (UK), German and Spanish are also available.
 
 ## Tech Stack
 
-- **Expo SDK 54 and React Native 0.81** for the mobile app
+- **Expo SDK 54 and React Native 0.81** for iOS and Android
 - **Expo Router** for file-based navigation
-- **TypeScript** for app and test code
-- **Expo SQLite** for on-device persistence
-- **Yarn Classic, ESLint, Jest, and Husky** for development
+- **TypeScript** with strict checking and path aliases
+- **Expo SQLite** for on-device storage
+- **React Native SVG, Reanimated and Gesture Handler** for illustrations, transitions and gestures
+- **Jest, jest-expo and React Native Testing Library** for automated tests
 
 ## Local development
 
-The project uses Node 22 via `.nvmrc` and Yarn Classic 1.22.22.
-
 ### Quick Start
+
+Use Node **22.16.0** from [`.nvmrc`](.nvmrc) and Yarn Classic **1.22.22**. The database tests use Node's built-in SQLite module.
 
 ```sh
 git clone https://github.com/aristobyte/aristo-fit.git
 cd aristo-fit
+nvm install
 nvm use
 yarn install --frozen-lockfile
+yarn verify
 ```
+
+You can run the tests without a simulator, a backend or a personal profile. To run the app, build a development client for your platform.
 
 ### iOS
 
-On macOS, install Xcode, an iPhone Simulator runtime, and CocoaPods. Expo SDK 54 is compatible with Xcode 26.0.1. Run `yarn ios` for the simulator or `yarn ios --device` for a connected iPhone.
+On macOS, install Xcode, an iOS Simulator runtime and CocoaPods. Choose one of these commands.
+
+| Command | Purpose |
+| --- | --- |
+| `yarn dev:ios` | Build and launch the app in the simulator |
+| `yarn dev:ios --device` | Choose a connected iPhone or simulator |
+
+Yarn runs [the iOS preflight check](scripts/check-ios-pods.sh) before either command. It repairs stale Expo SQLite pod links when needed. A physical iPhone also needs a signing team configured in Xcode.
 
 ### Android
 
-Install JDK 17 and Android Studio with Android SDK Platform 36, Build-Tools 36.0.0, Platform-Tools, and the Android Emulator. The native build also uses NDK `27.1.12297006` and CMake `3.22.1`. Gradle can install them when the SDK licenses have been accepted.
+Install JDK 17 and Android Studio with Android SDK Platform 36, Build-Tools 36.0.0, Platform-Tools and the Android Emulator. Set `ANDROID_HOME` to your SDK path and add its `platform-tools` and `emulator` directories to `PATH`.
 
-Set `ANDROID_HOME` to your SDK path, usually `$HOME/Library/Android/sdk` on macOS, and add its `platform-tools` and `emulator` directories to `PATH`.
+Start an emulator or connect a device with USB debugging enabled. Run `yarn dev:android` to build and launch, or `yarn dev:android --device` to choose a device.
 
-Boot an emulator or connect an Android device with USB debugging enabled. Run `yarn android` to build and install the app, or `yarn android --device` to select a device.
+### Everyday development
 
-The first build generates the native project for the chosen platform. Use `yarn start` for JavaScript and TypeScript changes after installing the app. Re-run the platform's build command after changing native dependencies or configuration.
+Run `yarn start` to start Metro for an installed development client. Rebuild the client after changing native dependencies or native configuration. The generated `ios/` and `android/` folders are ignored by Git. Keep native configuration in [app.json](app.json) and Expo config plugins.
 
-## Scripts
+For a local development profile, create `profile.local.json` in the project root using the [Profile type](types/profile.ts). [Metro](metro.config.js) resolves it in development only. The tracked fallback is [data/currentProfile.json](data/currentProfile.json). Use fictional data in shared fixtures and screenshots.
 
-| Command          | Purpose                                       |
-| ---------------- | --------------------------------------------- |
-| `yarn ios`       | Build and run the iOS development app         |
-| `yarn android`   | Build and run the Android development app     |
-| `yarn start`     | Start Metro for an existing development build |
-| `yarn lint`      | Check app and test code with ESLint           |
+## Testing
+
+[Jest configuration](jest.config.js) defines three independently runnable projects. Put new `*.test.ts` or `*.test.tsx` files in the matching directory.
+
+| Command | Suite | What it checks |
+| --- | --- | --- |
+| `yarn test:services` | [Services](__tests__/services/) | Helpers, calculations, recipes, translations, profile migration and export logic |
+| `yarn test:components` | [Components](__tests__/components/) | Screens, controls, navigation, hooks, providers, accessibility and user flows |
+| `yarn test:database` | [Database](__tests__/database/) | Schema upgrades, constraints, log queries and persistence against in-memory SQLite |
+
+The component suite shares [native test setup and a screen renderer](__tests__/setup/). The database suite runs the app's SQL through a small adapter and rolls back each test. It never opens a device database. Node 22 may print an experimental SQLite warning.
+
+### Run a focused test
+
+```sh
+yarn test:services utils
+yarn test:components editor -t "pulldown"
+yarn test:database -t "leap day"
+```
+
+Use a filename pattern to select a suite and `-t` to match a test name. Add `--watch` to a suite command while iterating.
+
+### Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `yarn test` | Run all three projects |
+| `yarn test:watch` | Watch for changes and rerun affected tests |
+| `yarn test:coverage` | Print a summary and write `coverage/index.html` and `coverage/lcov.info` |
+| `yarn test:ci` | Run all tests serially in non-interactive CI mode |
+| `yarn lint` | Lint the app, services, tests and Jest configuration |
 | `yarn typecheck` | Check TypeScript without emitting build files |
-| `yarn test`      | Run the Jest suite                            |
+| `yarn verify` | Run lint, type checking and the CI test suite in sequence |
+
+Use the HTML report to find uncovered branches. Coverage includes routes, screens, components, hooks, contexts, services and content formatting. Static catalogues and artwork are checked separately by tests for recipe integrity, translations and exercise illustrations.
 
 ## Project Structure
 
-- [`app/`](app/) contains Expo Router screens and layouts.
-- [`screens/`](screens/) contains one folder per route screen or screen rendered in the bottom sheet.
-- [`components/`](components/) contains navigation and feature components.
-- [`components/ui/`](components/ui/) contains shared UI primitives.
-- [`components/Box/`](components/Box/) contains the shared card container.
-- [`hooks/`](hooks/) contains custom hooks, and [`context/`](context/) contains React contexts and providers.
-- [`models/`](models/) holds SQLite table rows, query results and database helper types.
-- [`types/`](types/) holds shared application types for logs, users, plans, recipes, themes and UI state.
-- [`services/`](services/) contains the service classes. Their TypeScript interfaces live in [`services/interfaces/`](services/interfaces/).
-- [`ConfigService.defaults`](services/ConfigService.ts) defines the questionnaire, meal schedules, recipes and nutrition values. Components read the active configuration through `useConfig()`.
-- [`content/`](content/) contains translations, including `EN_GB` recipe names and cooking instructions.
-- [`data/`](data/) exports the default profile. Metro uses `profile.local.json` only in development when the file exists.
-- [`__tests__/`](__tests__/) contains Jest tests.
-- [`assets/`](assets/) contains app icons and splash assets.
-- [`docs/`](docs/) contains README artwork.
-- [`.github/`](.github/) contains issue and pull request templates.
+| Location | Responsibility |
+| --- | --- |
+| [app/](app/) | Expo Router layouts, tab routes, onboarding, profile, settings and recipe detail routes |
+| [screens/](screens/) | Screen composition and feature-level interactions |
+| [components/](components/) · [ui/](components/ui/) | Feature components, shared controls, sheets and motion |
+| [context/](context/) · [hooks/](hooks/) | App state, preferences, content, theme, selected date and log editing |
+| [services/](services/) · [interfaces/](services/interfaces/) | Business logic, service contracts, constants and database access |
+| [models/](models/) · [types/](types/) | SQLite row shapes and shared application types, respectively |
+| [content/](content/) · [data/](data/) | Language catalogues and the fallback development profile |
+| [assets/](assets/) · [icons/](icons/) · [illustrations/](illustrations/) | Photos, fonts, app assets, icons and vector artwork |
+| [Tests](__tests__/) · [scripts/](scripts/) · [docs/](docs/) | Tests, developer scripts and README artwork |
+
+### How the app fits together
+
+- **Planning** — [JourneyService](services/JourneyService.ts) turns onboarding choices into a profile. [PlanningService](services/PlanningService.ts) calculates targets, training days, meal choices and portions. [PlanService](services/PlanService.ts) distributes the daily targets across meals.
+- **Content** — [ConfigService](services/ConfigService.ts) defines stable IDs, question mappings and catalogue data. Components read them through `useConfig()`. Use `useContent()` for translated copy and `useTranslation()` for configured paths. Keep new keys aligned with [EN_GB](content/en-gb/) across all four locales.
+- **Logging** — [useDailyLog](hooks/useDailyLog.ts) loads the selected day. [LogService](services/LogService.ts) reads and writes entries through [DatabaseService](services/DatabaseService.ts). [DatabaseConnection](services/DatabaseConnection.ts) opens SQLite and applies schema upgrades.
+- **Imports** — Use relative paths inside a folder such as `components/`. Across folders, import from the public entry point, for example `import { PlanService } from "@/services"`.
+
+## Data and privacy
+
+The app works offline without an account. [The SQLite schema](services/Queries.ts) stores daily entries in `daily_log`, the display name in `local_profile`, plan selections in `onboarding` and settings, saved items and achievements in `preferences`.
+
+Choose **Settings → Privacy & data → Export all my data** to create a JSON copy, even with an empty log. The [export service](services/ExportService.ts) includes the current contents of all four tables and default preferences. The file contains personal information. Keep it out of commits, screenshots and issue reports.
+
+## Builds and updates
+
+[eas.json](eas.json) defines development, preview and production profiles. Development builds include the development client. Preview builds are for internal distribution. Production builds use automatic version increments.
+
+**Maintainers only** — `yarn run publish` runs the [preview update script](scripts/publish-ios.sh). It configures EAS Update and publishes to the `preview` branch using the latest commit message. Review the project and branch before running it. The script does not specify a platform.
 
 ## Contributing
 
-Yarn installs the Husky hook, which runs `yarn lint` before each commit. See the [contribution guide](CONTRIBUTING.md) for pull request guidelines.
+Yarn installs the [Husky pre-commit hook](.husky/pre-commit), which runs `yarn lint`. Add regression tests for changed behaviour and run `yarn verify` before opening a pull request. See the [contribution guide](CONTRIBUTING.md) for pull request guidelines.
 
 ## License
 

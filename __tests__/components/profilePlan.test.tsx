@@ -1,5 +1,4 @@
 import type { PlanType } from "@/types";
-import "react-native-gesture-handler/jestSetup";
 import { router } from "expo-router";
 import { EN_GB } from "@/content";
 import { Constants, PlanService, Utils } from "@/services";
@@ -21,8 +20,6 @@ jest.mock("@/data", () => ({
     answers: { Preferences: ["Quick dinners"] },
   },
 }));
-
-jest.mock("@gorhom/bottom-sheet", () => ({}));
 
 test("shows the selected plan, alternate meal windows and saved questionnaire", () => {
   render(

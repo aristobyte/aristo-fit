@@ -1,8 +1,6 @@
-import "react-native-gesture-handler/jestSetup";
 import { renderHook } from "@testing-library/react-native";
 import { useExercises } from "@/hooks";
 import { Illustrations } from "@/illustrations";
-jest.mock("@gorhom/bottom-sheet", () => ({}));
 
 test("each catalogue exercise has distinct start and finish geometry, independent of colour", () => {
   const { result } = renderHook(() => useExercises());
