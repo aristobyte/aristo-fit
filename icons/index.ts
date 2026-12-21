@@ -86,3 +86,4 @@ export const Icons = {
   User,
 };
 export type { IconPropsType };
+export { Disclosure } from "./Disclosure";

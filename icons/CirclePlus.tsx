@@ -1,5 +1,5 @@
 import { type IconPropsType } from "./types";
-import Svg, { Circle, Path } from "./Vector";
+import Svg, { Part, Circle, Path } from "./Vector";
 
 export const CirclePlus = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
@@ -14,8 +14,10 @@ export const CirclePlus = ({ size = 24, color = "currentColor" }: IconPropsType)
       strokeLinejoin="round"
     >
       <Circle cx="12" cy="12" r="10" />
-      <Path d="M8 12h8" />
-      <Path d="M12 8v8" />
+      <Part angle={22} scale={1.28} peak={0.5}>
+        <Path d="M8 12h8" />
+        <Path d="M12 8v8" />
+      </Part>
     </Svg>
   );
 };

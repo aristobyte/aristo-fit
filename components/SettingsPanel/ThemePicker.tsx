@@ -18,7 +18,7 @@ export const ThemePicker = () => {
               key={option}
               accessibilityRole="radio"
               accessibilityLabel={settings.themes[option]}
-              accessibilityState={{ checked: selected, disabled: saving }}
+              accessibilityState={{ checked: selected, disabled: saving, busy: saving }}
               disabled={saving}
               onPress={() => void changeTheme(option)}
               style={[

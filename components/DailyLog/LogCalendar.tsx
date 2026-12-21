@@ -5,7 +5,7 @@ import { useTheme, useContent } from "@/hooks";
 import { Utils } from "@/services";
 import { Icons } from "@/icons";
 import type { LogDay, LogEntry } from "@/types";
-import { FilterResults, CustomPressable, CustomText } from "../ui";
+import { DisclosureArrow, FilterResults, CustomPressable, CustomText } from "../ui";
 import { Box } from "../Box";
 
 export const LogCalendar = ({
@@ -29,8 +29,7 @@ export const LogCalendar = ({
   const start = Utils.weekStart(expanded ? first : date);
   const count = expanded
     ? Math.ceil(
-        (((first.getDay() + 6) % 7) + new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()) /
-          7,
+        (((first.getDay() + 6) % 7) + new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()) / 7,
       ) * 7
     : 7;
   const next = expanded
@@ -75,7 +74,7 @@ export const LogCalendar = ({
           <CustomText style={{ fontWeight: "600", fontSize: 17, flexShrink: 1 }}>
             {expanded ? t.month(anchor) : t.full(date)}
           </CustomText>
-          <Icons.ChevronDown size={16} color={c.secondaryText} />
+          <DisclosureArrow variant="calendar" expanded={expanded} />
         </CustomPressable>
         <CustomPressable animate style={styles.action} onPress={() => choose(today.date)}>
           <CustomText style={{ color: c.accent, fontWeight: "600" }}>{log.sections.today}</CustomText>
@@ -100,10 +99,7 @@ export const LogCalendar = ({
       </View>
       <View style={styles.row}>
         {t.weekdays.map((label, i) => (
-          <CustomText
-            key={i}
-            style={{ flex: 1, textAlign: "center", fontSize: 12, color: c.secondaryText }}
-          >
+          <CustomText key={i} style={{ flex: 1, textAlign: "center", fontSize: 12, color: c.secondaryText }}>
             {label}
           </CustomText>
         ))}
@@ -151,9 +147,7 @@ export const LogCalendar = ({
       </FilterResults>
       <View style={[styles.row, { justifyContent: "center", gap: 6, paddingTop: 4 }]}>
         {mark(true)}
-        <CustomText style={{ fontSize: 12, color: c.secondaryText, marginRight: 10 }}>
-          {t.logged}
-        </CustomText>
+        <CustomText style={{ fontSize: 12, color: c.secondaryText, marginRight: 10 }}>{t.logged}</CustomText>
         {mark(false)}
         <CustomText style={{ fontSize: 12, color: c.secondaryText }}>{t.missing}</CustomText>
       </View>

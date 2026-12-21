@@ -1,5 +1,5 @@
 import { type IconPropsType } from "./types";
-import Svg, { Path } from "./Vector";
+import Svg, { Part, Path } from "./Vector";
 
 export const Help = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
@@ -14,7 +14,10 @@ export const Help = ({ size = 24, color = "currentColor" }: IconPropsType) => {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <Path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.01" />
+      <Path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z" />
+      <Part angle={15} pivotY={16}>
+        <Path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.01" />
+      </Part>
     </Svg>
   );
 };

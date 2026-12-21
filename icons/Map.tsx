@@ -1,9 +1,10 @@
 import { type IconPropsType } from "./types";
-import Svg, { Path } from "./Vector";
+import Svg, { Part, Path } from "./Vector";
 
 export const Map = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
     <Svg
+      pace="expressive"
       width={size}
       height={size}
       viewBox="0 0 24 24"
@@ -14,8 +15,12 @@ export const Map = ({ size = 24, color = "currentColor" }: IconPropsType) => {
       strokeLinejoin="round"
     >
       <Path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" />
-      <Path d="M15 5.764v15" />
-      <Path d="M9 3.236v15" />
+      <Part x={-1.8} y={-0.85}>
+        <Path d="M15 5.764v15" />
+      </Part>
+      <Part x={1.8} y={0.85} delay={0.12}>
+        <Path d="M9 3.236v15" />
+      </Part>
     </Svg>
   );
 };

@@ -1,15 +1,13 @@
 import { useState } from "react";
-import { createThemedStyles, useContent, useTheme } from "@/hooks";
+import { createThemedStyles, useContent } from "@/hooks";
 import { useProfileDetails } from "@/context";
 import { Reveal } from "../ui/Motion";
 import { Box } from "../Box";
-import { CustomPressable, CustomText, Section } from "../ui";
-import { Icons } from "@/icons";
+import { CustomPressable, CustomText, DisclosureArrow, Section } from "../ui";
 import { StyleSheet } from "react-native";
 import { Constants } from "@/constants";
 
 const AnswerGroup = ({ title, lines }: { title: string; lines: string[] }) => {
-  const { colors } = useTheme();
   const styles = useStyles();
   const [expanded, toggle] = useState(false);
   return (
@@ -21,11 +19,7 @@ const AnswerGroup = ({ title, lines }: { title: string; lines: string[] }) => {
         onPress={() => toggle(!expanded)}
       >
         <CustomText style={styles.title}>{title}</CustomText>
-        {expanded ? (
-          <Icons.Minus color={colors.accent} size={17} />
-        ) : (
-          <Icons.Plus color={colors.accent} size={17} />
-        )}
+        <DisclosureArrow variant="plus" expanded={expanded} />
       </CustomPressable>
       <Reveal open={expanded}>
         {lines.map((line) => (

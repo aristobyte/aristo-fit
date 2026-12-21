@@ -1,5 +1,5 @@
 import { type IconPropsType } from "./types";
-import Svg, { Circle, Path } from "./Vector";
+import Svg, { Part, Circle, Path } from "./Vector";
 
 export const User = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
@@ -13,7 +13,9 @@ export const User = ({ size = 24, color = "currentColor" }: IconPropsType) => {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <Circle cx="12" cy="8" r="5" />
+      <Part y={1.8} scale={0.94} pivotY={8}>
+        <Circle cx="12" cy="8" r="5" />
+      </Part>
       <Path d="M20 21a8 8 0 0 0-16 0" />
     </Svg>
   );

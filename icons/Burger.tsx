@@ -1,5 +1,5 @@
 import { type IconPropsType } from "./types";
-import Svg, { Path } from "./Vector";
+import Svg, { Part, Path } from "./Vector";
 
 export const Burger = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
@@ -13,9 +13,15 @@ export const Burger = ({ size = 24, color = "currentColor" }: IconPropsType) => 
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <Path d="M4 5h16" />
-      <Path d="M4 12h16" />
-      <Path d="M4 19h16" />
+      <Part x={2} delay={0}>
+        <Path d="M4 5h16" />
+      </Part>
+      <Part x={-2} delay={0.1}>
+        <Path d="M4 12h16" />
+      </Part>
+      <Part x={2} delay={0.2}>
+        <Path d="M4 19h16" />
+      </Part>
     </Svg>
   );
 };

@@ -2,9 +2,8 @@ import { useReducedMotion, useMotion } from "@/context";
 import type { AccentTone } from "@/types";
 import { ActivityIndicator } from "react-native";
 import { Icons, IconActivation } from "@/icons";
-import { createThemedStyles, useTheme } from "@/hooks";
+import { createThemedStyles, useTheme, useIconPulse } from "@/hooks";
 import { Constants, Utils } from "@/services";
-import * as React from "react";
 import {
   Animated,
   useAnimatedValue,
@@ -48,7 +47,7 @@ export const Button = ({
 }: ButtonPropsType) => {
   const transition = useMotion();
   const reduced = useReducedMotion();
-  const [pulse, setPulse] = React.useState(0);
+  const { pulse, activate } = useIconPulse(selected, busy);
   const scale = useAnimatedValue(1);
   const press = (down: boolean) => {
     if (!reduced)
@@ -82,14 +81,14 @@ export const Button = ({
       ]}
       onPress={() => {
         if (animate || selected !== undefined) transition();
-        if (!reduced && selected === undefined && icon) setPulse((n) => n + 1);
+        if (icon || appearance === "danger") activate();
         onPress?.();
       }}
     >
       {busy ? (
         <ActivityIndicator color={appearance === "solid" ? colors.onAccent : tint} />
       ) : (
-        <IconActivation.Provider value={reduced ? false : (selected ?? pulse)}>
+        <IconActivation.Provider value={pulse}>
           {Icon && appearance !== "danger" && (
             <Icon
               size={19}

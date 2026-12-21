@@ -1,5 +1,5 @@
 import { type IconPropsType } from "./types";
-import Svg, { Path } from "./Vector";
+import Svg, { Part, Path } from "./Vector";
 
 export const Sandwich = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
@@ -14,7 +14,13 @@ export const Sandwich = ({ size = 24, color = "currentColor" }: IconPropsType) =
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <Path d="m2 10 10-7 10 7-10 5Zm0 4 10 5 10-5M2 18l10 5 10-5M9 10l1-1m4-1 1 1" />
+      <Part y={-1.8}>
+        <Path d="m2 10 10-7 10 7-10 5ZM9 10l1-1m4-1 1 1" />
+      </Part>
+      <Part y={-1} delay={0.12}>
+        <Path d="M2 14l10 5 10-5" />
+      </Part>
+      <Path d="M2 18l10 5 10-5" />
     </Svg>
   );
 };

@@ -1,9 +1,10 @@
 import { type IconPropsType } from "./types";
-import Svg, { Circle, Path } from "./Vector";
+import Svg, { Part, Circle, Path } from "./Vector";
 
 export const Medal = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
     <Svg
+      pace="expressive"
       width={size}
       height={size}
       viewBox="0 0 24 24"
@@ -17,8 +18,10 @@ export const Medal = ({ size = 24, color = "currentColor" }: IconPropsType) => {
       <Path d="M11 12 5.12 2.2" />
       <Path d="m13 12 5.88-9.8" />
       <Path d="M8 7h8" />
-      <Circle cx="12" cy="17" r="5" />
-      <Path d="M12 18v-2h-.5" />
+      <Part angle={14} pivotY={9} y={-0.5}>
+        <Circle cx="12" cy="17" r="5" />
+        <Path d="M12 18v-2h-.5" />
+      </Part>
     </Svg>
   );
 };

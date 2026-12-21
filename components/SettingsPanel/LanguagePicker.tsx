@@ -20,7 +20,7 @@ export const LanguagePicker = () => {
               key={locale}
               accessibilityRole="radio"
               accessibilityLabel={languages[locale]}
-              accessibilityState={{ checked: selected, disabled: saving }}
+              accessibilityState={{ checked: selected, disabled: saving, busy: operation === "locale" }}
               disabled={saving}
               onPress={() => {
                 if (!selected) void update({ locale });

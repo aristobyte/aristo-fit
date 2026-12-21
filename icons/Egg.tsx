@@ -1,5 +1,5 @@
 import { type IconPropsType } from "./types";
-import Svg, { Path } from "./Vector";
+import Svg, { Part, Path } from "./Vector";
 
 export const Egg = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
@@ -14,7 +14,9 @@ export const Egg = ({ size = 24, color = "currentColor" }: IconPropsType) => {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <Path d="M20 14a8 8 0 1 1-16 0C4 9 9 2 12 2s8 7 8 12Zm-12 0q0 3 3 4" />
+      <Part angle={-13} pivotY={18} scale={0.96}>
+        <Path d="M20 14a8 8 0 1 1-16 0C4 9 9 2 12 2s8 7 8 12Zm-12 0q0 3 3 4" />
+      </Part>
     </Svg>
   );
 };

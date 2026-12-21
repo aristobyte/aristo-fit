@@ -1,5 +1,5 @@
 import { type IconPropsType } from "./types";
-import Svg, { Path } from "./Vector";
+import Svg, { Part, Path } from "./Vector";
 
 export const Clock = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
@@ -14,7 +14,10 @@ export const Clock = ({ size = 24, color = "currentColor" }: IconPropsType) => {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <Path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2" />
+      <Path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z" />
+      <Part angle={40} peak={0.48}>
+        <Path d="M12 7v5l3 2" />
+      </Part>
     </Svg>
   );
 };

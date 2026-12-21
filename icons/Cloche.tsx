@@ -1,9 +1,10 @@
 import { type IconPropsType } from "./types";
-import Svg, { Path } from "./Vector";
+import Svg, { Part, Path } from "./Vector";
 
 export const Cloche = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
     <Svg
+      pace="expressive"
       accessible={false}
       width={size}
       height={size}
@@ -14,7 +15,10 @@ export const Cloche = ({ size = 24, color = "currentColor" }: IconPropsType) => 
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <Path d="M3 16a9 9 0 0 1 18 0ZM2 20h20M12 7V4m-2 0h4M7 13l2-2" />
+      <Part y={-2.2} angle={-6} pivotX={5} pivotY={16}>
+        <Path d="M3 16a9 9 0 0 1 18 0ZM12 7V4m-2 0h4M7 13l2-2" />
+      </Part>
+      <Path d="M2 20h20" />
     </Svg>
   );
 };

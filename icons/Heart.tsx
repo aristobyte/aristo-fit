@@ -1,5 +1,5 @@
 import { type IconPropsType } from "./types";
-import Svg, { Path } from "./Vector";
+import Svg, { Part, Path } from "./Vector";
 
 export const Heart = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
@@ -14,7 +14,9 @@ export const Heart = ({ size = 24, color = "currentColor" }: IconPropsType) => {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <Path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z" />
+      <Part scale={1.075} pivotY={11} peak={0.33}>
+        <Path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z" />
+      </Part>
     </Svg>
   );
 };

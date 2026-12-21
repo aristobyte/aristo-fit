@@ -9,3 +9,4 @@ export * from "./useConfig";
 export * from "./useRecipes";
 export * from "./useTheme";
 export * from "./useExercises";
+export * from "./useIconPulse";

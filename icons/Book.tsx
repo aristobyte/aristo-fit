@@ -1,5 +1,5 @@
 import { type IconPropsType } from "./types";
-import Svg, { Path } from "./Vector";
+import Svg, { Part, Path } from "./Vector";
 
 export const Book = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
@@ -14,7 +14,9 @@ export const Book = ({ size = 24, color = "currentColor" }: IconPropsType) => {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <Path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14" />
+      <Part angle={-6} scale={0.94} y={-1.2}>
+        <Path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-4-2-10 1v14" />
+      </Part>
     </Svg>
   );
 };

@@ -1,9 +1,10 @@
 import { type IconPropsType } from "./types";
-import Svg, { Path } from "./Vector";
+import Svg, { Part, Path } from "./Vector";
 
 export const ArrowLeft = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
     <Svg
+      pace="quick"
       width={size}
       height={size}
       viewBox="0 0 24 24"
@@ -13,7 +14,9 @@ export const ArrowLeft = ({ size = 24, color = "currentColor" }: IconPropsType) 
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <Path d="m15 18-6-6 6-6" />
+      <Part x={-2.6}>
+        <Path d="m15 18-6-6 6-6" />
+      </Part>
     </Svg>
   );
 };

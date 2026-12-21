@@ -1,5 +1,5 @@
 import { type IconPropsType } from "./types";
-import Svg, { Path } from "./Vector";
+import Svg, { Part, Path } from "./Vector";
 
 export const Shield = ({ size = 24, color = "currentColor" }: IconPropsType) => {
   return (
@@ -14,7 +14,10 @@ export const Shield = ({ size = 24, color = "currentColor" }: IconPropsType) => 
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <Path d="M12 2 3 6c0 8 3 13 9 16 6-3 9-8 9-16Zm-4 9 3 3 5-5" />
+      <Path d="M12 2 3 6c0 8 3 13 9 16 6-3 9-8 9-16Z" />
+      <Part scale={1.24} angle={-7}>
+        <Path d="M8 11l3 3 5-5" />
+      </Part>
     </Svg>
   );
 };
