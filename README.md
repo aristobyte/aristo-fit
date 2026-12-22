@@ -45,6 +45,34 @@ _Captured in dark mode on an iPhone 16 Pro simulator using fictional sample data
 - **Profile** — Save custom meals and workouts, review measurements and track milestones with badges.
 - **Settings** — Switch between light and dark themes, choose nutrient units and change the language. Polish is the default. English (UK), German and Spanish are also available.
 
+## 🎨 Color Palette
+
+| Variable     | Hex |
+| ------------ | --- |
+| `TRANSPARENT` | <img src="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/icons/transparency.svg" width="16" height="16" alt=""> `#00000000` |
+| `BLACK`      | ![](https://placehold.co/16x16/000000/000000.png) `#000000` |
+| `BRONZE`     | ![](https://placehold.co/16x16/c77740/c77740.png) `#c77740` |
+| `SILVER`     | ![](https://placehold.co/16x16/9caec2/9caec2.png) `#9caec2` |
+| `PLATINUM`   | ![](https://placehold.co/16x16/52bec9/52bec9.png) `#52bec9` |
+| `INK`        | ![](https://placehold.co/16x16/101318/101318.png) `#101318` |
+| `CHARCOAL`   | ![](https://placehold.co/16x16/231f20/231f20.png) `#231f20` |
+| `WHITE`      | ![](https://placehold.co/16x16/ffffff/ffffff.png) `#ffffff` |
+| `CRIMSON`    | ![](https://placehold.co/16x16/ed2236/ed2236.png) `#ed2236` |
+| `SCARLET`    | ![](https://placehold.co/16x16/ee412c/ee412c.png) `#ee412c` |
+| `VERMILION`  | ![](https://placehold.co/16x16/ee472a/ee472a.png) `#ee472a` |
+| `FLAME`      | ![](https://placehold.co/16x16/f05927/f05927.png) `#f05927` |
+| `PERSIMMON`  | ![](https://placehold.co/16x16/f37522/f37522.png) `#f37522` |
+| `TANGERINE`  | ![](https://placehold.co/16x16/f37723/f37723.png) `#f37723` |
+| `ORANGE`     | ![](https://placehold.co/16x16/f68c22/f68c22.png) `#f68c22` |
+| `AMBER`      | ![](https://placehold.co/16x16/f59320/f59320.png) `#f59320` |
+| `GOLD`       | ![](https://placehold.co/16x16/fbd30b/fbd30b.png) `#fbd30b` |
+| `MINT`       | ![](https://placehold.co/16x16/75dcbc/75dcbc.png) `#75dcbc` |
+| `SKY`        | ![](https://placehold.co/16x16/79caff/79caff.png) `#79caff` |
+| `ROSE`       | ![](https://placehold.co/16x16/ff94b5/ff94b5.png) `#ff94b5` |
+| `VIOLET`     | ![](https://placehold.co/16x16/bea5ff/bea5ff.png) `#bea5ff` |
+
+The [`Colors` enum](services/Constants.ts) uses `transparent` for `TRANSPARENT`, equivalent to `#00000000`.
+
 ## Tech Stack
 
 - **Expo SDK 54 and React Native 0.81** for iOS and Android
