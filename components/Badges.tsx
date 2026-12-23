@@ -6,14 +6,15 @@ import { useCallback, useMemo, useState, useRef } from "react";
 import { useFocusEffect } from "expo-router";
 import { Modal, ScrollView, StyleSheet, View } from "react-native";
 import type { DailyLogRow } from "@/models";
-import { useJourney, useAchievements, usePreferences, useSelection } from "@/context";
+import { useReducedMotion, useJourney, useAchievements, usePreferences, useSelection } from "@/context";
 import { createThemedStyles, useConfig, useContent, useTheme } from "@/hooks";
 import { databaseService, Utils, Constants } from "@/services";
 import { Illustrations } from "@/illustrations";
 import { Box } from "./Box";
-import { Button, CustomText, CustomPressable, Section } from "./ui";
+import { Button, CustomText, CustomPressable, Section, MotionFill } from "./ui";
 
 export const AchievementsSection = ({ preview = false }: { preview?: boolean }) => {
+  const reduced = useReducedMotion();
   const { extras: copy, diary } = useContent();
   const { earned: unlocked } = useAchievements();
   const { options } = usePreferences();
@@ -106,7 +107,7 @@ export const AchievementsSection = ({ preview = false }: { preview?: boolean }) 
       <Box>
         <CustomText style={styles.subtitle}>{copy.count(earned.length, items.length)}</CustomText>
         <View style={styles.track}>
-          <View style={[styles.fill, { width: `${(100 * earned.length) / items.length}%` }]} />
+          <MotionFill progress={earned.length / items.length} style={styles.fill} />
         </View>
         <CustomText style={styles.meta}>{copy.rules}</CustomText>
         <View style={styles.filters}>
@@ -165,7 +166,7 @@ export const AchievementsSection = ({ preview = false }: { preview?: boolean }) 
           </View>
         </FilterResults>
         {current && (
-          <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={() => select(undefined)}>
+          <Modal transparent statusBarTranslucent navigationBarTranslucent animationType={reduced ? "none" : "fade"} onRequestClose={() => select(undefined)}>
             <View style={styles.overlay}>
               <CustomPressable
                 style={StyleSheet.absoluteFill}
@@ -252,6 +253,7 @@ const useStyles = createThemedStyles((colors) =>
 );
 
 export const BadgeCelebration = () => {
+  const reduced = useReducedMotion();
   const { pending, blocked, acknowledge } = useAchievements();
   const { active } = useJourney();
   const { training, extras } = useContent();
@@ -262,7 +264,7 @@ export const BadgeCelebration = () => {
   const tier = badge.goals.findIndex((_, index) => badge.key + index === pending[0]);
   const { name, detail } = extras.badgesCopy[badge.key];
   return (
-    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={acknowledge}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType={reduced ? "none" : "fade"} onRequestClose={acknowledge}>
       <View style={styles.overlay}>
         <Box style={styles.modal}>
           <ScrollView contentContainerStyle={styles.details}>

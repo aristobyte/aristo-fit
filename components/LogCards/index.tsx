@@ -9,7 +9,7 @@ import { useContent, useTheme, useConfig } from "@/hooks";
 
 import { PlanningService, Constants, Utils } from "@/services";
 import { Box } from "../Box";
-import { Button, CustomPressable, CustomText } from "../ui";
+import { Button, CustomPressable, CustomText, MotionItem, MotionFill } from "../ui";
 import { useStyles } from "./styles";
 
 type Edit = (editor: Editor, action?: "remove") => void;
@@ -66,7 +66,7 @@ const EntryRow = ({ entry, kind, onEdit }: { entry: LogEntry; kind: EntryKind; o
       .join(" · ");
   const name = entry.name ?? title;
   return (
-    <View style={styles.entry}>
+    <MotionItem style={styles.entry}>
       <Swipeable
         onSwipeableOpen={() => setRevealed(true)}
         onSwipeableClose={() => setRevealed(false)}
@@ -102,7 +102,7 @@ const EntryRow = ({ entry, kind, onEdit }: { entry: LogEntry; kind: EntryKind; o
           <Icons.ArrowRight color={colors.secondaryText} size={20} />
         </CustomPressable>
       </Swipeable>
-    </View>
+    </MotionItem>
   );
 };
 
@@ -167,7 +167,7 @@ export const BudgetCard = ({ entries, onEdit }: { entries: LogEntry[]; onEdit: E
   const target = budgetEntry?.value ?? plan?.calories;
   const eaten = Utils.totalFood(entries);
   const remaining = target === undefined ? undefined : target - eaten;
-  const progress = Utils.progress(eaten, target) * 100;
+  const progress = Utils.progress(eaten, target);
   const { colors } = useTheme();
 
   const over = remaining !== undefined && remaining < 0;
@@ -215,14 +215,14 @@ export const BudgetCard = ({ entries, onEdit }: { entries: LogEntry[]; onEdit: E
           <View
             accessibilityRole="progressbar"
             accessibilityLabel={budget.progress}
-            accessibilityValue={{ min: 0, max: 100, now: Math.round(progress) }}
+            accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
             style={[
               styles.track,
               { height: 10, borderRadius: 6, backgroundColor: Utils.mix(colors.surface, tint, 0.15) },
             ]}
           >
-            <View
-              style={[styles.fill, { width: `${progress}%`, backgroundColor: tint, borderRadius: 6 }]}
+            <MotionFill progress={progress}
+              style={[styles.fill, { backgroundColor: tint, borderRadius: 6 }]}
             />
           </View>
           <View style={styles.row}>
@@ -287,7 +287,7 @@ export const MeasurementCard = ({
         pressableStyle={styles.trailing}
         onPress={() => onEdit({ kind, named: false, entry })}
       >
-        {water ? log.setWater : entry ? log.editWeight : log.logWeight}
+        {water ? log.setWater : entry ? log.editWeight : log.logEntry}
       </Button>
     </Box>
   );

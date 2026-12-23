@@ -703,7 +703,7 @@ export const DE_DE = localise(
       budget: {
         progress: "Erreichtes Energieziel",
         empty: "Lege ein Ziel fest, um die verbleibende Energie zu sehen.",
-        detail: "Nur Nahrungsenergie. Sport wird separat erfasst.",
+        detail: "Energie aus Speisen und Getränken. Sport wird separat erfasst.",
         setTarget: "Energieziel festlegen",
         editTarget: "Energieziel bearbeiten",
       },
@@ -749,6 +749,17 @@ export const DE_DE = localise(
       close: "Fenster schließen",
       dismissBackdrop: "Hintergrund schließen",
     },
+    coffee: {
+      add: "Kaffee hinzufügen",
+      edit: "Kaffee bearbeiten",
+      size: "Tassengröße",
+      milk: "Mit Milch",
+      share: "Milchanteil am Gesamtvolumen",
+      black: "Schwarzer Kaffee",
+      estimated: "Geschätzte Energie",
+      servings: "Tassen",
+      hint: "Schätzung für ungesüßten Filterkaffee und Vollmilch.",
+    },
     log: {
       sections: {
         achievements: "Erfolge",
@@ -762,6 +773,7 @@ export const DE_DE = localise(
         recentFoods: "Letzte Lebensmittel",
       },
       kinds: {
+        coffee: "Kaffee",
         budget: "Tägliches Kalorienziel",
         weight: "Gewicht",
         water: "Wasser",
@@ -783,7 +795,7 @@ export const DE_DE = localise(
       noWeight: "Kein Gewicht erfasst",
       weightAction: "Gewicht eintragen",
       waterAction: "Wassermenge festlegen",
-      logWeight: "Eintragen",
+      logEntry: "Eintragen",
       editWeight: "Gewicht ändern",
       setWater: "Festlegen",
       budget: {
@@ -794,7 +806,7 @@ export const DE_DE = localise(
         remaining: "Übrig",
         progress: "Erreichtes Kalorienziel",
         empty: "Setze ein Ziel, um die verbleibenden Kalorien zu sehen.",
-        detail: "Nur Kalorien aus Lebensmitteln. Training wird separat erfasst.",
+        detail: "Kalorien aus Speisen und Getränken. Training wird separat erfasst.",
         setTarget: "Kalorienziel festlegen",
         editTarget: "Kalorienziel ändern",
       },

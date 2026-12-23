@@ -17,7 +17,7 @@ export function partMatrix(progress: number, motion: Motion) {
   const phase = Math.max(0, Math.min(1, (progress - delay) / (1 - delay)));
   // Reach the accent sooner than the return. Both ends and the turning point have zero velocity.
   const t = phase <= peak ? phase / peak : (1 - phase) / (1 - peak);
-  const amount = t * t * (3 - 2 * t);
+  const amount = 1.2 * t * t * (3 - 2 * t);
   const radians = (angle * Math.PI * amount) / 180;
   const size = 1 + (scale - 1) * amount;
   const a = Math.cos(radians) * size;

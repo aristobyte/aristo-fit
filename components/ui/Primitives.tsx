@@ -1,10 +1,11 @@
 import { IconActivation } from "@/icons";
 import { useMotion } from "@/context";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createThemedStyles, useTheme, useIconPulse } from "@/hooks";
+import { createThemedStyles, useTheme, useIconPulse, usePressMotion } from "@/hooks";
 
-import { type ComponentType, type ReactNode } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import {
+  Animated,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -23,19 +24,35 @@ export const CustomText = ({ style, ...props }: TextProps) => {
   return <Text {...props} style={[styles.text, style]} />;
 };
 
-export const CustomPressable = ({ animate, onPress, ...props }: PressableProps & { animate?: boolean }) => {
+const MotionPressable = Animated.createAnimatedComponent(Pressable);
+
+export function CustomPressable({ animate, onPress, onPressIn, onPressOut, style, ...props }: PressableProps & { animate?: boolean }) {
   const transition = useMotion();
   const state = props.accessibilityState;
   const active = state?.selected ?? state?.expanded ?? state?.checked;
   const { pulse, activate } = useIconPulse(active === "mixed" ? false : active, !!state?.busy);
+  const [pressed, setPressed] = useState(false);
+  const { scale, press, reduced } = usePressMotion(!!props.disabled || !!state?.disabled);
+  const resolvedStyle = typeof style === "function" ? style({ pressed }) : style;
   return (
     <IconActivation.Provider value={pulse}>
-      <Pressable
+      <MotionPressable
         accessibilityRole="button"
         {...props}
-        style={(state) => [
-          typeof props.style === "function" ? props.style(state) : props.style,
-          state.pressed && { opacity: 0.76 },
+        onPressIn={(event) => {
+          setPressed(true);
+          press(true);
+          onPressIn?.(event);
+        }}
+        onPressOut={(event) => {
+          setPressed(false);
+          press(false);
+          onPressOut?.(event);
+        }}
+        style={[
+          resolvedStyle,
+          pressed && { opacity: 0.86 },
+          !reduced && { transform: [{ scale }] },
         ]}
         onPress={
           onPress
@@ -49,7 +66,7 @@ export const CustomPressable = ({ animate, onPress, ...props }: PressableProps &
       />
     </IconActivation.Provider>
   );
-};
+}
 
 export const CustomInput = ({
   style,

@@ -25,12 +25,12 @@ it("defaults to Polish, switches live and restores the chosen language and exist
   const view = render(<Picker />);
   await waitFor(() => expect(screen.getByText("Polski")).toBeEnabled());
   expect(screen.getByText("Język")).toBeVisible();
-  for (const locale of [Constants.Locales.EN_GB, Constants.Locales.DE_DE, Constants.Locales.ES_ES]) {
+  for (const locale of [Constants.Locales.EN_GB, Constants.Locales.DE_DE, Constants.Locales.ES_ES, Constants.Locales.RU_RU]) {
     fireEvent.press(screen.getByText(EN_GB.languages[locale]));
     expect(await screen.findByText(translations[locale].language)).toBeVisible();
     expect(JSON.parse(value)).toMatchObject({ locale, favourites: ["meal1"] });
   }
   view.unmount();
   render(<Picker />);
-  expect(await screen.findByText("Idioma")).toBeVisible();
+  expect(await screen.findByText("Язык")).toBeVisible();
 });

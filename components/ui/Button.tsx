@@ -1,12 +1,11 @@
-import { useReducedMotion, useMotion } from "@/context";
+import { useMotion } from "@/context";
 import type { AccentTone } from "@/types";
 import { ActivityIndicator } from "react-native";
 import { Icons, IconActivation } from "@/icons";
-import { createThemedStyles, useTheme, useIconPulse } from "@/hooks";
+import { createThemedStyles, useTheme, useIconPulse, usePressMotion } from "@/hooks";
 import { Constants, Utils } from "@/services";
 import {
   Animated,
-  useAnimatedValue,
   Pressable,
   type TextStyle,
   StyleProp,
@@ -46,17 +45,8 @@ export const Button = ({
   textStyle,
 }: ButtonPropsType) => {
   const transition = useMotion();
-  const reduced = useReducedMotion();
   const { pulse, activate } = useIconPulse(selected, busy);
-  const scale = useAnimatedValue(1);
-  const press = (down: boolean) => {
-    if (!reduced)
-      Animated.timing(scale, {
-        toValue: down ? 0.96 : 1,
-        duration: down ? 85 : 150,
-        useNativeDriver: true,
-      }).start();
-  };
+  const { scale, press, reduced } = usePressMotion(disabled || busy);
   const styles = useStyles();
   const { colors } = useTheme();
   const Icon = icon && Icons[icon];

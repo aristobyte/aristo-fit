@@ -54,12 +54,12 @@ export const EN_GB = {
     budget: {
       progress: "Energy target used",
       empty: "Set an energy target to see your remaining energy.",
-      detail: "Food energy only. Exercise is logged separately.",
+      detail: "Food and drink energy. Exercise is logged separately.",
       setTarget: "Set energy target",
       editTarget: "Edit energy target",
     },
   },
-  languages: { "pl-pl": "Polski", "en-gb": "English (UK)", "es-es": "Español", "de-de": "Deutsch" },
+  languages: { "pl-pl": "Polski", "en-gb": "English (UK)", "es-es": "Español", "de-de": "Deutsch", "ru-ru": "Русский" },
   appName: "Aristo Fit",
   router: {
     dashboard: "Dashboard",
@@ -94,6 +94,17 @@ export const EN_GB = {
     allEquipment: "All equipment",
   },
   sheet: { close: "Close sheet", dismissBackdrop: "Dismiss sheet backdrop" },
+  coffee: {
+    add: "Add coffee",
+    edit: "Edit coffee",
+    size: "Cup size",
+    milk: "With milk",
+    share: "Milk share of total volume",
+    black: "Black coffee",
+    estimated: "Estimated energy",
+    servings: "Servings",
+    hint: "Estimate based on unsweetened brewed coffee and whole milk.",
+  },
   log: {
     sections: {
       achievements: "Achievements",
@@ -107,6 +118,7 @@ export const EN_GB = {
       recentFoods: "Recent foods",
     },
     kinds: {
+      coffee: "Coffee",
       budget: "Daily calorie target",
       weight: "Weight",
       water: "Water",
@@ -161,7 +173,7 @@ export const EN_GB = {
     noWeight: "No weigh-in recorded",
     weightAction: "Log weight",
     waterAction: "Set water total",
-    logWeight: "Log",
+    logEntry: "Log",
     editWeight: "Edit weight",
     setWater: "Set",
     budget: {
@@ -172,7 +184,7 @@ export const EN_GB = {
       remaining: "Remaining",
       progress: "Calorie target used",
       empty: "Set a target to see your remaining calories.",
-      detail: "Food calories only. Exercise is logged separately.",
+      detail: "Food and drink calories. Exercise is logged separately.",
       setTarget: "Set calorie target",
       editTarget: "Edit calorie target",
     },

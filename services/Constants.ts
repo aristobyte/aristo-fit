@@ -24,6 +24,7 @@ enum MetricKinds {
   BUDGET = "budget",
   WEIGHT = "weight",
   WATER = "water",
+  COFFEE = "coffee",
 }
 
 enum EntryKinds {
@@ -77,6 +78,7 @@ enum Locales {
   EN_GB = "en-gb",
   ES_ES = "es-es",
   DE_DE = "de-de",
+  RU_RU = "ru-ru",
 }
 
 enum Fonts {
@@ -88,6 +90,15 @@ enum Fonts {
 export type Locale = Locales;
 
 export const Constants = class Constants {
+  static readonly Coffee = {
+    sizes: [30, 60, 120, 150, 200, 250, 300, 350],
+    milkShares: [30, 50, 70],
+    defaultSize: 200,
+    defaultMilkShare: 30,
+    coffeeKcalPer100ml: 1,
+    milkKcalPer100ml: 61,
+    maxIcons: 5,
+  } as const;
   static readonly Energy = {
     resting: { kg: 10, cm: 6.25, year: 5, male: 5, female: -161 },
     activity: { seated: 1.4, standing: 1.5, physical: 1.65 },

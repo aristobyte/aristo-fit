@@ -51,7 +51,13 @@ const Playback = ({
     });
     return () => cancelAnimation(progress);
   }, [duration, finish, progress]);
-  return <Progress.Provider value={progress}>{children}</Progress.Provider>;
+  return (
+    <Progress.Provider value={progress}>
+      <MovingPart progress={progress} y={-0.8} scale={1.045} peak={0.35}>
+        {children}
+      </MovingPart>
+    </Progress.Provider>
+  );
 };
 
 const Vector = ({ children, pace = "normal", ...props }: SvgProps & { pace?: keyof typeof durations }) => {
