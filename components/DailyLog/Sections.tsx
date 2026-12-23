@@ -3,6 +3,7 @@ import { EmptyState } from "../EmptyState";
 import { Constants } from "@/services";
 import { useConfig, useContent, useLogView, useRecentFoods } from "@/hooks";
 
+import { CoffeeCard } from "../LogCards/CoffeeCard";
 import { Box } from "../Box";
 import { BudgetCard, EntryCard, MeasurementCard, RecentFoodCard } from "../LogCards";
 import { ActionRow, Button, CustomText, Section } from "../ui";
@@ -17,26 +18,25 @@ export const BudgetSection = ({ heading = "budget" }: { heading?: "budget" | "to
   );
 };
 
-export const MeasurementsSection = ({ hideWeight = false }: { hideWeight?: boolean }) => {
+export function MeasurementsSection() {
   const { log } = useContent();
   const { entries, openEditor } = useLogView();
   return (
     <Section title={log.sections.measurements}>
-      {!hideWeight && (
-        <MeasurementCard
-          kind={Constants.MetricKinds.WEIGHT}
-          entry={entries.find(({ kind }) => kind === Constants.MetricKinds.WEIGHT)}
-          onEdit={openEditor}
-        />
-      )}
+      <MeasurementCard
+        kind={Constants.MetricKinds.WEIGHT}
+        entry={entries.find(({ kind }) => kind === Constants.MetricKinds.WEIGHT)}
+        onEdit={openEditor}
+      />
       <MeasurementCard
         kind={Constants.MetricKinds.WATER}
         entry={entries.find(({ kind }) => kind === Constants.MetricKinds.WATER)}
         onEdit={openEditor}
       />
+      <CoffeeCard entries={entries.filter(({ kind }) => kind === "coffee")} onEdit={openEditor} />
     </Section>
   );
-};
+}
 
 export const ActivitySection = () => {
   const { log } = useContent();

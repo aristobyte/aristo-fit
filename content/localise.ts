@@ -67,7 +67,7 @@ export function localise(
       minutes: (n) => measurement(n, units.minutes),
       replace: (meal) => format(words.replace, meal),
       portion: (amount) => hundredths.format(amount) + " × " + words.portion,
-      speed: (speed) => tenths.format(speed) + " km/h",
+      speed: (speed) => tenths.format(speed) + " " + units.kilometres + "/" + (locale === "ru-RU" ? units.hours : "h"),
       volume: (value) => format(words.total, measurement(value, units.kilograms)),
     },
     diary: {
@@ -90,9 +90,9 @@ export function localise(
         n +
         " " +
         words.recipes[
-          n === 1
+          (locale === "ru-RU" ? n % 10 === 1 && n % 100 !== 11 : n === 1)
             ? 0
-            : locale === "pl-PL" && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)
+            : (locale === "pl-PL" || locale === "ru-RU") && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)
               ? 1
               : 2
         ],
@@ -117,27 +117,27 @@ export function localise(
       meal,
       energy: (p) => meal(p.calories, p.protein),
       macros: (p) =>
-        measurement(p.protein, "g") +
+        measurement(p.protein, units.grams) +
         " " +
         e.protein +
         " · " +
-        measurement(p.carbs, "g") +
+        measurement(p.carbs, units.grams) +
         " " +
         e.carbs +
         " · " +
-        measurement(p.fat, "g") +
+        measurement(p.fat, units.grams) +
         " " +
         e.fat,
       carbs: (p) =>
-        measurement(p.carbs, "g") +
+        measurement(p.carbs, units.grams) +
         " " +
         e.carbohydrates +
         " · " +
-        measurement(p.fat, "g") +
+        measurement(p.fat, units.grams) +
         " " +
         e.fat,
       water: (p) =>
-        measurement(p.fibre, "g") +
+        measurement(p.fibre, units.grams) +
         " " +
         e.fibre +
         " · " +
@@ -145,7 +145,7 @@ export function localise(
         " " +
         e.water,
       hydration: (p) =>
-        measurement(p.fibre, "g") +
+        measurement(p.fibre, units.grams) +
         " " +
         e.fibre +
         " · " +

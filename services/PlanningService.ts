@@ -78,23 +78,29 @@ export const PlanningService = class PlanningService {
           return data;
       } catch {}
     const move = id?.split("-")[0] ?? "";
+    const fixedBar = move.startsWith("pullBar");
+    const barHold = /^(pullBarHang|pullBarCoreHold|pullBarSupport|pullBarFrontLever|pullBarBackLever)$/.test(
+      move,
+    );
     const mode =
       /^(bike|treadmill|erg|run|stairs|elliptical|ski|march|jack|punch|skate|climber|airbike|walk)$/.test(
         move,
       )
         ? "cardio"
-        : /^(plank|wall|reach|rock|hold)$/.test(move)
+        : /^(plank|wall|reach|rock|hold)$/.test(move) || barHold
           ? "stretch"
-          : /^(squat|lunge|hinge|calf|bridge|side|press|kneePress|bird|dead|kick|crunch)$/.test(move)
+          : /^(squat|lunge|hinge|calf|bridge|side|press|kneePress|bird|dead|kick|crunch)$/.test(move) ||
+              fixedBar
             ? "body"
             : "lift";
+    const defaultMinutes = mode === "cardio" ? "20" : mode === "stretch" ? (barHold ? "0.5" : "2") : "";
     return {
       mode,
       exerciseId: id,
       sets: "3",
       reps: "10",
       load: "",
-      minutes: minutes ? String(minutes) : mode === "cardio" ? "20" : mode === "stretch" ? "2" : "",
+      minutes: minutes ? String(minutes) : defaultMinutes,
       distance: "",
     };
   }

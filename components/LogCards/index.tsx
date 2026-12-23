@@ -287,7 +287,7 @@ export const MeasurementCard = ({
         pressableStyle={styles.trailing}
         onPress={() => onEdit({ kind, named: false, entry })}
       >
-        {water ? log.setWater : entry ? log.editWeight : log.logWeight}
+        {water ? log.setWater : entry ? log.editWeight : log.logEntry}
       </Button>
     </Box>
   );

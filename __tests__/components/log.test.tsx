@@ -4,7 +4,7 @@ import ExternalBottomSheet from "@gorhom/bottom-sheet";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 
-import { PreferencesProvider } from "@/context";
+import { JourneyProvider, PreferencesProvider } from "@/context";
 import { AddScreen, WorkoutScreen, DashboardScreen, DiscoverScreen, LogScreen } from "@/screens";
 import {
   databaseService,
@@ -14,6 +14,7 @@ import {
   ConfigService,
   RecipeService,
   LogService,
+  ProfileService,
 } from "@/services";
 import { DailyLog, RecipeDetails, RecipeBrowser, WorkoutBrowser } from "@/components";
 
@@ -77,7 +78,7 @@ test("weight logging becomes a secondary edit action after a weigh-in", async ()
   const colors = ThemeService.palettes[Constants.DEFAULT_THEME];
   jest.mocked(LogService.readLog).mockResolvedValue([]);
   jest.mocked(LogService.saveLog).mockResolvedValue({ id: 1, kind: "weight", name: null, value: 85 });
-  renderLog(<DashboardScreen />);
+  renderLog();
   const button = await screen.findByRole("button", { name: "Log weight" });
   expect(button).toHaveStyle({ backgroundColor: colors.accent });
   fireEvent.press(button);
@@ -335,7 +336,7 @@ test("finds a workout, saves it and opens the prefilled exercise editor", async 
   expect(screen.getByLabelText("Name")).toHaveDisplayValue("Bird dog");
 });
 
-test("fills a missing day from Dashboard without changing today's log and blocks future days", async () => {
+test("fills a missing day from Log without changing today's log and blocks future days", async () => {
   jest.mocked(Utils.localDayKey).mockRestore();
   jest.spyOn(Utils, "today").mockReturnValue({ date: new Date(2026, 11, 16, 14), key: "2026-12-16" });
   jest
@@ -346,7 +347,7 @@ test("fills a missing day from Dashboard without changing today's log and blocks
         : [{ id: 2, kind: "budget", name: null, value: 2100 }],
     );
   jest.mocked(LogService.saveLog).mockImplementation(async (_, entry) => ({ ...entry, id: 3 }));
-  renderLog(<DashboardScreen />);
+  renderLog();
   const { diary, log } = EN_GB;
   expect(await screen.findByText("400 mL")).toBeVisible();
   expect(screen.getByLabelText("17 Dec 2026, Upcoming")).toBeDisabled();
@@ -385,6 +386,35 @@ test("filters the gym by equipment, clears an empty search and logs a machine ex
   fireEvent.press(screen.getByLabelText("Seated leg press"));
   fireEvent.press(screen.getByText(t.logWorkout));
   expect(screen.getByLabelText("Name")).toHaveDisplayValue("Seated leg press");
+});
+
+test("filters fixed pull-up bars separately from barbells and logs a hanging abs exercise", async () => {
+  jest.mocked(LogService.readLog).mockResolvedValue([]);
+  jest.mocked(LogService.saveLog).mockImplementation(async (_, entry) => ({ ...entry, id: 1 }));
+  renderLog(<WorkoutScreen />);
+  const { training: t, planner } = EN_GB;
+  fireEvent.press(await screen.findByText(t.gym));
+  fireEvent.press(screen.getByText(t.equipment.pullUpBar));
+  expect(screen.getByLabelText("Dead hang")).toBeVisible();
+  expect(screen.queryByLabelText("Barbell Romanian deadlift")).toBeNull();
+  fireEvent.changeText(screen.getByLabelText(t.search), "Hanging straight-leg raise");
+  fireEvent.press(screen.getByLabelText("Hanging straight-leg raise"));
+  fireEvent.press(screen.getByText(t.logWorkout));
+  expect(screen.getByLabelText("Name")).toHaveDisplayValue("Hanging straight-leg raise");
+  expect(screen.getByLabelText(planner.fields.reps)).toBeVisible();
+  expect(screen.queryByLabelText(planner.fields.load)).toBeNull();
+  fireEvent.changeText(screen.getByLabelText("Calories burned (kcal)"), "20");
+  fireEvent.press(screen.getByText("Save"));
+  await waitFor(() => expect(LogService.saveLog).toHaveBeenCalledWith(
+    "2026-12-13",
+    expect.objectContaining({
+      kind: "exercise",
+      name: "Hanging straight-leg raise",
+      value: 20,
+      session: expect.stringContaining('"exerciseId":"pullBarCoreRaise-1"'),
+    }),
+    undefined,
+  ));
 });
 test.each([
   ["Add to lunch", EN_GB.picker.browseMeals, "/discover", "lunch"],
@@ -466,4 +496,67 @@ test("saved meals and workouts filter personal items alongside the built-in coll
   fireEvent.press(screen.getByText("Core"));
   expect(screen.getByText("My circuit")).toBeVisible();
   expect(screen.queryByLabelText("Squat")).toBeNull();
+});
+
+test("logs coffee with milk, updates energy and lets a serving be edited", async () => {
+  jest.mocked(LogService.readLog).mockResolvedValue([{ id: 1, kind: "budget", name: null, value: 500 }]);
+  const coffee = { kind: "coffee", name: "coffee", value: 78, session: JSON.stringify({ ml: 250, milkPercent: 50 }) } as const;
+  jest.mocked(LogService.saveLog).mockResolvedValue({ ...coffee, id: 2 });
+  renderLog();
+  const coffeeButton = await screen.findByRole("button", { name: EN_GB.coffee.add });
+  expect(coffeeButton).toHaveTextContent(/^Log$/);
+  fireEvent.press(coffeeButton);
+  expect(screen.queryByText("50%")).toBeNull();
+  fireEvent.press(screen.getByText("250 mL"));
+  fireEvent.press(screen.getByRole("checkbox", { name: EN_GB.coffee.milk }));
+  fireEvent.press(screen.getByText("50%"));
+  expect(screen.getByText("Estimated energy 78 kcal")).toBeVisible();
+  fireEvent.press(screen.getByText("Save"));
+  await waitFor(() => expect(LogService.saveLog).toHaveBeenCalledWith("2026-12-13", coffee, undefined));
+  expect(await screen.findByText("422")).toBeVisible();
+  await waitFor(() => expect(screen.queryByLabelText("Close sheet")).toBeNull());
+  fireEvent.press(screen.getByLabelText("Edit coffee · 250 mL · With milk 50%"));
+  expect(screen.getByRole("checkbox", { name: EN_GB.coffee.milk })).toBeChecked();
+  expect(screen.getByText("Estimated energy 78 kcal")).toBeVisible();
+  fireEvent.press(screen.getByRole("checkbox", { name: EN_GB.coffee.milk }));
+  expect(screen.queryByText("50%")).toBeNull();
+  expect(screen.getByText("Estimated energy 3 kcal")).toBeVisible();
+});
+
+test("collapses overflow coffee icons into a count and exposes each serving for editing", async () => {
+  jest.mocked(LogService.readLog).mockResolvedValue(
+    Array.from({ length: 6 }, (_, index) => ({
+      id: index + 1,
+      kind: "coffee",
+      name: "coffee",
+      value: 2,
+      session: JSON.stringify({ ml: 200, milkPercent: 0 }),
+    })),
+  );
+  renderLog();
+  const count = await screen.findByRole("button", { name: "Servings 6" });
+  expect(screen.getByText("× 6")).toBeVisible();
+  expect(screen.queryAllByLabelText("Edit coffee · 200 mL")).toHaveLength(0);
+  fireEvent.press(count);
+  expect(screen.getAllByLabelText("Edit coffee · 200 mL")).toHaveLength(6);
+  fireEvent.press(screen.getAllByLabelText("Edit coffee · 200 mL")[0]);
+  expect(screen.getByText("Estimated energy 2 kcal")).toBeVisible();
+});
+
+test("dashboard keeps nutrition and both suggestion sections visible when no plan is selected", async () => {
+  jest.spyOn(ProfileService, "readSelection").mockResolvedValue(null);
+  jest.mocked(LogService.readLog).mockResolvedValue([]);
+  renderLog(
+    <JourneyProvider>
+      <DashboardScreen />
+    </JourneyProvider>,
+  );
+
+  const { nutrition, planner, log } = EN_GB;
+  expect(await screen.findByRole("header", { name: nutrition.title })).toBeVisible();
+  expect(screen.getByRole("header", { name: planner.today })).toBeVisible();
+  expect(screen.getByRole("header", { name: planner.meals })).toBeVisible();
+  expect(screen.getAllByText(planner.pick)).toHaveLength(2);
+  expect(screen.queryByRole("header", { name: log.sections.measurements })).toBeNull();
+  expect(screen.queryByRole("header", { name: log.sections.activity })).toBeNull();
 });

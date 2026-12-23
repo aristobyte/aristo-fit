@@ -1,3 +1,4 @@
+import { bars } from "./bars";
 export const training = {
   gymLibrary: [
     [
@@ -620,6 +621,7 @@ export const training = {
       "Im gewählten Tempo mit natürlichem Armschwung gehen. Zum Schluss langsamer werden.",
       ["Zügiges Gehen im Freien", "Gehen auf der Bahn", "Gehintervalle"],
     ],
+    ...bars,
   ],
   activity: "Mein Training",
   saved: "Gespeicherte Trainings",
@@ -660,6 +662,7 @@ export const training = {
   },
   gym: "Fitnessstudio",
   equipment: {
+    pullUpBar: "Klimmzugstangen",
     dumbbell: "Kurzhanteln",
     bar: "Langhanteln",
     machine: "Maschinen",

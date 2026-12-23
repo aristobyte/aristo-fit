@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react-nativ
 import { EN_GB } from "@/content";
 import { PlannedMeals, TrainingSchedule } from "@/components";
 import { LogViewContext, PreferencesProvider, JourneyProvider } from "@/context";
-import { databaseService, ProfileService, Utils } from "@/services";
+import { databaseService, PlanningService, ProfileService, Utils } from "@/services";
 import type { ReactNode } from "react";
 
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
@@ -96,4 +96,20 @@ test("today's Add button and the exercise sheet thumbnail open the same planned 
   show(<TrainingSchedule picker={{ open, type: "cardio" }} />);
   await screen.findByText(EN_GB.planner.today);
   expect(screen.queryByText("Seated leg press")).toBeNull();
+});
+
+test("keeps suggestion sections visible on a recovery day without matching meals", async () => {
+  jest.spyOn(PlanningService, "training").mockReturnValue([]);
+  jest.spyOn(PlanningService, "meals").mockReturnValue([]);
+  show(
+    <>
+      <TrainingSchedule />
+      <PlannedMeals />
+    </>,
+  );
+  expect(await screen.findByText(EN_GB.planner.rest)).toBeVisible();
+  expect(screen.getByText(EN_GB.planner.recover)).toBeVisible();
+  expect(screen.getByRole("header", { name: EN_GB.planner.today })).toBeVisible();
+  expect(screen.getByRole("header", { name: EN_GB.planner.meals })).toBeVisible();
+  expect(screen.getAllByText(EN_GB.planner.noMeal).length).toBeGreaterThan(0);
 });

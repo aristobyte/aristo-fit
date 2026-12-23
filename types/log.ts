@@ -6,6 +6,8 @@ export type EntryKind = EnumValue<typeof Constants.EntryKinds>;
 export type Nutrient = EnumValue<typeof Constants.Nutrients>;
 export type LogKind = MetricKind | EntryKind;
 
+export type CoffeeServing = { ml: number; milkPercent: number };
+
 export type Session = {
   mode: "lift" | "cardio" | "body" | "stretch";
   sets: string;

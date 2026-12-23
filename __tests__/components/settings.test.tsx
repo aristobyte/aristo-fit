@@ -53,17 +53,19 @@ test("export waits for confirmation, reports failure and allows a retry", async 
   expect(alert).toHaveBeenCalledTimes(3);
 });
 
-test("changing an energy unit and hiding weight keeps existing recipe IDs and locale", async () => {
+test("changing an energy unit and compact mode keeps existing recipe IDs and locale", async () => {
   const execute = await settings();
   const unit = EN_GB.nutrition.energy + " · " + EN_GB.units.kilojoules;
   fireEvent.press(screen.getByLabelText(unit));
   await waitFor(() => expect(screen.getByRole("button", { name: unit, selected: true })).toBeEnabled());
-  fireEvent(screen.getByLabelText(EN_GB.extras.hideWeight), "valueChange", true);
+  expect(screen.queryByLabelText(EN_GB.extras.hideWeight)).toBeNull();
+  expect(screen.queryByLabelText(EN_GB.extras.hideActivity)).toBeNull();
+  fireEvent(screen.getByLabelText(EN_GB.extras.compact), "valueChange", true);
   await waitFor(() => expect(execute).toHaveBeenCalledTimes(2));
   expect(JSON.parse(String(execute.mock.calls[1][1]))).toMatchObject({
     locale: "en-gb",
     kilojoules: true,
-    hideWeight: true,
+    compact: true,
     favourites: ["meal1"],
   });
 });

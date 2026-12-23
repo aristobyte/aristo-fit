@@ -131,3 +131,11 @@ test("strength estimates use rep tempo when no duration is supplied", () => {
   expect(PlanningService.burn(lift, 80)).toBe(23);
   expect(PlanningService.burn({ ...lift, reps: "20" }, 80)).toBeGreaterThan(23);
 });
+test("fixed-bar exercises use bodyweight repetitions or timed holds and preserve barbell lifting", () => {
+  expect(PlanningService.session("pullBarCoreRaise-1").mode).toBe("body");
+  expect(PlanningService.session("pullBarFrontLever-0")).toMatchObject({
+    mode: "stretch",
+    minutes: "0.5",
+  });
+  expect(PlanningService.session("barRow-0").mode).toBe("lift");
+});

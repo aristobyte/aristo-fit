@@ -46,3 +46,13 @@ it("keeps recipe titles distinct and preserves duration and numeric instructions
     }
   }
 });
+
+it("formats Russian quantities and recipe plural forms", () => {
+  const copy = translations["ru-ru"];
+  expect(copy.log.water(250)).toBe("250 мл");
+  expect(copy.log.calories(78)).toBe("78 ккал");
+  expect([1, 2, 5, 11, 21, 22].map(copy.extras.resultCount)).toEqual([
+    "1 рецепт", "2 рецепта", "5 рецептов", "11 рецептов", "21 рецепт", "22 рецепта",
+  ]);
+  expect(copy.recipes.meal1.name).toBe("Яичница-болтунья с творогом и тостом");
+});

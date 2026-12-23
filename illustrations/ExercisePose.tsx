@@ -7,10 +7,11 @@ import { weights } from "./exercises/weights";
 import { legs } from "./exercises/legs";
 import { upper } from "./exercises/upper";
 import { cables } from "./exercises/cables";
+import { bars } from "./exercises/bars";
 import { cardio } from "./exercises/cardio";
 const { SKY, MINT, VIOLET, INK, AMBER, ROSE, CHARCOAL, WHITE, BRONZE } = Constants.Colors;
 const shirts = { legs: AMBER, upper: SKY, core: VIOLET, cardio: ROSE, mobility: MINT };
-const artists = [bodyweight, weights, legs, upper, cables, cardio];
+const artists = [bars, bodyweight, weights, legs, upper, cables, cardio];
 export const ExercisePose = ({
   id,
   group,

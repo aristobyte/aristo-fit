@@ -81,7 +81,7 @@ export const SettingsPanel = () => {
       <KitchenSection />
       <Section title={copy.preferences}>
         <Box>
-          {(["hideWeight", "hideActivity", "quick", "compact", "tabLabels"] as const).map((key) => {
+          {(["quick", "compact", "tabLabels"] as const).map((key) => {
             const title = key === "quick" ? copy.quickDefault : copy[key];
             return (
               <View style={styles.row} key={key}>

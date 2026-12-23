@@ -1,6 +1,7 @@
+import { bars } from "./bars";
 import { gymLibrary } from "./gym";
 export const training = {
-  gymLibrary,
+  gymLibrary: [...gymLibrary, ...bars] as const,
   activity: "My training",
   saved: "Saved workouts",
   personal: "Created by you",
@@ -36,6 +37,7 @@ export const training = {
   groups: { legs: "Legs", upper: "Upper body", core: "Core", cardio: "Cardio", mobility: "Mobility" },
   gym: "Gym",
   equipment: {
+    pullUpBar: "Pull-up bars",
     dumbbell: "Dumbbells",
     bar: "Barbells",
     machine: "Machines",

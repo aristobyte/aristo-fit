@@ -33,7 +33,7 @@
   },
   "scripts": {
     "start": "sh ./scripts/project.sh start",
-    "dev:ios": "DEVICE=ios sh ./scripts/dev.sh",
+    "dev:ios": "DEVICE=ios ARISTO_IOS_DEV=1 sh ./scripts/dev.sh",
     "dev:ios:device": "DEVICE=ios sh ./scripts/dev.sh --device",
     "dev:android:device": "DEVICE=android sh ./scripts/dev.sh --device",
     "publish:ios": "DEVICE=ios sh ./scripts/publish.sh",

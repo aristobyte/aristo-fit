@@ -701,7 +701,7 @@ export const ES_ES = localise(
       budget: {
         progress: "Progreso del objetivo de energía",
         empty: "Fija un objetivo para ver la energía restante.",
-        detail: "Solo energía de alimentos. El ejercicio se registra aparte.",
+        detail: "Energía de alimentos y bebidas. El ejercicio se registra aparte.",
         setTarget: "Fijar objetivo de energía",
         editTarget: "Editar objetivo de energía",
       },
@@ -747,6 +747,17 @@ export const ES_ES = localise(
       close: "Cerrar panel",
       dismissBackdrop: "Cerrar fondo del panel",
     },
+    coffee: {
+      add: "Añadir café",
+      edit: "Editar café",
+      size: "Tamaño de la taza",
+      milk: "Con leche",
+      share: "Proporción de leche del volumen total",
+      black: "Café solo",
+      estimated: "Energía estimada",
+      servings: "Tazas",
+      hint: "Estimación para café sin azúcar y leche entera.",
+    },
     log: {
       sections: {
         achievements: "Logros",
@@ -760,6 +771,7 @@ export const ES_ES = localise(
         recentFoods: "Alimentos recientes",
       },
       kinds: {
+        coffee: "Café",
         budget: "Objetivo calórico diario",
         weight: "Peso",
         water: "Agua",
@@ -781,7 +793,7 @@ export const ES_ES = localise(
       noWeight: "Sin pesaje",
       weightAction: "Registrar peso",
       waterAction: "Fijar total de agua",
-      logWeight: "Registrar",
+      logEntry: "Registrar",
       editWeight: "Editar peso",
       setWater: "Fijar",
       budget: {
@@ -792,7 +804,7 @@ export const ES_ES = localise(
         remaining: "Restantes",
         progress: "Progreso del objetivo",
         empty: "Fija un objetivo para ver las calorías restantes.",
-        detail: "Solo calorías de alimentos. El ejercicio se registra aparte.",
+        detail: "Calorías de alimentos y bebidas. El ejercicio se registra aparte.",
         setTarget: "Fijar objetivo calórico",
         editTarget: "Editar objetivo calórico",
       },

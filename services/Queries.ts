@@ -42,7 +42,7 @@ export const Queries = class Queries {
      SELECT id, kind, name, value, protein, carbs, fat, fibre, session FROM daily_log WHERE day = ?
      UNION ALL SELECT id, kind, name, value, protein, carbs, fat, fibre, session FROM previous_target ORDER BY id`,
     recentFoods: `SELECT kind, name, value, protein, carbs, fat, fibre FROM daily_log
-     WHERE name IS NOT NULL AND kind <> '${Constants.EntryKinds.EXERCISE}'
+     WHERE name IS NOT NULL AND kind NOT IN ('${Constants.EntryKinds.EXERCISE}', '${Constants.MetricKinds.COFFEE}')
      GROUP BY kind, name, value, protein, carbs, fat, fibre ORDER BY MAX(id) DESC LIMIT 20`,
     upsertMetric: `INSERT INTO daily_log (day, kind, value) VALUES (?, ?, ?)
        ON CONFLICT(day, kind) WHERE name IS NULL DO UPDATE SET value = excluded.value

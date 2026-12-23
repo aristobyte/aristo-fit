@@ -93,7 +93,7 @@ export const DailyNutrition = () => {
         <View style={styles.grid}>
           <Ring
             label={nutrition.energy}
-            value={display(Utils.sumEntries(meals), "calories")}
+            value={display(Utils.totalFood(entries), "calories")}
             unit={units.calories}
             color={colors.flame}
             target={target && display(target, "calories")}

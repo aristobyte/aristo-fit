@@ -120,7 +120,7 @@ export const Utils = class Utils {
       progress.meals += meals.length;
       const slots = new Set(meals.map((meal) => meal.kind));
       for (const slot of slots)
-        if (slot !== "budget" && slot !== "weight" && slot !== "water" && slot !== "exercise")
+        if (slot !== "budget" && slot !== "weight" && slot !== "water" && slot !== "coffee" && slot !== "exercise")
           progress[slot]++;
       for (const meal of meals) {
         if (meal.name) dishes.add(meal.name.trim().toLowerCase());
@@ -128,7 +128,7 @@ export const Utils = class Utils {
       }
       if (!slots.has("breakfast") || !slots.has("lunch") || !slots.has("dinner")) continue;
       progress.regular++;
-      const energy = Utils.totalFood(meals);
+      const energy = Utils.totalFood(list);
       if (budget && energy >= budget * 0.9 && energy <= budget) {
         progress.calories++;
         if (metWater) progress.balance++;
@@ -203,7 +203,7 @@ export const Utils = class Utils {
     );
   }
   static isFoodEntry(entry: LogEntry) {
-    return entry.name !== null && entry.kind !== Constants.EntryKinds.EXERCISE;
+    return entry.name !== null && entry.kind !== Constants.EntryKinds.EXERCISE && entry.kind !== Constants.MetricKinds.COFFEE;
   }
 
   static sumEntries(entries: readonly LogEntry[], key: Nutrient | "value" = "value") {
@@ -213,7 +213,7 @@ export const Utils = class Utils {
   }
 
   static totalFood(entries: readonly LogEntry[]) {
-    return Utils.sumEntries(entries.filter(Utils.isFoodEntry));
+    return Utils.sumEntries(entries.filter((entry) => Utils.isFoodEntry(entry) || entry.kind === Constants.MetricKinds.COFFEE));
   }
 
   static progress(value: number, target?: number) {

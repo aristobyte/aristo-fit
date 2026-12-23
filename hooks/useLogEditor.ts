@@ -1,6 +1,6 @@
 import { useSelection, usePreferences } from "@/context";
-import { PlanningService, Constants, Utils, UnitService } from "@/services";
-import type { Nutrient, Nutrition, LogEntry, Editor, Equipment, WorkoutType, EntryKind } from "@/types";
+import { PlanningService, Constants, Utils, UnitService, CoffeeService } from "@/services";
+import type { CoffeeServing, Nutrient, Nutrition, LogEntry, Editor, Equipment, WorkoutType, EntryKind } from "@/types";
 import { useRef, useState } from "react";
 
 import { useConfig } from "./useConfig";
@@ -35,15 +35,16 @@ export function useLogEditor({ editor, save, remove, dayWeight }: LogEditorProps
     unit,
     settings,
     nutrition: nutritionCopy,
-    log: { editor: content },
+    log: { editor: content, kinds },
   } = useContent();
   const [grams, setGrams] = useState<Partial<Record<Nutrient, string>>>({});
+  const [coffee, setCoffee] = useState<CoffeeServing>(() => CoffeeService.read());
   const [name, setName] = useState("");
   const [value, setValue] = useState("");
   const [errorKey, setError] = useState<keyof typeof content | "invalid" | "invalidSession">();
   const [busy, setBusy] = useState(false);
   const pending = useRef<symbol | null>(null);
-  const removableId = editor?.named ? editor.entry?.id : undefined;
+  const removableId = editor?.named || editor?.kind === "coffee" ? editor.entry?.id : undefined;
   const isWeight = editor?.kind === Constants.MetricKinds.WEIGHT;
   const label = isWeight
     ? content.weight
@@ -56,6 +57,7 @@ export function useLogEditor({ editor, save, remove, dayWeight }: LogEditorProps
   function reset(nextEditor: Editor) {
     const initial = nextEditor.entry ?? nextEditor.defaults;
     pending.current = null;
+    setCoffee(CoffeeService.read(nextEditor.kind === "coffee" ? initial?.session : undefined));
     setSession(
       PlanningService.session(nextEditor.exerciseId, nextEditor.sessionMinutes, initial?.session),
     );
@@ -121,6 +123,14 @@ export function useLogEditor({ editor, save, remove, dayWeight }: LogEditorProps
 
   function saveEntry(dismiss: () => void, logOnly = false) {
     if (!editor) return;
+    if (editor.kind === "coffee") {
+      void submit(
+        () => save({ kind: "coffee", name: "coffee", value: CoffeeService.calories(coffee), session: JSON.stringify(coffee) }, editor.entry?.id),
+        "saveError",
+        dismiss,
+      );
+      return;
+    }
     const initial = editor.entry ?? editor.defaults;
     const metric = editor.kind === "water" ? "water" : "calories";
     const unchanged =
@@ -191,7 +201,7 @@ export function useLogEditor({ editor, save, remove, dayWeight }: LogEditorProps
     void submit(
       async function () {
         if (store) {
-          if (entry.kind === "budget" || entry.kind === "water" || entry.kind === "weight")
+          if (entry.kind === "budget" || entry.kind === "water" || entry.kind === "weight" || entry.kind === "coffee")
             throw new Error();
           const template = {
             ...entry,
@@ -232,6 +242,9 @@ export function useLogEditor({ editor, save, remove, dayWeight }: LogEditorProps
   }
 
   return {
+    coffee,
+    setCoffee,
+    coffeeCalories: CoffeeService.calories(coffee),
     session,
     setSession,
     timed,
@@ -288,7 +301,7 @@ export function useLogEditor({ editor, save, remove, dayWeight }: LogEditorProps
     logged,
     notes,
     setNotes,
-    entryName: editor?.entry?.name,
+    entryName: editor?.kind === "coffee" ? kinds.coffee : editor?.entry?.name,
     canRemove: removableId !== undefined,
     saveEntry,
     removeEntry,
