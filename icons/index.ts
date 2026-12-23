@@ -12,6 +12,7 @@ import { Heart } from "./Heart";
 import { Dumbbell } from "./Dumbbell";
 import { Cloche } from "./Cloche";
 import { Cup } from "./Cup";
+import { Coffee } from "./Coffee";
 import { Sandwich } from "./Sandwich";
 import { Apple } from "./Apple";
 import { Egg } from "./Egg";
@@ -57,6 +58,7 @@ export const Icons = {
   Dumbbell,
   Cloche,
   Cup,
+  Coffee,
   Sandwich,
   Apple,
   Egg,

@@ -73,7 +73,14 @@ export const PlannedMeals = ({ kind, open }: { kind?: EntryKind; open?: (editor:
         </Box>
       </Section>
     );
-  if (loading) return <Spinner />;
+  if (loading)
+    return kind ? (
+      <Spinner />
+    ) : (
+      <Section title={title}>
+        <Spinner />
+      </Section>
+    );
   const renderSlot = (slot: MealSlot) => {
     const [type, , , kcal] = slot;
     const alternatives = PlanningService.meals(profile, plan, slot, date.getDate(), recipes);
@@ -81,9 +88,14 @@ export const PlannedMeals = ({ kind, open }: { kind?: EntryKind; open?: (editor:
     const original = alternatives.find((r) => r.id === options.swaps[key]) ?? alternatives[0];
     if (!original)
       return kind ? null : (
-        <CustomText key={type}>
-          {log.kinds[type]} · {t.noMeal}
-        </CustomText>
+        <Box key={type}>
+          <ActionRow
+            icon="Cloche"
+            label={log.kinds[type]}
+            detail={t.noMeal}
+            onPress={() => router.navigate("/discover")}
+          />
+        </Box>
       );
     const meal = PlanningService.portion(original, kcal);
     const tone = entryStyles[type].tone;
@@ -208,7 +220,18 @@ export const PlannedMeals = ({ kind, open }: { kind?: EntryKind; open?: (editor:
           ? plan.range.map((value) => quantity(value, "calories")).join(" – ")
           : copy.calories(plan.calories)}
       </CustomText>
-      {plan.schedule.map(renderSlot)}
+      {plan.schedule.length ? (
+        plan.schedule.map(renderSlot)
+      ) : (
+        <Box>
+          <ActionRow
+            icon="Book"
+            label={library.title}
+            detail={t.noMeal}
+            onPress={() => router.navigate("/discover")}
+          />
+        </Box>
+      )}
       <CustomText style={{ color: c.secondaryText, fontSize: 13 }}>
         {t.review} {t.repeat}
       </CustomText>

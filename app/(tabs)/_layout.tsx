@@ -1,9 +1,12 @@
+import { useReducedMotion } from "@/context";
 import { Tabs } from "expo-router";
 import { BottomTabBar } from "@/components";
 
 export default function Layout() {
+  const reduced = useReducedMotion();
   return (
     <Tabs
+      screenOptions={{ animation: reduced ? "none" : "fade" }}
       tabBar={function (props) {
         return <BottomTabBar {...props} />;
       }}

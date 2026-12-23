@@ -700,7 +700,7 @@ export const PL_PL = localise(
       budget: {
         progress: "Realizacja celu energetycznego",
         empty: "Ustaw cel, aby zobaczyć pozostałą energię.",
-        detail: "Tylko energia z posiłków. Ćwiczenia zapisujemy oddzielnie.",
+        detail: "Energia z posiłków i napojów. Ćwiczenia zapisujemy oddzielnie.",
         setTarget: "Ustaw cel energetyczny",
         editTarget: "Edytuj cel energetyczny",
       },
@@ -746,6 +746,17 @@ export const PL_PL = localise(
       close: "Zamknij panel",
       dismissBackdrop: "Zamknij tło panelu",
     },
+    coffee: {
+      add: "Dodaj kawę",
+      edit: "Edytuj kawę",
+      size: "Wielkość filiżanki",
+      milk: "Z mlekiem",
+      share: "Udział mleka w całej objętości",
+      black: "Czarna kawa",
+      estimated: "Szacowana energia",
+      servings: "Liczba kaw",
+      hint: "Szacunek dla niesłodzonej kawy i pełnego mleka.",
+    },
     log: {
       sections: {
         achievements: "Osiągnięcia",
@@ -759,6 +770,7 @@ export const PL_PL = localise(
         recentFoods: "Ostatnie produkty",
       },
       kinds: {
+        coffee: "Kawa",
         budget: "Dzienny cel kaloryczny",
         weight: "Waga",
         water: "Woda",
@@ -780,7 +792,7 @@ export const PL_PL = localise(
       noWeight: "Brak pomiaru wagi",
       weightAction: "Zapisz wagę",
       waterAction: "Ustaw ilość wody",
-      logWeight: "Zapisz",
+      logEntry: "Zapisz",
       editWeight: "Edytuj wagę",
       setWater: "Ustaw",
       budget: {
@@ -791,7 +803,7 @@ export const PL_PL = localise(
         remaining: "Pozostało",
         progress: "Realizacja celu kalorycznego",
         empty: "Ustaw cel, aby zobaczyć pozostałe kalorie.",
-        detail: "Tylko kalorie z posiłków. Ćwiczenia są zapisywane osobno.",
+        detail: "Kalorie z posiłków i napojów. Ćwiczenia są zapisywane osobno.",
         setTarget: "Ustaw cel kaloryczny",
         editTarget: "Edytuj cel kaloryczny",
       },

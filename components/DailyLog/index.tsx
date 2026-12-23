@@ -11,16 +11,18 @@ import { useContent, useDailyLog, useLogEditor } from "@/hooks";
 
 import { Box } from "../Box";
 import { BottomSheet } from "./BottomSheet";
-import { Button, CustomText, ScreenBody } from "../ui";
+import { Button, CustomText, FilterResults, ScreenBody } from "../ui";
 
 export const DailyLog = ({
   children,
   calendar = false,
   tabbed = false,
+  showEmptyDay = true,
 }: {
   children: ReactNode;
   calendar?: boolean;
   tabbed?: boolean;
+  showEmptyDay?: boolean;
 }) => {
   const afterClose = useRef<(() => void) | null>(null);
   const scroll = useRef<ScrollView>(null);
@@ -47,7 +49,7 @@ export const DailyLog = ({
 
   const openEditor = (nextEditor: Editor, action?: "remove") => {
     form.reset(nextEditor);
-    const directRemoval = action === "remove" && nextEditor.entry !== undefined && nextEditor.named;
+    const directRemoval = action === "remove" && nextEditor.entry !== undefined && (nextEditor.named || nextEditor.kind === "coffee");
     setId(directRemoval ? Constants.Screens.REMOVE_LOG_ENTRY : Constants.Screens.LOG_EDITOR);
     setDialog({ editor: nextEditor, date, directRemoval });
   };
@@ -88,10 +90,12 @@ export const DailyLog = ({
             scrollToTop: () => scroll.current?.scrollTo({ y: 0, animated: false }),
           }}
         >
-          {calendar && past && !entries.some(Utils.isLoggedEntry) && (
+          {showEmptyDay && calendar && past && !entries.some(Utils.isLoggedEntry) && (
             <EmptyState scene="diary" title={diary.emptyDay} detail={diary.dayHint} />
           )}
-          {children}
+          <FilterResults initial criteria={[date]} style={{ gap: Constants.SECTION_GAP }}>
+            {children}
+          </FilterResults>
           {editor && dialog && (
             <BottomSheet
               id={id}
@@ -102,6 +106,7 @@ export const DailyLog = ({
                 open: openEditor,
                 chooser:
                   editor.pick &&
+                  editor.kind !== "coffee" &&
                   editor.kind !== "water" &&
                   editor.kind !== "budget" &&
                   editor.kind !== "weight"

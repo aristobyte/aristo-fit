@@ -34,6 +34,7 @@ export const ConfigService = class ConfigService {
     },
     metricStyles: {
       water: { icon: "Drop", tone: "sky" },
+      coffee: { icon: "Coffee", tone: "gold" },
       weight: { icon: "Scale", tone: "accent" },
       budget: { icon: "Fire", tone: "accent" },
     },

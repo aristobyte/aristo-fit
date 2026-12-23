@@ -1,3 +1,4 @@
+import { bars } from "./bars";
 export const training = {
   gymLibrary: [
     [
@@ -634,6 +635,7 @@ export const training = {
       "Maszeruj w wybranym tempie z naturalnym ruchem ramion. Zwolnij pod koniec.",
       ["Szybki marsz na zewnątrz", "Marsz na bieżni lekkoatletycznej", "Marsz interwałowy"],
     ],
+    ...bars,
   ],
   activity: "Moje treningi",
   saved: "Zapisane treningi",
@@ -674,6 +676,7 @@ export const training = {
   },
   gym: "Siłownia",
   equipment: {
+    pullUpBar: "Drążki do podciągania",
     dumbbell: "Hantle",
     bar: "Sztangi",
     machine: "Maszyny",

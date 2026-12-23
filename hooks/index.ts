@@ -10,3 +10,4 @@ export * from "./useRecipes";
 export * from "./useTheme";
 export * from "./useExercises";
 export * from "./useIconPulse";
+export * from "./usePressMotion";

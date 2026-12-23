@@ -16,3 +16,4 @@ export type * from "./interfaces";
 export * from "./UnitService";
 export * from "./PlanningService";
 export * from "./ExportService";
+export * from "./CoffeeService";

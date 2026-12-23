@@ -6,6 +6,7 @@ import ExternalBottomSheet, {
 } from "@gorhom/bottom-sheet";
 import { useCallback, useRef } from "react";
 import { Modal, StyleSheet, View } from "react-native";
+import { Easing } from "react-native-reanimated";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -17,6 +18,8 @@ import { LogEditorScreen } from "../LogEditor/LogEditorScreen";
 import { RemoveLogEntryScreen } from "../LogEditor/RemoveLogEntryScreen";
 import { Icons } from "@/icons";
 
+const sheetTiming = { duration: 250, easing: Easing.out(Easing.quad) };
+
 type Props = {
   id: SheetScreenId;
   screenProps: SheetScreenProps;
@@ -25,14 +28,23 @@ type Props = {
   dismissDisabled?: boolean;
 };
 
-export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled = false }: Props) => {
+export const BottomSheet = ({
+  id,
+  screenProps,
+  title,
+  onDismiss,
+  dismissDisabled = false,
+}: Props) => {
   const { colors } = useTheme();
   const styles = useStyles();
   const removal = id === Constants.Screens.REMOVE_LOG_ENTRY;
   const { icon, tone } = screenProps.form.style;
   const Icon = removal ? Icons.Trash : Icons[icon];
   const tint = removal ? colors.crimson : colors[tone];
-  const SheetContent = id === Constants.Screens.LOG_EDITOR ? LogEditorScreen : RemoveLogEntryScreen;
+  const SheetContent =
+    id === Constants.Screens.LOG_EDITOR
+      ? LogEditorScreen
+      : RemoveLogEntryScreen;
   const { sheet: content } = useContent();
   const sheet = useRef<ExternalBottomSheet>(null);
   const { top, bottom } = useSafeAreaInsets();
@@ -67,9 +79,12 @@ export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled
       <GestureHandlerRootView style={styles.root}>
         <ExternalBottomSheet
           ref={sheet}
+          animationConfigs={sheetTiming}
           index={
             id === Constants.Screens.LOG_EDITOR &&
-            (screenProps.form.named || screenProps.chooser === "exercise")
+            (screenProps.form.named ||
+              screenProps.form.kind === "coffee" ||
+              screenProps.chooser === "exercise")
               ? Constants.SHEET_MAX_INDEX
               : Constants.SHEET_OPEN_INDEX
           }
@@ -96,7 +111,12 @@ export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled
             keyboardDismissMode="on-drag"
             keyboardShouldPersistTaps="handled"
           >
-            <View style={[styles.header, { paddingLeft: Constants.CARD_PADDING, paddingVertical: 10 }]}>
+            <View
+              style={[
+                styles.header,
+                { paddingLeft: Constants.CARD_PADDING, paddingVertical: 10 },
+              ]}
+            >
               <View
                 style={{
                   padding: 12,
@@ -129,7 +149,10 @@ export const BottomSheet = ({ id, screenProps, title, onDismiss, dismissDisabled
 const useStyles = createThemedStyles((colors) =>
   StyleSheet.create({
     root: { flex: 1 },
-    background: { backgroundColor: colors.surface, borderRadius: Constants.SHEET_CORNER_RADIUS },
+    background: {
+      backgroundColor: colors.surface,
+      borderRadius: Constants.SHEET_CORNER_RADIUS,
+    },
     handle: { backgroundColor: colors.secondaryText, opacity: 0.45 },
     content: { paddingHorizontal: 0 },
     header: {

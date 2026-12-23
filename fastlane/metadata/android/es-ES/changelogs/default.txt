@@ -1,1 +1,1 @@
-Primera versión de Aristo Fit. Planifica comidas y entrenamientos, descubre recetas, registra tu día sin conexión y consigue insignias.
+Registra el café por tamaño y porcentaje de leche, consulta las calorías estimadas y elimina cada taza por separado. Descubre 65 ejercicios ilustrados en barra y la nueva opción de usar la app en ruso. El panel reúne la nutrición, el entrenamiento y las comidas del día. Las animaciones de botones, listas e indicadores respetan el ajuste de reducción de movimiento.

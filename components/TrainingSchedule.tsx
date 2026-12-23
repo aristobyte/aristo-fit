@@ -42,6 +42,7 @@ export const TrainingSchedule = ({
   const key = Utils.localDayKey(selected);
   const future = key > today.key;
   const current = key === today.key;
+  const title = monthly ? t.calendar : current ? t.today : t.my + " · " + diary.full(selected);
   const y = selected.getFullYear(),
     m = selected.getMonth();
   const monthDay = (d: number, offset = 0) => new Date(y, m + offset, d, 12);
@@ -58,7 +59,7 @@ export const TrainingSchedule = ({
   if (!profile && picker) return null;
   if (!profile)
     return (
-      <Section title={t.my}>
+      <Section title={title}>
         <Box>
           <ActionRow
             label={plan.choose}
@@ -179,7 +180,7 @@ export const TrainingSchedule = ({
     );
   }
   return (
-    <Section title={monthly ? t.calendar : current ? t.today : diary.full(selected)}>
+    <Section title={title}>
       {monthly && (
         <Box style={{ padding: 10 }}>
           <View style={styles.row}>

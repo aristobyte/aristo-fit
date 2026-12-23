@@ -13,7 +13,7 @@
       "Śledź postępy\nSprawdzaj kalorie, białko, węglowodany, tłuszcze, błonnik i wodę. Wybierz jednostki, jasny lub ciemny motyw i język. Dziennik działa offline bez konta. Możesz wyeksportować dane do pliku JSON.",
       "Wartości odżywcze i wydatek energetyczny są szacunkowe. Aristo Fit nie jest wyrobem medycznym. Aplikacja nie diagnozuje ani nie leczy chorób, nie prowadzi do ich wyleczenia i im nie zapobiega. W sprawie porady medycznej, diagnozy lub leczenia skonsultuj się z lekarzem."
     ],
-    "notes": "Pierwsze wydanie Aristo Fit. Planuj posiłki i treningi, przeglądaj przepisy, prowadź dziennik offline i zdobywaj odznaki."
+    "notes": "Zapisuj kawę, wybieraj pojemność i udział mleka, sprawdzaj szacunkowe kalorie i usuwaj pojedyncze porcje. Odkryj 65 ilustrowanych ćwiczeń na drążku i rosyjską wersję aplikacji. Na pulpicie znajdziesz dzienne wartości odżywcze, treningi i posiłki. Subtelne animacje przycisków, list i wskaźników uwzględniają ustawienia ograniczenia ruchu."
   },
   "en-GB": {
     "title": "Aristo Fit",
@@ -29,7 +29,7 @@
       "Review your progress\nTrack energy, protein, carbohydrates, fat, fibre and water. Choose your units, language and light or dark theme. The diary works offline without an account. Export a copy of your data as JSON.",
       "Nutrition and energy expenditure figures are estimates. Aristo Fit is not a medical device. It cannot diagnose, treat, cure or prevent illness. For medical advice, diagnosis or treatment, consult a healthcare professional."
     ],
-    "notes": "Meet Aristo Fit. Plan meals and training, explore recipes, log your day offline and earn badges as you go."
+    "notes": "Log coffee by cup size and milk percentage, see estimated calories and remove individual servings. Explore 65 illustrated bar exercises and switch the app to Russian. The dashboard now brings daily nutrition, workouts and meals together. Buttons, lists and progress indicators respond with subtle motion that respects Reduce Motion."
   },
   "de-DE": {
     "title": "Aristo Fit",
@@ -45,7 +45,7 @@
       "Behalte den Überblick\nVerfolge Energie, Eiweiß, Kohlenhydrate, Fett, Ballaststoffe und Wasser. Wähle Einheiten, Sprache und helles oder dunkles Design. Das Tagebuch funktioniert offline ohne Konto. Exportiere deine Daten als JSON-Datei.",
       "Nährwerte und Energieverbrauch sind Schätzungen. Aristo Fit ist kein Medizinprodukt. Die App kann Krankheiten weder diagnostizieren noch behandeln, heilen oder verhindern. Für medizinischen Rat, Diagnosen oder Behandlungen wende dich an medizinisches Fachpersonal."
     ],
-    "notes": "Die erste Version von Aristo Fit ist da. Plane Mahlzeiten und Training, entdecke Rezepte, führe dein Tagebuch offline und sammle Abzeichen."
+    "notes": "Erfasse Kaffee mit Tassengröße und Milchanteil, sieh dir die geschätzten Kalorien an und lösche einzelne Portionen. Entdecke 65 illustrierte Übungen an der Stange und Russisch als App-Sprache. Das Dashboard zeigt Tageswerte, Training und Mahlzeiten. Dezente Animationen für Tasten, Listen und Fortschrittsanzeigen berücksichtigen die Einstellung für reduzierte Bewegung."
   },
   "es-ES": {
     "title": "Aristo Fit",
@@ -61,6 +61,6 @@
       "Revisa tus progresos\nConsulta energía, proteínas, hidratos de carbono, grasas, fibra y agua. Elige unidades, idioma y tema claro u oscuro. El diario funciona sin conexión y sin cuenta. Puedes exportar tus datos a un archivo JSON.",
       "Los valores nutricionales y el gasto energético son estimaciones. Aristo Fit no es un producto sanitario. No diagnostica, trata, cura ni previene enfermedades. Para recibir asesoramiento médico, un diagnóstico o tratamiento, consulta a un profesional sanitario."
     ],
-    "notes": "Primera versión de Aristo Fit. Planifica comidas y entrenamientos, descubre recetas, registra tu día sin conexión y consigue insignias."
+    "notes": "Registra el café por tamaño y porcentaje de leche, consulta las calorías estimadas y elimina cada taza por separado. Descubre 65 ejercicios ilustrados en barra y la nueva opción de usar la app en ruso. El panel reúne la nutrición, el entrenamiento y las comidas del día. Las animaciones de botones, listas e indicadores respetan el ajuste de reducción de movimiento."
   }
 }

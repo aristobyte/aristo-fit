@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Animated, useAnimatedValue, StyleSheet, View } from "react-native";
+import { Animated, Easing, useAnimatedValue, StyleSheet, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 
 import { Constants, Utils } from "@/services";
@@ -29,11 +29,11 @@ const Ring = ({
   const reduced = useReducedMotion();
   const filled = useAnimatedValue(reduced ? ratio : 0);
   useEffect(() => {
-    if (reduced || ratio === 0) {
+    if (reduced) {
       filled.setValue(ratio);
       return;
     }
-    const animation = Animated.timing(filled, { toValue: ratio, duration: 380, useNativeDriver: false });
+    const animation = Animated.timing(filled, { toValue: ratio, duration: 460, easing: Easing.out(Easing.cubic), useNativeDriver: false });
     animation.start();
     return () => animation.stop();
   }, [filled, ratio, reduced]);
@@ -45,23 +45,21 @@ const Ring = ({
       <View style={styles.circle}>
         <Svg width="100%" height="100%" viewBox="0 0 100 100">
           <Circle cx={50} cy={50} r={44} fill="none" stroke={colors.border} strokeWidth={8} />
-          {ratio > 0 && (
-            <Arc
-              cx={50}
-              cy={50}
-              r={44}
-              fill="none"
-              stroke={color}
-              strokeWidth={8}
-              strokeLinecap="round"
-              strokeDasharray={[circumference, circumference]}
-              strokeDashoffset={filled.interpolate({
-                inputRange: [0, 1],
-                outputRange: [circumference, 0],
-              })}
-              transform="rotate(-90 50 50)"
-            />
-          )}
+          <Arc opacity={filled.interpolate({ inputRange: [0, 0.005], outputRange: [0, 1], extrapolate: "clamp" })}
+            cx={50}
+            cy={50}
+            r={44}
+            fill="none"
+            stroke={color}
+            strokeWidth={8}
+            strokeLinecap="round"
+            strokeDasharray={[circumference, circumference]}
+            strokeDashoffset={filled.interpolate({
+              inputRange: [0, 1],
+              outputRange: [circumference, 0],
+            })}
+            transform="rotate(-90 50 50)"
+          />
         </Svg>
         <CustomText numberOfLines={1} adjustsFontSizeToFit style={styles.number}>
           {amount}
@@ -93,7 +91,7 @@ export const DailyNutrition = () => {
         <View style={styles.grid}>
           <Ring
             label={nutrition.energy}
-            value={display(Utils.sumEntries(meals), "calories")}
+            value={display(Utils.totalFood(entries), "calories")}
             unit={units.calories}
             color={colors.flame}
             target={target && display(target, "calories")}

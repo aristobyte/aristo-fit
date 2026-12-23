@@ -135,3 +135,16 @@ it("exports the actual stored profile, settings, badges and parsed exercise sess
   });
   expect(data.daily_log).toContainEqual(expect.objectContaining({ day, session: { load: "60" } }));
 });
+
+it("persists separate coffee servings and excludes them from recent meals", async () => {
+  const previousFoods = await LogService.readRecentFoods();
+  const black = { kind: "coffee", name: "coffee", value: 2, session: JSON.stringify({ ml: 200, milkPercent: 0 }) } as const;
+  const milk = { kind: "coffee", name: "coffee", value: 78, session: JSON.stringify({ ml: 250, milkPercent: 50 }) } as const;
+  const first = await LogService.saveLog(day, black);
+  const second = await LogService.saveLog(day, milk);
+  expect(second.id).not.toBe(first.id);
+  expect(await LogService.readLog(day)).toMatchObject([first, second]);
+  expect(await LogService.readRecentFoods()).toEqual(previousFoods);
+  await LogService.removeLog(day, first.id);
+  expect(await LogService.readLog(day)).toMatchObject([second]);
+});
