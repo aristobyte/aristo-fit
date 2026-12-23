@@ -26,6 +26,13 @@
       "extends": "base",
       "autoIncrement": true,
       "channel": "production"
+    },
+    "simulator": {
+      "extends": "preview",
+      "ios": {
+        "simulator": true,
+        "buildConfiguration": "Release"
+      }
     }
   },
   "submit": {
