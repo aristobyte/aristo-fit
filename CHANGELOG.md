@@ -16,6 +16,7 @@ No changes recorded after the 1.1.0 release candidate.
 - A daily dashboard combining nutrition, workouts and meals, including clear empty-day actions.
 - Fork-specific Expo/EAS onboarding, contributor guidance and third-party asset inventory.
 - GitHub Actions verification for lint, type checking, all three Jest projects and store metadata.
+- Versioned preview installation QR codes and platform-specific installation guidance.
 
 ### Changed
 
