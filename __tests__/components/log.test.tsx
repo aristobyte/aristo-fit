@@ -1,7 +1,7 @@
 import { renderScreen } from "../setup/renderScreen";
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import ExternalBottomSheet from "@gorhom/bottom-sheet";
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 
 import { JourneyProvider, PreferencesProvider } from "@/context";
@@ -353,15 +353,29 @@ test("fills a missing day from Log without changing today's log and blocks futur
   expect(screen.getByLabelText("17 Dec 2026, Upcoming")).toBeDisabled();
   fireEvent.press(screen.getByLabelText("15 Dec 2026, No entries"));
   expect(await screen.findByText(diary.emptyDay)).toBeVisible();
-  fireEvent.press(screen.getByLabelText(log.waterAction));
-  fireEvent.press(screen.getByText(EN_GB.training.addWater(250)));
-  fireEvent.press(screen.getByText("Save"));
-  await waitFor(() => expect(screen.queryByLabelText("Close sheet")).toBeNull());
-  expect(LogService.saveLog).toHaveBeenCalledWith(
-    "2026-12-15",
-    { kind: "water", value: 250, name: null },
-    undefined,
-  );
+  const logWater = await screen.findByLabelText(log.waterAction);
+  await waitFor(() => expect(logWater).toBeEnabled());
+  await act(async () => {
+    fireEvent.press(logWater);
+  });
+  const addWater = await screen.findByRole("button", { name: EN_GB.training.addWater(250) });
+  await act(async () => {
+    fireEvent.press(addWater);
+  });
+  expect(screen.getByLabelText(log.editor.water)).toHaveDisplayValue("250");
+  const save = await screen.findByRole("button", { name: "Save" });
+  await waitFor(() => expect(save).toBeEnabled());
+  await act(async () => {
+    fireEvent.press(save);
+  });
+  await waitFor(() => {
+    expect(LogService.saveLog).toHaveBeenCalledWith(
+      "2026-12-15",
+      { kind: "water", value: 250, name: null },
+      undefined,
+    );
+    expect(screen.queryByLabelText("Close sheet")).toBeNull();
+  });
   expect(screen.getByLabelText("15 Dec 2026, Logged")).toBeVisible();
   fireEvent.press(screen.getByText("Today"));
   expect(await screen.findByText("400 mL")).toBeVisible();
