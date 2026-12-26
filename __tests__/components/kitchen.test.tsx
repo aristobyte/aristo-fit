@@ -47,9 +47,15 @@ it("saves a dish and adds its ingredients to a list that survives a remount", as
   expect(await screen.findByText(EN_GB.ingredients.egg)).toBeVisible();
   fireEvent.press(screen.getByText(EN_GB.ingredients.egg));
   expect(screen.getByRole("checkbox", { checked: true })).toBeVisible();
-  fireEvent.press(screen.getByLabelText(EN_GB.extras.removeList + " · " + EN_GB.recipes.meal1.name));
-  await waitFor(() => expect(screen.queryByText(EN_GB.ingredients.egg)).toBeNull());
-  expect(JSON.parse(saved)).toMatchObject({ shopping: [], favourites: ["meal1"] });
+  const remove = await screen.findByLabelText(EN_GB.extras.removeList + " · " + EN_GB.recipes.meal1.name);
+  await waitFor(() => expect(remove).toBeEnabled());
+  await act(async () => {
+    fireEvent.press(remove);
+  });
+  await waitFor(() => {
+    expect(JSON.parse(saved)).toMatchObject({ shopping: [], favourites: ["meal1"] });
+    expect(screen.queryByText(EN_GB.ingredients.egg)).toBeNull();
+  });
 });
 
 it("shares checked ingredients and clears portions only after confirmation", async () => {
