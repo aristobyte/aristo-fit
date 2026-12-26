@@ -4,7 +4,7 @@ Use the GitHub issue templates to report a bug, propose a feature, or suggest an
 
 ## Local setup
 
-Fork and clone the repository, then follow the [local development setup](README.md#local-development).
+Fork and clone the repository, then follow the [local development setup](README.md#local-development) and run `yarn verify` using Node and Yarn versions specified there. You do not need access to AristoByte's Expo account to run verification or local development. For cloud builds, configure [your own EAS project](README.md#eas-builds-from-forks).
 
 ## Pull requests
 

@@ -29,7 +29,7 @@
   "packageManager": "yarn@1.22.22",
   "main": "expo-router/entry",
   "engines": {
-    "node": ">=20.19.4"
+    "node": ">=22.23.3 <23"
   },
   "scripts": {
     "start": "sh ./scripts/project.sh start",

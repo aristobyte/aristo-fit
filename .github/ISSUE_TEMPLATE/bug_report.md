@@ -17,4 +17,11 @@ Describe what happened and what you expected to happen.
 
 ## Environment
 
-Include the app version, iOS version, and iPhone or simulator model. Remove personal fitness data from any screenshots or logs.
+- App version or commit:
+- Platform: iOS / Android
+- OS version:
+- Device model or simulator/emulator:
+- Build type: GitHub beta / local development / EAS preview / store
+- Reproducibility (always / sometimes):
+
+Remove personal fitness data, credentials and identifying information from screenshots or logs.

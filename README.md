@@ -10,7 +10,13 @@
 
 Aristo Fit is an offline-first fitness tracker for iOS and Android. Plan meals and workouts, log daily progress and keep your data on your device.
 
-[Preview](#app-preview) · [Features](#features) · [Quick start](#quick-start) · [Testing](#testing) · [Scripts](#scripts) · [Project structure](#project-structure) · [Data and privacy](#data-and-privacy)
+**Source version: v1.1.0** · [What's new](docs/releases/v1.1.0.md) · [All published releases](https://github.com/aristobyte/aristo-fit/releases)
+
+**v1.0.0 beta downloads:** [Android APK](https://github.com/aristobyte/aristo-fit/releases/download/v1.0.0/aristo-fit-v1.0.0-android.apk) · [iOS Simulator build (macOS, not for physical devices)](https://github.com/aristobyte/aristo-fit/releases/download/v1.0.0/aristo-fit-v1.0.0-ios-simulator.tar.gz) · [Release notes and checksums](https://github.com/aristobyte/aristo-fit/releases/tag/v1.0.0)
+
+Published binaries are snapshots of their tagged source; check the [Releases page](https://github.com/aristobyte/aristo-fit/releases) for available versions. See the [changelog](CHANGELOG.md) and [roadmap](ROADMAP.md).
+
+[Preview](#app-preview) · [Features](#features) · [Quick start](#quick-start) · [Testing](#testing) · [Scripts](#scripts) · [Project structure](#project-structure) · [Data and privacy](#data-and-privacy) · [Accessibility](ACCESSIBILITY.md)
 
 <a id="app-preview"></a>
 
@@ -26,7 +32,7 @@ Aristo Fit is an offline-first fitness tracker for iOS and Android. Plan meals a
 - **Nutrition** · [Dashboard](docs/preview/dashboard.png) · [Daily log](docs/preview/daily-log.png) · [Discover](docs/preview/discover.png) · [Recipe details](docs/preview/recipe.png)
 - **Training** · [Workout](docs/preview/workout.png) · [Training calendar](docs/preview/training-calendar.png) · [Profile](docs/preview/profile.png)
 
-_Captured in dark mode on an iPhone 16 Pro simulator using fictional sample data._
+_Captured in dark mode on an iPhone 16 Pro simulator using fictional sample data. These v1.0.0-era previews do not show every new feature in v1.1.0._
 
 </details>
 
@@ -39,11 +45,12 @@ _Captured in dark mode on an iPhone 16 Pro simulator using fictional sample data
 ## Features
 
 - **Plans** — Choose fat loss, muscle gain, body recomposition, weight maintenance or endurance. Use suggested targets, enter your own or track without targets.
-- **Daily log** — Record food, water, weight and exercise. The calendar marks logged days and lets you fill in missed entries.
+- **Daily dashboard and log** — Review nutrition, scheduled workouts and meals together on a selected date. Log food, water, weight, exercise and coffee; choose cup size and milk percentage, review estimated calories and edit or remove each coffee serving.
 - **Kitchen** — Search by recipe or ingredient, swap planned meals, save favourites and combine ingredients into a shopping list.
-- **Training** — Follow a monthly schedule, browse illustrated exercises and log sets, reps, load, time or distance. You can override the suggested energy estimate.
+- **Training** — Follow a monthly schedule, browse illustrated exercises, including 65 fixed-bar movements, and log sets, reps, load, time or distance. You can override the suggested energy estimate.
 - **Profile** — Save custom meals and workouts, review measurements and track milestones with badges.
-- **Settings** — Switch between light and dark themes, choose nutrient units and change the language. Polish is the default. English (UK), German and Spanish are also available.
+- **Settings** — Switch between light and dark themes, choose nutrient units and change the language. Polish is the default. English (UK), German, Spanish and Russian are also available.
+- **Motion and accessibility** — Buttons, tabs, expandable sections and progress indicators respond with motion that respects the device's Reduce Motion setting where implemented. See the [accessibility guide](ACCESSIBILITY.md) for current support and verification limits.
 
 ## 🎨 Color Palette
 
@@ -86,13 +93,15 @@ The [`Colors` enum](services/Constants.ts) uses `transparent` for `TRANSPARENT`,
 
 ### Quick Start
 
-Use Node **22.16.0** from [`.nvmrc`](.nvmrc) and Yarn Classic **1.22.22**. The database tests use Node's built-in SQLite module.
+Use Node **22.23.3** from [`.nvmrc`](.nvmrc) and Yarn Classic **1.22.22**, aligned with the EAS build profile. The database tests use Node's built-in SQLite module, so Node 20 cannot run the full suite.
 
 ```sh
 git clone https://github.com/aristobyte/aristo-fit.git
 cd aristo-fit
 nvm install
 nvm use
+corepack enable
+corepack prepare yarn@1.22.22 --activate
 yarn install --frozen-lockfile
 yarn verify
 ```
@@ -152,7 +161,7 @@ You can also transfer the APK to a phone and open it in Files. Android may ask y
 | `yarn start --dev-client` | Restart Metro for an existing development build                                          |
 | `yarn android:preview`    | Upload the project to EAS Build and create an installable preview APK                    |
 
-For a cloud build, sign in with an Expo account that has access to this project. Follow the signing prompts and open the resulting build link on the phone. See [Expo's APK guide](https://docs.expo.dev/build-reference/apk/).
+For a cloud build, either use an authorized AristoByte account or configure [your own Expo project for your fork](#eas-builds-from-forks). Follow the signing prompts and open the resulting build link on the phone. See [Expo's APK guide](https://docs.expo.dev/build-reference/apk/).
 
 ### Everyday development
 
@@ -161,6 +170,10 @@ Run `yarn start` to start Metro for an installed development client. Rebuild the
 For a local development profile, create `profile.local.json` in the project root using the [Profile type](types/profile.ts). [Metro](metro.config.js) resolves it in development only. The tracked fallback is [data/currentProfile.json](data/currentProfile.json). Use fictional data in shared fixtures and screenshots.
 
 ## Testing
+
+[![CI](https://github.com/aristobyte/aristo-fit/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/aristobyte/aristo-fit/actions/workflows/ci.yml)
+
+The `CI` workflow runs `yarn verify` and `yarn metadata` on pull requests into `master` and pushes to `master`; it requires no Expo credentials, signing keys or mobile simulator. Metadata validation checks version alignment, store listing limits and image specifications.
 
 [Jest configuration](jest.config.js) defines three independently runnable projects. Put new `*.test.ts` or `*.test.tsx` files in the matching directory.
 
@@ -213,7 +226,7 @@ Use the HTML report to find uncovered branches. Coverage includes routes, screen
 ### How the app fits together
 
 - **Planning** — [JourneyService](services/JourneyService.ts) turns onboarding choices into a profile. [PlanningService](services/PlanningService.ts) calculates targets, training days, meal choices and portions. [PlanService](services/PlanService.ts) distributes the daily targets across meals.
-- **Content** — [ConfigService](services/ConfigService.ts) defines stable IDs, question mappings and catalogue data. Components read them through `useConfig()`. Use `useContent()` for translated copy and `useTranslation()` for configured paths. Keep new keys aligned with [EN_GB](content/en-gb/) across all four locales.
+- **Content** — [ConfigService](services/ConfigService.ts) defines stable IDs, question mappings and catalogue data. Components read them through `useConfig()`. Use `useContent()` for translated copy and `useTranslation()` for configured paths. Keep new keys aligned with [EN_GB](content/en-gb/) across all five in-app locales.
 - **Logging** — [useDailyLog](hooks/useDailyLog.ts) loads the selected day. [LogService](services/LogService.ts) reads and writes entries through [DatabaseService](services/DatabaseService.ts). [DatabaseConnection](services/DatabaseConnection.ts) opens SQLite and applies schema upgrades.
 - **Imports** — Use relative paths inside a folder such as `components/`. Across folders, import from the public entry point, for example `import { PlanService } from "@/services"`.
 
@@ -227,7 +240,22 @@ Choose **Settings → Privacy & data → Export all my data** to create a JSON c
 
 [eas.json](eas.json) defines development, preview and production profiles. Development builds include the development client. Preview builds are for internal distribution. Production builds use automatic version increments.
 
-Run `yarn metadata` to regenerate the app icons, launch artwork and four store listings and validate the captured screenshots. See the [release handoff](docs/release.md) for the asset inventory, review instructions and remaining policy checks.
+Run `yarn metadata` to regenerate the app icons, launch artwork and four currently supported store listing locales (the app itself supports five) and validate the captured screenshots. See the [release handoff](docs/release.md) for the asset inventory, review instructions and remaining policy checks.
+
+### EAS builds from forks
+
+Local development and `yarn verify` do not require access to AristoByte's Expo account. The checked-in app config is linked to AristoByte's EAS project; do not upload, publish updates or use its credentials from a fork.
+
+For local-only experimentation, remove `expo.extra.eas.projectId` and `expo.updates.url` from your local copy of `app.json` and set `expo.updates.enabled` to `false`. Choose a distinct `expo.ios.bundleIdentifier`, `expo.android.package` and `expo.scheme` to avoid conflict with the official app on devices.
+
+To use EAS with your own account instead:
+
+1. Remove the inherited EAS project ID and updates URL, and set a unique Expo owner (your account or organization), slug if needed, bundle identifier, Android package and scheme.
+2. Run `npx eas-cli@latest login` and then `npx eas-cli@latest init`. Confirm that the newly linked project belongs to your account.
+3. If you want OTA updates, enable them for your project and run `npx eas-cli@latest update:configure`. Verify that the update URL and project ID point to your own project.
+4. Use your own signing credentials, then run `npx eas-cli@latest build --profile preview --platform android` (or `--platform ios`).
+
+Do not open a PR containing your fork-specific app IDs, project IDs or credentials. Read the [EAS Build getting-started guide](https://docs.expo.dev/build/setup/) and [EAS Update guide](https://docs.expo.dev/eas-update/getting-started/) for details.
 
 ### Platform commands
 
@@ -254,4 +282,4 @@ Yarn installs the [Husky pre-commit hook](.husky/pre-commit), which runs `yarn l
 
 ## License
 
-Aristo Fit is available under the [MIT License](LICENSE).
+Aristo Fit's software is available under the [MIT License](LICENSE). See [third-party notices and asset provenance](THIRD_PARTY_NOTICES.md) for the separate status of fonts, images, illustrations and other external assets.

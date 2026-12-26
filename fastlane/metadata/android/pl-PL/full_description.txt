@@ -7,9 +7,9 @@ Gotuj w domu
 Przeszukuj ponad 300 przepisów według nazwy lub składnika. Sprawdź ilości, zdjęcia i kolejne kroki. Zapisz ulubione dania, twórz własne i dodawaj produkty do listy zakupów.
 
 Trenuj po swojemu
-Przeglądaj ilustrowane ćwiczenia z hantlami, sztangą, na maszynach i z masą własnego ciała. Zapisuj serie, powtórzenia i ciężar, a przy treningu cardio czas i dystans.
+Przeglądaj ilustrowane ćwiczenia z hantlami, sztangą, na maszynach, na drążkach i z masą własnego ciała. Zapisuj serie, powtórzenia i ciężar, a przy treningu cardio czas i dystans.
 
 Śledź postępy
-Sprawdzaj kalorie, białko, węglowodany, tłuszcze, błonnik i wodę. Wybierz jednostki, jasny lub ciemny motyw i język. Dziennik działa offline bez konta. Możesz wyeksportować dane do pliku JSON.
+Sprawdzaj kalorie, białko, węglowodany, tłuszcze, błonnik i wodę. Zapisuj również kawę z wybraną pojemnością i udziałem mleka. Wybierz jednostki, jasny lub ciemny motyw oraz jeden z pięciu języków. Dziennik działa offline bez konta. Możesz wyeksportować dane do pliku JSON.
 
 Wartości odżywcze i wydatek energetyczny są szacunkowe. Aristo Fit nie jest wyrobem medycznym. Aplikacja nie diagnozuje ani nie leczy chorób, nie prowadzi do ich wyleczenia i im nie zapobiega. W sprawie porady medycznej, diagnozy lub leczenia skonsultuj się z lekarzem.

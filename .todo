@@ -1,2 +1,4 @@
-- add russian language
-- add coffee with a milk optional checkbox which also calculates (this should be a section like the water)
+# Completed in 1.1.0
+
+- [x] add russian language
+- [x] add coffee with a milk optional checkbox which also calculates (this should be a section like the water)
