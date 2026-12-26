@@ -40,7 +40,7 @@ _Captured in dark mode on an iPhone 16 Pro simulator using fictional sample data
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iOS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp;Android&nbsp;&nbsp;&nbsp;&nbsp; |
 | :--------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------: |
-|                                     ![iOS Build](docs/builds/v1.1.0/ios.png)                                     |     ![Android Build](docs/v1.1.0/builds/android.png)     |
+|                                     ![iOS Build](docs/builds/v1.1.0/ios.png)                                     |     ![Android Build](docs/builds/v1.1.0/android.png)     |
 
 ## Features
 
