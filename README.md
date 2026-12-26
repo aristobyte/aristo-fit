@@ -36,11 +36,13 @@ _Captured in dark mode on an iPhone 16 Pro simulator using fictional sample data
 
 </details>
 
-## 📸 Builds
+## 📸 Builds · v1.1.0 preview
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iOS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp;Android&nbsp;&nbsp;&nbsp;&nbsp; |
 | :--------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------: |
 |                                     ![iOS Build](docs/builds/v1.1.0/ios.png)                                     |     ![Android Build](docs/builds/v1.1.0/android.png)     |
+
+These QR codes are for preview installation, separate from the published release binaries above. The iOS QR code is intentionally shared with v1.0.0. Check the installed app version and platform/device eligibility before testing.
 
 ## Features
 
