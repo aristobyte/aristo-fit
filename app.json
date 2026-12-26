@@ -7,7 +7,7 @@
       "ios",
       "android"
     ],
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/brand/icon.png",
     "userInterfaceStyle": "automatic",
@@ -27,13 +27,14 @@
           "pl",
           "en-GB",
           "es",
-          "de"
+          "de",
+          "ru"
         ],
         "LSApplicationCategoryType": "public.app-category.healthcare-fitness",
         "UIFileSharingEnabled": false,
         "LSSupportsOpeningDocumentsInPlace": false
       },
-      "buildNumber": "1",
+      "buildNumber": "2",
       "icon": {
         "light": "./assets/brand/light.png",
         "dark": "./assets/brand/icon.png",
@@ -46,7 +47,7 @@
     },
     "android": {
       "package": "com.aristobyte.aristofit",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand/adaptive.png",
         "monochromeImage": "./assets/brand/monochrome.png",

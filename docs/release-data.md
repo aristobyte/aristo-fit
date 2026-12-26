@@ -5,7 +5,7 @@ This is an engineering inventory for the policy owner. It does not certify store
 | Feature | Data and destination | Review before release |
 | --- | --- | --- |
 | Profile and plan | Local SQLite tables hold optional display name, answers, measurements, goals, dietary choices and plan. | Treat health and fitness information as sensitive. Confirm purpose and age safeguards. |
-| Daily log | Food names, nutrition, exercise sessions, dates, weight, energy and water are stored locally. | Verify retention and removal in the production build. |
+| Daily log | Food names, nutrition, exercise sessions, dates, weight, energy and water are stored locally. Coffee entries also retain the serving volume, milk percentage and estimated calories. | Verify retention and removal in the production build. |
 | Preferences | Language, theme, units, saved meals, shopping list, saved workouts, ratings and badge progress live on the device. | An in-app rating is separate from a public store review. |
 | Export | The user requests a JSON copy. Android uses a system-selected directory. iOS creates a cache file for sharing and removes it afterwards. | Warn users that a copy may contain sensitive details. Copies can persist in other apps and cloud folders. Export does not provide automatic restore. |
 | Support | The mail composer opens only on user action. The user decides whether to send. Browser links open company sites with their own policies. | Confirm email retention, contact data processing and site cookie disclosures. |
