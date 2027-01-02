@@ -36,13 +36,13 @@ _Captured in dark mode on an iPhone 16 Pro simulator using fictional sample data
 
 </details>
 
-## 📸 Builds · v1.1.0 preview
+## 📸 Builds · preview and simulator options
 
-| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iOS&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp;Android&nbsp;&nbsp;&nbsp;&nbsp; |
-| :--------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------: |
-|                                     ![iOS Build](docs/builds/v1.1.0/ios.png)                                     |     ![Android Build](docs/builds/v1.1.0/android.png)     |
+| iOS Simulator (macOS) | Android preview |
+| :---: | :---: |
+| ![iOS notice: no EAS build available; use the simulator](docs/builds/v1.1.0/ios.png) | ![Android preview installation QR code](docs/builds/v1.1.0/android.png) |
 
-These QR codes are for preview installation, separate from the published release binaries above. The iOS QR code is intentionally shared with v1.0.0. Check the installed app version and platform/device eligibility before testing.
+The Android QR code opens the Expo preview build page; check device eligibility and the installed app version before testing. The unchanged iOS image is a simulator notice, not an installation QR code. The [published v1.0.0 iOS Simulator archive](https://github.com/aristobyte/aristo-fit/releases/tag/v1.0.0) runs in Simulator on a Mac and cannot be installed on a physical iPhone.
 
 ## Features
 
